@@ -57,7 +57,7 @@ internal fun cleanNewsHtmlText(raw: String): String {
     // Preserve safe HTTPS anchor destinations as text before stripping markup.
     // Scripts, styles, non-HTTPS schemes and malformed URLs never become links.
     val withLinks = withoutActiveContent.replace(
-        Regex("""(?is)<a\\b[^>]*href\\s*=\\s*["'](https://[^"'<>]+)["'][^>]*>(.*?)</a\\s*>""")
+        Regex("""(?is)<a\b[^>]*href\\s*=\\s*["'](https://[^"'<>]+)["'][^>]*>(.*?)</a\s*>""")
     ) { match ->
         val url = decodeNewsHtmlEntities(match.groupValues[1]).trim()
         if (isSafeNewsLink(url)) "${match.groupValues[2]} ($url)" else match.groupValues[2]
@@ -77,7 +77,7 @@ internal fun cleanNewsHtmlText(raw: String): String {
         .trim()
 }
 
-private val NEWS_LINK_REGEX = Regex("""https://[^\\s<>()\\[\\]{}"']+""")
+private val NEWS_LINK_REGEX = Regex("""https://[^\s<>()\[\]{}"']+""")
 
 /** Returns distinct, syntactically valid HTTPS links preserved from publication text. */
 internal fun extractNewsLinks(text: String): List<String> = NEWS_LINK_REGEX.findAll(text)
