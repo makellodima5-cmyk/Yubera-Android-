@@ -13,10 +13,10 @@ object EpisodeCompletionPolicy {
             progress.durationMillis > 0L &&
                 progress.positionMillis >= (progress.durationMillis * COMPLETION_RATIO).toLong()
         }
-        val markerEpisode = completedNow ?: progress.completedEpisodeNumber ?: previous?.completedEpisodeNumber
+        val markerEpisode = maxOf(completedNow ?: 0, progress.completedEpisodeNumber ?: 0, previous?.completedEpisodeNumber ?: 0).takeIf { it > 0 }
         val markerTimestamp = when {
-            completedNow != null -> progress.updatedAtEpochMillis
-            progress.completedEpisodeNumber != null -> progress.completedAtEpochMillis ?: previous?.completedAtEpochMillis
+            completedNow != null && completedNow > (previous?.completedEpisodeNumber ?: 0) -> progress.updatedAtEpochMillis
+            progress.completedEpisodeNumber != null && progress.completedEpisodeNumber > (previous?.completedEpisodeNumber ?: 0) -> progress.completedAtEpochMillis ?: previous?.completedAtEpochMillis
             markerEpisode != null -> previous?.completedAtEpochMillis
             else -> null
         }
