@@ -186,6 +186,7 @@ fun AnimeDetailScreen(
                 val hasTrailer = !anime.youtubeTrailerId.isNullOrBlank()
                 LaunchedEffect(anime.id, state.availableSources, state.progress) {
                     val selected = state.availableSources.firstOrNull { it.id == playerVoiceId }
+                        ?: state.progress?.preferredSourceId?.let { preferredId -> state.availableSources.firstOrNull { it.id == preferredId && (state.progress?.episodeNumber == null || it.episodes.any { episode -> episode.number == state.progress?.episodeNumber }) } }
                         ?: state.availableSources.firstOrNull()
                     if (selected != null) {
                         if (playerVoiceId == null) {
