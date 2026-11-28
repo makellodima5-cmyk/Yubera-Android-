@@ -65,10 +65,11 @@ internal val adminFrames = (1..8).map { n ->
 fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val profile = state.profile
+    val context = androidx.compose.ui.platform.LocalContext.current
     var confirmDiscard by remember { mutableStateOf(false) }
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching { androidx.compose.ui.platform.LocalContext.current.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             viewModel.setAvatarUri(uri.toString())
         }
     }
