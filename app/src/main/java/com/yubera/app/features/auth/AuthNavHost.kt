@@ -2,7 +2,6 @@ package com.yubera.app.features.auth
 
 import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import android.content.ActivityNotFoundException
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
@@ -171,10 +170,5 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
 
 
 @Composable
-private fun rememberMotionAllowed():Boolean {
-    val context=LocalContext.current
-    return remember {
-        runCatching { Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f)>0f }
-            .getOrDefault(true)
-    }
-}
+@Composable
+private fun rememberMotionAllowed():Boolean = rememberSystemAnimationsEnabled()
