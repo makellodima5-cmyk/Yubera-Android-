@@ -36,14 +36,16 @@ import com.yubera.app.core.ui.theme.YuberaWaveShadow
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
-import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import kotlinx.coroutines.delay
 
 @Composable
 fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayRemainingMillis:Long=3_000L,onReady:()->Unit) {
-    LaunchedEffect(state,minimumDisplayRemainingMillis) {
+    val firstShownAtMillis = remember { android.os.SystemClock.elapsedRealtime() }
+    LaunchedEffect(state) {
         if(state is StartupUiState.Ready) {
-            if(minimumDisplayRemainingMillis>0) delay(minimumDisplayRemainingMillis)
+            val visibleFor = android.os.SystemClock.elapsedRealtime() - firstShownAtMillis
+            val remaining = (minimumDisplayRemainingMillis - visibleFor).coerceAtLeast(0L)
+            if(remaining>0L) delay(remaining)
             onReady()
         }
     }
