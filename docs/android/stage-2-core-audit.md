@@ -1,0 +1,65 @@
+# YUBERA Android — Stage 2 Core Screens Audit
+
+**Branch:** `codex/stage-2-core`  
+**Base:** Stage 1 commit `7fa0f69ed88794a85a183f396c61196ca161c0c7`  
+**Scope:** Home, Catalog and filter panel, anime title details, My, News and local news storage. Website/backend infrastructure is out of scope.
+
+## Source of truth
+
+Stage 2 work follows the screen specifications in the user-provided `Архив 2.zip` (14 specification documents). In particular:
+- `YUBERA_HomeScreen_TZ.txt`
+- `ТЗ_Каталог_Yubera.txt`
+- `YUBERA_ТЗ_Панель_фильтров.txt`
+- `YUBERA_ТЗ_Экран_тайтла.txt`
+- `YUBERA_MySection_and_GlobalColor_TZ.txt`
+- `YUBERA_Android_News_TZ.txt`
+
+## Existing implementation discovered at Stage 2 start
+
+- Home: sections for recommendations, continue watching, popular, new releases, announcements, ongoing, plus local recommendation snapshot policy and unread notification count.
+- Catalog: two-column catalog screen, query/filter/sort state, draft/applied filters, refresh and pagination-related UI.
+- Anime detail: detail UI, rating, description, frames, trailer/player integration, related titles and comments/social actions.
+- My: favorites carousel, watch-later, subscriptions and watch history.
+- News: category/query/bookmark state, featured card, list, bookmarks screen, ViewModel and repository contract.
+
+These features already exist on the Stage 1 branch. Stage 2 must not blindly rewrite them. The next work is a source-level requirement audit, focused fixes, regression tests, and CI/device acceptance evidence.
+
+## Stage 2 acceptance checklist
+
+### Home
+- Shared header/background and fixed bottom navigation; correct insets and scroll behavior.
+- Recommendations are stable for 24 hours, based on history where available, exclude fully completed titles, and have a non-personalized fallback for new users.
+- Continue-watching only shows eligible unfinished titles and preserves episode/voice preference where available.
+- Popular titles use rating strictly greater than 8.5; new releases are within the last 365 days; announcements and ongoing sections use available source metadata without fabricated values.
+- Horizontal sections, see-all navigation, random title and collections action; empty/loading/error/offline states.
+
+### Catalog and filters
+- Exactly two mobile columns; no decorative banners.
+- Search and catalog state survive title navigation/return.
+- Pagination/refresh behavior and ordering are deterministic.
+- Filter panel: status, type, genres, age rating, year range, minimum rating; draft state, reset, apply/cancel and accessibility.
+- Empty, loading, offline and error states; no fabricated ratings or metadata.
+
+### Anime title
+- Header/back navigation, hero metadata, rating and user-rating interaction, expandable description, frames/viewer, video modes, related titles, comments/replies/likes/own-comment deletion.
+- Loading/partial/missing metadata and unavailable video handling.
+- Correct route identity, safe player/WebView messaging, no UI thread or lifecycle leaks.
+
+### My
+- Circular/3D favorite carousel behavior including 0/1/2 items, reduce-motion behavior and correct title selection.
+- Watch later, subscriptions and viewing history; empty/loading/offline states.
+- Local/account-bound storage semantics remain correct.
+
+### News
+- Android fetches directly from Shikimori; Website backend is not used.
+- Local normalization, cache, category classification, search, bookmarks and article detail.
+- Manual refresh and background update constraints; cache available offline.
+- No fabricated articles, dates, categories or trailer labels.
+- Safe rendering of article content and external links; local bookmark/cache deletion semantics.
+
+## Guardrails
+
+- Android-only changes; do not touch Website UI/API, Workers, D1, Cloudflare or production configuration.
+- Keep Stage 1 PR #10 open and Draft. Stage 2 is a separate branch and PR.
+- Preserve established design system and behavior. Make focused changes only when a spec gap or defect is demonstrated.
+- Automated CI does not replace physical-device QA, Telegram auth, notification, WebView/player or offline tests.
