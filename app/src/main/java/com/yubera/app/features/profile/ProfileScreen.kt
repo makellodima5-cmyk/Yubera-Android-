@@ -327,17 +327,24 @@ private fun chooseCollectionCover(context: Context, collectionId: String, animeI
     return next
 }
 
-internal fun chooseCollectionCoverId(availableIds: List<String>, prefs: android.content.SharedPreferences, collectionId: String, now: Long): String? {
+internal data class CollectionCoverSelection(val id: String, val shouldPersist: Boolean)
+
+internal fun selectCollectionCoverId(availableIds: List<String>, oldId: String?, oldTime: Long, now: Long): CollectionCoverSelection? {
     if (availableIds.isEmpty()) return null
+    if (oldId in availableIds && now >= oldTime && now - oldTime < 3_600_000L) return CollectionCoverSelection(oldId!!, false)
+    val candidates = if (availableIds.size > 1) availableIds.filter { it != oldId } else availableIds
+    val selected = candidates.randomOrNull() ?: oldId?.takeIf { it in availableIds } ?: availableIds.first()
+    return CollectionCoverSelection(selected, true)
+}
+
+internal fun chooseCollectionCoverId(availableIds: List<String>, prefs: android.content.SharedPreferences, collectionId: String, now: Long): String? {
     val idKey = "id_$collectionId"
     val timeKey = "time_$collectionId"
     val oldId = prefs.getString(idKey, null)
     val oldTime = prefs.getLong(timeKey, 0L)
-    if (oldId in availableIds && now - oldTime < 3_600_000L && now >= oldTime) return oldId
-    val candidates = if (availableIds.size > 1) availableIds.filter { it != oldId } else availableIds
-    val next = candidates.randomOrNull() ?: oldId?.takeIf { it in availableIds } ?: availableIds.first()
-    prefs.edit().putString(idKey, next).putLong(timeKey, now).apply()
-    return next
+    val selection = selectCollectionCoverId(availableIds, oldId, oldTime, now) ?: return null
+    if (selection.shouldPersist) prefs.edit().putString(idKey, selection.id).putLong(timeKey, now).apply()
+    return selection.id
 }
 
 private fun profileFrameResource(frame: String): Int? = when(frame) {
