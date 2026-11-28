@@ -56,9 +56,10 @@ class PlayerViewModel @Inject constructor(
     }
 
     fun selectEpisode(number: Int) {
-        val source = mutableState.value.sources.firstOrNull { candidate ->
-            candidate.episodes.any { it.number == number }
-        } ?: return
+        val current = mutableState.value
+        val source = current.sources.firstOrNull { it.id == current.selectedSourceId && it.episodes.any { episode -> episode.number == number } }
+            ?: current.sources.firstOrNull { candidate -> candidate.episodes.any { it.number == number } }
+            ?: return
         val episode = source.episodes.first { it.number == number }
         mutableState.value = mutableState.value.copy(
             selectedSourceId = source.id,
@@ -114,7 +115,7 @@ class PlayerViewModel @Inject constructor(
             ?.episodes
             ?.firstOrNull { it.number == number }
             ?: return
-        if (current.selectedEpisodeNumber != number ||
+        if (current.selectedEpisodeNumber != number || current.selectedSourceId != sourceId ||
             !KodikLinkPolicy.isTrustedHttpsUrl(selected.link)
         ) return
 
