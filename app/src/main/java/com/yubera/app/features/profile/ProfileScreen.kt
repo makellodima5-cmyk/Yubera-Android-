@@ -205,7 +205,7 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, catalog.map { it.id to it.posterUrl }, coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds, catalog) }
+                        val chosenId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds, catalog) }
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
                         val interaction = rememberYuberaPressInteractionSource()
                         Card(
