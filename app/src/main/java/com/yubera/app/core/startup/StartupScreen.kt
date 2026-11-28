@@ -50,17 +50,19 @@ fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayMillis:Lon
         }
     }
     val reduceMotion = !rememberSystemAnimationsEnabled()
-    val transition= rememberInfiniteTransition(label="splash")
-    val wave by transition.animateFloat(
-        initialValue=0f,targetValue=1f,
-        animationSpec=infiniteRepeatable(tween(7_000,easing=LinearEasing)),
-        label="wave"
-    )
-    val spinner by transition.animateFloat(
-        initialValue=0f,targetValue=360f,
-        animationSpec=infiniteRepeatable(tween(1_050,easing=LinearEasing)),
-        label="spinner"
-    )
+    val transition = if (reduceMotion) null else rememberInfiniteTransition(label = "splash")
+    val wave = transition?.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(7_000, easing = LinearEasing)),
+        label = "wave"
+    )?.value ?: 0f
+    val spinner = transition?.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1_050, easing = LinearEasing)),
+        label = "spinner"
+    )?.value ?: 0f
     Box(Modifier.fillMaxSize().background(YuberaBackground)) {
         Image(painterResource(R.drawable.yubera_splash_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent,YuberaBackground.copy(.12f),YuberaBackground.copy(.28f),Color.Transparent))))
