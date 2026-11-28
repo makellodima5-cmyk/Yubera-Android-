@@ -43,6 +43,14 @@ class StartupViewModelTest {
     }
 
     @Test
+    fun splashCompletionIsRetainedByTheActivityViewModel() = runBlocking {
+        val viewModel = StartupViewModel(StartupCoordinator(FailingSessionStateProvider()))
+        assertEquals(false, viewModel.isSplashCompleted())
+        viewModel.markSplashCompleted()
+        assertEquals(true, viewModel.isSplashCompleted())
+    }
+
+    @Test
     fun exposesRetryableFailureWhenInitializationThrows() = runBlocking {
         val viewModel = StartupViewModel(
             StartupCoordinator(FailingSessionStateProvider())
