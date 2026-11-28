@@ -108,7 +108,7 @@ class AnimeDetailViewModel @Inject constructor(
             anime = anime,
             isFavorite = library.favorites.any { it.animeId == animeId && it.isFavorite },
             isInWatchLater = library.watchLater.any { it.animeId == animeId && it.isInWatchLater },
-            isSubscribed = library.subscriptions.any { it.animeId == animeId },
+            isSubscribed = library.subscriptions.any { it.animeId == animeId && it.isSubscribed },
             isLoading = false,
             progress = library.progress.firstOrNull { it.animeId == animeId },
             social = social,
@@ -484,3 +484,6 @@ internal fun chooseAnimeDetailSource(
     if (preferredEpisode != null) sources.firstOrNull { source -> source.episodes.any { it.number == preferredEpisode } }?.let { return it }
     return sources.firstOrNull()
 }
+
+internal fun isAnimeSubscribed(rows: List<AnimeSubscriptionEntity>, animeId: String): Boolean =
+    rows.any { it.animeId == animeId && it.isSubscribed }
