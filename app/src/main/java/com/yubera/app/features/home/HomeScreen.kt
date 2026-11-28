@@ -1,6 +1,5 @@
 package com.yubera.app.features.home
 
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.animateFloatAsState
@@ -41,7 +40,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -57,6 +55,7 @@ import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
@@ -73,7 +72,7 @@ fun HomeScreen(
     onSupportClick:()->Unit={},
     viewModel:HomeViewModel=hiltViewModel()
 ) {
-    val motionAllowed=rememberHomeMotionAllowed()
+    val motionAllowed=rememberSystemAnimationsEnabled()
     val state by viewModel.uiState.collectAsState()
     Column(Modifier.fillMaxSize()) {
         androidx.compose.foundation.layout.Box(
@@ -212,11 +211,3 @@ fun HomeCategoryScreen(category:String,onAnimeClick:(String)->Unit,onContinueCli
     }
 }
 
-@Composable
-private fun rememberHomeMotionAllowed():Boolean {
-    val context=LocalContext.current
-    return remember {
-        runCatching { Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f)>0f }
-            .getOrDefault(true)
-    }
-}
