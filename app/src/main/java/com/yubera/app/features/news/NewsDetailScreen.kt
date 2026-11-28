@@ -26,6 +26,8 @@ import coil3.compose.AsyncImage
 import com.yubera.app.core.ui.theme.*
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
+import com.yubera.app.data.news.extractNewsLinks
+import com.yubera.app.data.news.isSafeNewsLink
 
 @Composable
 fun NewsDetailScreen(
@@ -71,10 +73,27 @@ fun NewsDetailScreen(
                         Text("Связанный тайтл: $linked", color = YuberaMuted)
                     }
                 }
-                Text(
-                    article.bodyText?.takeIf(String::isNotBlank) ?: article.summary.ifBlank { "Текст публикации отсутствует." },
-                    color = YuberaOnBackground
-                )
+                val articleText = article.bodyText?.takeIf(String::isNotBlank)
+                    ?: article.summary.ifBlank { "Текст публикации отсутствует." }
+                Text(articleText, color = YuberaOnBackground)
+
+                val publicationLinks = remember(articleText) { extractNewsLinks(articleText) }
+                if (publicationLinks.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Ссылки из публикации", color = YuberaMuted, style = MaterialTheme.typography.labelMedium)
+                        publicationLinks.forEach { link ->
+                            val linkInteraction = rememberYuberaPressInteractionSource()
+                            val hostLabel = Uri.parse(link).host ?: "Открыть ссылку"
+                            TextButton(
+                                onClick = { openExternalNewsLink(context, link) },
+                                modifier = Modifier.yuberaPressScale(linkInteraction),
+                                interactionSource = linkInteraction
+                            ) {
+                                Text(hostLabel)
+                            }
+                        }
+                    }
+                }
 
                 val videoId = article.videoUrl?.let(::youtubeId)
                 if (videoId != null) {
@@ -160,6 +179,15 @@ private fun isAllowedYoutubeEmbed(uri: Uri): Boolean =
     uri.scheme == "https" &&
         uri.host?.lowercase() in setOf("youtube-nocookie.com", "www.youtube-nocookie.com") &&
         uri.path?.startsWith("/embed/") == true
+
+private fun openExternalNewsLink(context: android.content.Context, value: String) {
+    if (!isSafeNewsLink(value)) return
+    val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
+    val viewIntent = Intent(Intent.ACTION_VIEW, uri)
+    runCatching {
+        context.startActivity(Intent.createChooser(viewIntent, "Открыть ссылку публикации"))
+    }
+}
 
 private fun openSource(context: android.content.Context, value: String) {
     val uri = runCatching { Uri.parse(value) }.getOrNull() ?: return
