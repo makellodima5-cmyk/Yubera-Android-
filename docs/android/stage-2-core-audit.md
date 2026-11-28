@@ -77,3 +77,8 @@ CI limitation: repository file commits made through the connected GitHub API did
 
 5. **Catalog overlay interaction**: outside taps are now consumed by the dim layer without closing the panel or activating a card underneath; closing remains explicit.
 6. **My carousel regression tests**: added coverage for empty, one, two, three/four, and five-plus favorite collections to document and verify the offset policy.
+
+
+## Baseline CI
+
+Run `46173435498` completed successfully on the initial audit-only Stage 2 commit: build/resources/lint/JVM tests, plus navigation instrumentation on API 28 and API 36. This run predates the current Stage 2 code/test changes, so it is baseline evidence only—not verification of the latest head.
