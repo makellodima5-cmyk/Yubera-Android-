@@ -196,7 +196,7 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds) }
+                        val chosenId = remember(collection.id, collection.animeIds, coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds, catalog) }
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
                         val interaction = rememberYuberaPressInteractionSource()
                         Card(
@@ -318,17 +318,24 @@ private fun ProfileDestinationCard(icon: androidx.compose.ui.graphics.vector.Ima
     }
 }
 
-private fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>): String? {
-    if (animeIds.isEmpty()) return null
-    val prefs = context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE)
+private fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>, catalog: List<com.yubera.app.core.catalog.AnimeCatalogItem>): String? {
+    val availableIds = catalog.asSequence()
+        .filter { !it.posterUrl.isNullOrBlank() && it.id in animeIds }
+        .map { it.id }
+        .toList()
+    val next = chooseCollectionCoverId(availableIds, context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE), collectionId, System.currentTimeMillis())
+    return next
+}
+
+internal fun chooseCollectionCoverId(availableIds: List<String>, prefs: android.content.SharedPreferences, collectionId: String, now: Long): String? {
+    if (availableIds.isEmpty()) return null
     val idKey = "id_$collectionId"
     val timeKey = "time_$collectionId"
-    val now = System.currentTimeMillis()
     val oldId = prefs.getString(idKey, null)
     val oldTime = prefs.getLong(timeKey, 0L)
-    if (oldId in animeIds && now - oldTime < 3_600_000L) return oldId
-    val candidates = if (animeIds.size > 1) animeIds.filter { it != oldId } else animeIds
-    val next = candidates.randomOrNull() ?: oldId?.takeIf { it in animeIds } ?: animeIds.first()
+    if (oldId in availableIds && now - oldTime < 3_600_000L && now >= oldTime) return oldId
+    val candidates = if (availableIds.size > 1) availableIds.filter { it != oldId } else availableIds
+    val next = candidates.randomOrNull() ?: oldId?.takeIf { it in availableIds } ?: availableIds.first()
     prefs.edit().putString(idKey, next).putLong(timeKey, now).apply()
     return next
 }
