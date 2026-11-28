@@ -17,9 +17,13 @@ class BottomNavigationRuntimeTest {
     @Test
     fun allFiveTopLevelDestinationsCanBeSelected() {
         AppDestination.all.forEach { destination ->
-            composeRule.onNodeWithContentDescription(destination.label).performClick()
+            val item = composeRule.onNodeWithContentDescription(
+                destination.label,
+                useUnmergedTree = true
+            )
+            item.performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithContentDescription(destination.label).assertIsSelected()
+            item.assertIsSelected()
         }
     }
 }
