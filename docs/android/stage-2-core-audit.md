@@ -116,3 +116,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 22. **Anime comments avatars (implemented)**: root comments and replies now render author avatars when an HTTPS avatar URL is available, with a neutral placeholder otherwise. This closes a visual requirement from the title-screen TZ. Not CI-verified.
 
 23. **Home poster title placement (implemented)**: popular/new/ongoing horizontal poster cards now overlay the title at the bottom of the poster with a gradient, matching the Home screen TZ. Catalog cards retain their separate title-below-poster layout. Width and poster ratio remain shared with the mobile Catalog grid.
+
+24. **News summary cache compactness (implemented)**: cached feed summaries are capped at 600 characters instead of 2,400, with a regression test. Full body remains limited to 40,000 characters and is fetched only on article open. Not CI-verified.
