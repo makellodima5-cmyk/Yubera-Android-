@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build, resources and unit tests
+    name: Build, resources, lint and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -49,12 +49,29 @@ jobs:
           sdkmanager --list_installed | grep "platforms;android-37.0"
           test -d "$ANDROID_HOME/platforms/android-37.0"
 
-      - name: Build debug APK and run unit tests
+      - name: Build debug and release APKs and run unit tests
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean :app:processDebugResources :app:lintDebug :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
 
-  
+      - name: Upload release APK (unsigned unless signing secrets are configured)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yubera-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yubera-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
   instrumentation:
     name: Navigation runtime tests (API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
@@ -103,22 +120,4 @@ jobs:
           name: navigation-test-reports-api-${{ matrix.api-level }}
           path: app/build/reports/androidTests/connected
           if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload release APK (unsigned unless signing secrets are configured)
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: yubera-release-apk
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload debug APK
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: yubera-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
           retention-days: 14
