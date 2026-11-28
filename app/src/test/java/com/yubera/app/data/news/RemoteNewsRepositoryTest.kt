@@ -42,6 +42,33 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
+    fun safeHttpsAnchorLinksSurviveHtmlNormalization() {
+        val normalized = cleanNewsHtmlText(
+            """<p>Watch <a href="https://video.example/watch?id=7&amp;source=news">the official trailer</a></p>"""
+        )
+        assertEquals(
+            "Watch the official trailer (https://video.example/watch?id=7&source=news)",
+            normalized
+        )
+        assertEquals(
+            listOf("https://video.example/watch?id=7&source=news"),
+            extractNewsLinks(normalized)
+        )
+    }
+
+    @Test
+    fun unsafeAnchorSchemesAreNotPreservedAsExternalLinks() {
+        val normalized = cleanNewsHtmlText(
+            """<p><a href="javascript:alert(1)">unsafe script</a> <a href="http://plain.example">plain http</a></p>"""
+        )
+        assertEquals("unsafe script plain http", normalized)
+        assertTrue(extractNewsLinks(normalized).isEmpty())
+        assertTrue(!isSafeNewsLink("https://user:pass@example.com/path"))
+        assertTrue(!isSafeNewsLink("https://example.com:8080/path"))
+        assertTrue(!isSafeNewsLink("http://example.com/path"))
+    }
+
+    @Test
     fun freshCachedFullArticleDoesNotFetchAgain() = runBlocking {
         val now = System.currentTimeMillis()
         val cached = NewsArticleEntity(
