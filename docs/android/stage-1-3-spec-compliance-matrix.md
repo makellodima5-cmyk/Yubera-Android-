@@ -85,8 +85,8 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Header back action and YUBERA logo | `AnimeDetailScreen.kt` | PASS | Shared logo component. |
 | Main poster/title/status/year/episode/genres and action controls | `TitleHero`, `AnimeDetailScreen` | PASS | Data-bound to catalog model. |
 | Favorite and Watch Later actions | `AnimeDetailViewModel` and local library repo | PASS | Local library state. |
-| Subscription for ongoing titles | `AnimeDetailScreen`, notification repository | PARTIAL | Title-level subscription exists. |
-| Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity`, DAO, worker, dialog | FAIL | Subscription model stores accountId+animeId only; UI explicitly says voice selection is not persisted. |
+| Subscription for ongoing titles | `AnimeDetailScreen`, `AnimeDetailViewModel`, local library repository | PASS | Subscription is limited to ongoing title controls. |
+| Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity.voiceId`, Room migration 14→15, `AnimeDetailViewModel`, `EpisodeNotificationWorker` | PASS | The selected Kodik source ID is persisted locally; the worker uses only that source's episode list and never falls back to another voice. Tests cover exact voice selection and watermark reset on voice change. |
 | Community and personal rating controls | `RatingSection`, `AnimeDetailViewModel` | PASS | API-backed rating state. |
 | Description expands based on actual visual overflow | `onTextLayout.hasVisualOverflow` | PASS | Replaced fixed character-count heuristic. |
 | Screenshots horizontal and open larger viewer | `FrameViewer` in `AnimeDetailScreen` | PASS | Up to 10 screenshots. |
@@ -108,9 +108,9 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Search and return-state restoration | `CatalogViewModel`, nav state | PARTIAL | Needs specific runtime assertion for every reset/return path. |
 | Filter panel overlays grid without shifting search/grid | `AnimatedVisibility` overlay | PASS | Layout remains over content. |
 | Filter draft survives close/reopen | `CatalogViewModel.draftFilters` | PASS | Draft lives in VM. |
-| Filter Reset does not auto-apply | `CatalogViewModel.resetDraft`, test | PASS | Applied state stays until Apply; follows detailed reset recommendation. |
-| Filter Apply updates results and closes panel | `CatalogViewModel.applyFilters`, `CatalogScreen` | PASS | Explicit apply path. |
-| Reset wording consistency across filter panel and full catalog reset | `resetDraft` vs `resetFilters` | PARTIAL | Distinct actions exist; spec contains both “reset draft+applied” and “reset then Apply” statements. |
+| Filter Reset clears both draft and applied values to defaults | `CatalogViewModel.resetDraft`, `CatalogViewModel.resetFilters`, `CatalogFilterSortTest` | PASS | Clears local filter state and displays the unfiltered catalog. No network search is triggered. |
+| Filter Reset leaves overlay open | `CatalogScreen`, filter reset callback | PASS | Reset does not mutate the panel visibility state. |
+| Filter Apply updates results, resets pagination to page 1 and closes panel | `CatalogViewModel.applyFilters`, `CatalogScreen` | PASS | Explicit apply path; screen resets page and scroll position. |
 | Dropdowns close on outside click and selection | `DropdownMenu.onDismissRequest` | PASS | Standard menu behavior. |
 | Filter open/close motion honours Reduce Motion | `rememberSystemAnimationsEnabled` | PASS | Enter/exit transitions disabled for reduced motion. |
 | Filter visual quality on multiple screen widths | No render evidence | NOT VERIFIED | Device QA deferred. |
@@ -187,7 +187,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Local search and categories | `NewsViewModel`, `filterNews`/category classifier | PASS | No remote search call. |
 | Manual refresh and background update | `NewsViewModel`, `NewsUpdateWorker` | PASS | Refresh and local worker present. |
 | Offline feed fallback | Room Flow and error state | PASS | Cached feed remains displayed. |
-| Article content fully offline for any bookmarked feed item | `NewsDetailViewModel` and repository | FAIL | Feed caches only summary <=600 chars; full body fetched on detail open. Bookmarking from feed does not prefetch full body. |
+| Article content fully offline for any bookmarked feed item | `RemoteNewsRepository.setBookmarked`, `refreshArticle`, `NewsViewModel`, `RemoteNewsRepositoryTest` | PASS | Adding a bookmark now fetches and persists the bounded full article first. On fetch failure no offline bookmark is created; UI reports the error. |
 | Full article detail if already cached | `observeNewsArticle`, `refreshArticle` | PARTIAL | Cached Room row renders immediately; network refresh attempted in init. |
 | External URLs from HTML safe and accessible | PR changes in `RemoteNewsRepository.kt`, `NewsDetailScreen.kt`, tests | PASS | Preserves validated HTTPS links, explicit chooser action. |
 | Shikimori feed payload size bounded/validated | Official API docs and repository | NOT VERIFIED | `body` is returned in list payload; live payload size samples not measured. Docs: https://shikimori.io/api/doc/1.0/topics |
@@ -245,9 +245,8 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 
 ## Cross-document blockers and remaining work
 
-1. **Voice-specific notifications — FAIL/BLOCKED:** the title-screen TЗ demands binding subscription to selected voice. Current subscription entity/DAO and worker are title-level, and Shikimori/Kodik release source for per-voice release events has not been demonstrated. Do not represent this as implemented.
-2. **True playback progress and completion — BLOCKED:** external Kodik iframe has no reliable playhead/duration bridge in current integration. Current completion inference from sequential episode advance is not equivalent to actual viewed percentage.
-3. **Full offline News article after bookmarking — FAIL:** feed row caches summary only; detail body is fetched when opening. A saved feed item does not guarantee full offline article until it was opened and fetched online once.
+1. **True playback progress and completion — BLOCKED:** external Kodik iframe is hosted cross-origin inside a WebView without a documented player telemetry interface in the current integration. The app currently records episode open and sequential-advance inference, not actual playhead/duration. This is not treated as proven 90% viewing progress.
+2. **Shikimori list payload size — NOT VERIFIED:** API list includes body and no field selection parameter was identified in the supported REST endpoint. Need live sample measurement before claiming transfer/memory bounds.
 4. **Shikimori list payload size — NOT VERIFIED:** API list includes body. Need actual sample sizes to judge memory/bandwidth impact.
 5. **Profile counters backend aggregation — PARTIAL:** Android trusts profile API fields; aggregate formulas need backend evidence/contract tests.
 6. **Visual screenshot acceptance / low-end screen clipping — NOT VERIFIED:** no reference screenshot render comparison. Physical Android phone QA is deliberately deferred to final app-completion stage per user request.
@@ -255,8 +254,8 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 ## Validation evidence
 
 - Original main baseline Run #671 on SHA `1450c7717d0d324eab39fec2a7c7d560eb85541c`: 3/3 jobs passed.
-- PR #18 draft branch `codex/stage-1-3-full-spec-audit` includes fixes and tests.
-- Run #681 on SHA `cf5d07994334737dd755568a7e20e40791f787bf` completed successfully (Build/resources/lint/unit tests + navigation runtime API28 + API36).
-- Additional commits after #681 address carousel cancellation/reduced perspective and disable splash decorative infinite motion under Reduce Motion. Latest branch SHA is tracked by Run #682; its final result must be checked before merge.
+- PR #18 branch `codex/stage-1-3-full-spec-audit` adds profile/splash/news/catalog fixes, voice-specific subscriptions (local persistence plus Kodik source-specific polling), and offline bookmark prefetch with unit tests.
+- CI after the latest code changes is not yet confirmed green; the latest run must complete on the exact branch HEAD before acceptance.
+- Passing CI does not prove full specification compliance.
 - Passing CI does not prove full specification compliance.
 - Physical phone QA is deferred and is not a current code-audit blocker.
