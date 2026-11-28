@@ -28,9 +28,9 @@ Stage 1 covers the native Android foundation, approved YUBERA visual assets/them
 ## Verification
 
 - JVM unit tests cover startup destination selection, startup completion/failure and navigation destination definitions.
-- Instrumented runtime navigation tests select all five destinations.
+- Instrumented runtime tests cover selecting all five destinations, the welcome/registration entry, warm resume and Activity recreation.
 - CI runs resource processing, lint, debug/release builds and JVM unit tests.
-- CI additionally runs navigation instrumentation on API 26 and API 37 emulator matrix. Latest CI results must be confirmed before completion.
+- CI additionally runs navigation/startup instrumentation on API 26 and API 36 emulator matrix. Latest CI results must be confirmed before completion.
 - Physical device and player playback runtime QA remain outside CI and are not claimed.
 
 ## Deferred
