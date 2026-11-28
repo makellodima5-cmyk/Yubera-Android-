@@ -16,6 +16,25 @@ import org.junit.Test
 
 class RemoteNewsRepositoryTest {
     @Test
+    fun feedSummaryIsCappedToCompactLength() = runBlocking {
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(
+                ShikimoriTopicDto(
+                    id = 8L,
+                    topicTitle = "Compact news summary",
+                    body = "Summary text ".repeat(100),
+                    createdAt = "2026-11-28"
+                )
+            )
+        }
+        val dao = FakeNewsDao(null)
+        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
+        repo.refresh(force = true)
+        assertEquals(RemoteNewsRepository.MAX_SUMMARY, dao.article.value?.summary?.length)
+        assertNull(dao.article.value?.bodyText)
+    }
+
+    @Test
     fun freshCachedFullArticleDoesNotFetchAgain() = runBlocking {
         val now = System.currentTimeMillis()
         val cached = NewsArticleEntity(
