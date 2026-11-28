@@ -32,11 +32,11 @@ class MainActivity : ComponentActivity() {
             val settings by settingsViewModel.settings.collectAsState()
             YuberaTheme(themeMode=settings.themeMode) {
                 val state by startupViewModel.uiState.collectAsState()
-                var splashFinished by remember { mutableStateOf(false) }
+                var splashFinished by remember { mutableStateOf(startupViewModel.isSplashCompleted()) }
                 Crossfade(targetState=splashFinished && state is StartupUiState.Ready,animationSpec=tween(240),label="startupToApp") { showApp ->
-                    if(!showApp) StartupScreen(state,startupViewModel::retry) { splashFinished=true }
+                    if(!showApp) StartupScreen(state,startupViewModel::retry,startupViewModel.remainingSplashMillis()) { startupViewModel.markSplashCompleted(); splashFinished=true }
                     else when(val ready=state) {
-                        StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry) { splashFinished=false }
+                        StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry,startupViewModel.remainingSplashMillis()) { splashFinished=false }
                         is StartupUiState.Ready -> when(ready.destination) {
                             StartupDestination.SignIn -> AuthNavHost()
                             StartupDestination.Home -> AppNavHost(pendingAnimeRoute=pendingAnimeRoute,onAnimeRouteHandled={pendingAnimeRoute=null})
