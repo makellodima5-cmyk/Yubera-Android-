@@ -104,3 +104,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 16. **Episode completion tracking (fixed)**: sequential advancement previously failed to move the completion watermark beyond the first sequentially completed episode and could preserve a stale completion timestamp. The policy now advances the highest completed episode and timestamp, and merge preserves the highest completion marker when the user returns to an earlier episode. Added regression tests for sequential advancement and non-regression. Not CI-verified.
 
 17. **Anime subscription UI state (fixed)**: the detail screen previously treated an unsubscribed tombstone row as an active subscription. UI state now checks `isSubscribed`, with focused regression tests.
+
+18. **My section loading/offline states (implemented)**: MyViewModel now performs a stale-safe catalog refresh when opened, exposes loading/error state, and provides retry. My screen displays a loading indicator instead of prematurely claiming empty collections and shows an offline/error retry when catalog refresh fails. Not CI-verified.
