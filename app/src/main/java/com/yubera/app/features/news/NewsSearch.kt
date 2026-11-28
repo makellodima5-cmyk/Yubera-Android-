@@ -15,7 +15,7 @@ fun List<NewsArticleEntity>.searchNews(query: String): List<NewsArticleEntity> {
             it.bodyText.orEmpty().lowercase().contains(q) ||
             it.linkedTitle?.lowercase()?.contains(q) == true ||
             it.authorName.lowercase().contains(q) ||
-            it.category.lowercase().contains(q)
+            it.category.lowercase().contains(q) || categorySearchKeywords(it.category).any { keyword -> keyword.lowercase().contains(q) }
     }
 }
 
@@ -86,3 +86,12 @@ private fun publishedAtMillis(value: String): Long? {
 
 private const val DAY_MILLIS = 24L * 60L * 60L * 1_000L
 private const val FEATURED_SCORE_THRESHOLD = 55
+
+internal fun categorySearchKeywords(category: String): List<String> = when (runCatching { NewsCategory.valueOf(category) }.getOrDefault(NewsCategory.ALL)) {
+    NewsCategory.ALL -> listOf("все новости")
+    NewsCategory.ANNOUNCEMENTS -> listOf("анонс", "анонсирован", "аниме-адаптация", "трейлер", "премьера")
+    NewsCategory.NEW_SEASONS -> listOf("новый сезон", "продолжение", "сезон", "sequel")
+    NewsCategory.INDUSTRY -> listOf("индустрия", "студия", "производство", "анимация")
+    NewsCategory.EVENTS -> listOf("событие", "фестиваль", "конвенция", "премия")
+    NewsCategory.INTERVIEWS -> listOf("интервью", "беседа", "поговорили")
+}
