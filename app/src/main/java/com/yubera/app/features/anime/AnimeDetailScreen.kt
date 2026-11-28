@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Favorite
@@ -102,6 +103,7 @@ fun AnimeDetailScreen(
     val state by viewModel.uiState.collectAsState()
     val related by viewModel.relatedAnime.collectAsState()
     var expandedDescription by remember { mutableStateOf(false) }
+    var descriptionHasOverflow by remember { mutableStateOf(false) }
     var selectedFrame by remember { mutableIntStateOf(-1) }
     var showSubscribeDialog by remember { mutableStateOf(false) }
     var showDeleteDialogFor by remember { mutableStateOf<String?>(null) }
@@ -112,6 +114,7 @@ fun AnimeDetailScreen(
     var selectedVoiceId by remember { mutableStateOf<String?>(null) }
     var playerVoiceId by remember { mutableStateOf<String?>(null) }
     var playerEpisodeNumber by remember { mutableIntStateOf(1) }
+    var voiceMenuExpanded by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -159,11 +162,24 @@ fun AnimeDetailScreen(
                 if (anime.description.isNotBlank()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SectionTitle("Описание")
-                        Text(anime.description, color = YuberaOnBackground.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium,
-                            maxLines = if (expandedDescription) Int.MAX_VALUE else 5, overflow = TextOverflow.Ellipsis)
-                        if (anime.description.length > 420) { val descriptionInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { expandedDescription = !expandedDescription }, modifier = Modifier.yuberaPressScale(descriptionInteraction), interactionSource = descriptionInteraction) {
-                            Text(if (expandedDescription) "Свернуть" else "Развернуть")
-                        } }
+                        Text(
+                            anime.description,
+                            color = YuberaOnBackground.copy(alpha = 0.9f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = if (expandedDescription) Int.MAX_VALUE else 5,
+                            overflow = TextOverflow.Ellipsis,
+                            onTextLayout = { descriptionHasOverflow = it.hasVisualOverflow }
+                        )
+                        if (descriptionHasOverflow || expandedDescription) {
+                            val descriptionInteraction = rememberYuberaPressInteractionSource()
+                            TextButton(
+                                onClick = { expandedDescription = !expandedDescription },
+                                modifier = Modifier.yuberaPressScale(descriptionInteraction),
+                                interactionSource = descriptionInteraction
+                            ) {
+                                Text(if (expandedDescription) "Свернуть" else "Развернуть")
+                            }
+                        }
                     }
                 }
 
@@ -222,20 +238,33 @@ fun AnimeDetailScreen(
                             val selectedSource = state.availableSources.firstOrNull { it.id == playerVoiceId }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text("Озвучка", color = YuberaMuted, style = MaterialTheme.typography.labelMedium)
-                                if (state.sourcesLoading && state.availableSources.isEmpty()) {
-                                    Box(Modifier.fillMaxWidth().height(52.dp), contentAlignment = Alignment.Center) {
-                                        CircularProgressIndicator(color = YuberaPrimary, modifier = Modifier.size(24.dp))
+                                Box(Modifier.fillMaxWidth()) {
+                                    OutlinedButton(
+                                        onClick = { voiceMenuExpanded = true },
+                                        enabled = !state.sourcesLoading && state.availableSources.isNotEmpty(),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            selectedSource?.title ?: if (state.sourcesLoading) "Загрузка озвучек…" else "Озвучка недоступна",
+                                            modifier = Modifier.weight(1f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Icon(Icons.Default.ArrowDropDown, contentDescription = "Выбрать озвучку")
                                     }
-                                } else {
-                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 4.dp)) {
-                                        items(state.availableSources, key = { it.id }) { source ->
-                                            FilterChip(
-                                                selected = playerVoiceId == source.id,
+                                    DropdownMenu(
+                                        expanded = voiceMenuExpanded,
+                                        onDismissRequest = { voiceMenuExpanded = false }
+                                    ) {
+                                        state.availableSources.forEach { source ->
+                                            DropdownMenuItem(
+                                                text = { Text(source.title, maxLines = 1) },
                                                 onClick = {
                                                     playerVoiceId = source.id
-                                                    playerEpisodeNumber = source.episodes.firstOrNull { it.number == playerEpisodeNumber }?.number ?: source.episodes.firstOrNull()?.number ?: 1
-                                                },
-                                                label = { Text(source.title, maxLines = 1) }
+                                                    playerEpisodeNumber = source.episodes.firstOrNull { it.number == playerEpisodeNumber }?.number
+                                                        ?: source.episodes.firstOrNull()?.number ?: 1
+                                                    voiceMenuExpanded = false
+                                                }
                                             )
                                         }
                                     }
