@@ -29,6 +29,16 @@ class PlayerSourcePreferenceTest {
     }
 
     @Test
+    fun voiceSwitchKeepsCurrentEpisodeWhenAvailable() {
+        assertEquals(2, chooseEpisodeForSource(sources[1], 2)?.number)
+    }
+
+    @Test
+    fun voiceSwitchFallsBackToFirstEpisodeWhenCurrentEpisodeUnavailable() {
+        assertEquals(1, chooseEpisodeForSource(sources[0], 2)?.number)
+    }
+
+    @Test
     fun emptySourceListReturnsNull() {
         assertNull(choosePreferredKodikSource(emptyList(), "source-a", 1))
     }
