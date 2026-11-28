@@ -113,7 +113,11 @@ jobs:
           disable-animations: true
           script: |
             chmod +x ./gradlew
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            if ./gradlew --no-daemon :app:connectedDebugAndroidTest; then
+              exit 0
+            fi
+            adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250 || true
+            exit 1
 
       - name: Upload instrumentation test reports
         if: always()
