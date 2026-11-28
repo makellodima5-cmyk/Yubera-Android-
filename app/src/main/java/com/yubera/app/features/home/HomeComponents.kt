@@ -73,22 +73,9 @@ fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? =
                     badge?.let { Pill(it) }
                 }
             }
-        }
-        Text(
-            anime.title,
-            color = YuberaOnBackground,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 5.dp)
-        )
-        val metadata = listOfNotNull(
-            anime.kind,
-            anime.year.takeIf { it > 0 }?.toString(),
-            anime.episodes.takeIf { it > 0 }?.let { "${it} сер." }
-        ).joinToString(" · ")
-        if (metadata.isNotBlank()) {
-            Text(metadata, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Box(Modifier.fillMaxWidth().height(86.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, YuberaScrim.copy(alpha = .92f))))) {
+                Text(anime.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp))
+            }
         }
     }
 }
