@@ -180,11 +180,7 @@ class LibrarySyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                     seasonNumber = row.seasonNumber,
                     episodeNumber = row.episodeNumber,
                     positionMillis = row.positionMillis,
-                    durationMillis = row.durationMillis,
-                    completedEpisodeNumber = row.completedEpisodeNumber,
-                    completedAtEpochMillis = row.completedAtEpochMillis,
-                    preferredSourceId = row.preferredSourceId,
-                    preferredSourceName = row.preferredSourceName
+                    durationMillis = row.durationMillis
                 ),
                 row.updatedAtEpochMillis, false, sourceId
             ))
