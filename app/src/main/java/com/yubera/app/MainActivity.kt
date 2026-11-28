@@ -34,9 +34,9 @@ class MainActivity : ComponentActivity() {
                 val state by startupViewModel.uiState.collectAsState()
                 var splashFinished by remember { mutableStateOf(startupViewModel.isSplashCompleted()) }
                 Crossfade(targetState=splashFinished && state is StartupUiState.Ready,animationSpec=tween(240),label="startupToApp") { showApp ->
-                    if(!showApp) StartupScreen(state,startupViewModel::retry,startupViewModel.remainingSplashMillis()) { startupViewModel.markSplashCompleted(); splashFinished=true }
+                    if(!showApp) StartupScreen(state,startupViewModel::retry,3_000L) { startupViewModel.markSplashCompleted(); splashFinished=true }
                     else when(val ready=state) {
-                        StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry,startupViewModel.remainingSplashMillis()) { splashFinished=false }
+                        StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry,3_000L) { splashFinished=false }
                         is StartupUiState.Ready -> when(ready.destination) {
                             StartupDestination.SignIn -> AuthNavHost()
                             StartupDestination.Home -> AppNavHost(pendingAnimeRoute=pendingAnimeRoute,onAnimeRouteHandled={pendingAnimeRoute=null})
