@@ -470,3 +470,17 @@ class AnimeDetailViewModel @Inject constructor(
 
 
 }
+
+internal fun chooseAnimeDetailSource(
+    sources: List<KodikSource>,
+    currentSourceId: String?,
+    preferredSourceId: String?,
+    preferredEpisode: Int?
+): KodikSource? {
+    if (currentSourceId != null) sources.firstOrNull { it.id == currentSourceId }?.let { return it }
+    if (preferredSourceId != null) sources.firstOrNull { source ->
+        source.id == preferredSourceId && (preferredEpisode == null || source.episodes.any { it.number == preferredEpisode })
+    }?.let { return it }
+    if (preferredEpisode != null) sources.firstOrNull { source -> source.episodes.any { it.number == preferredEpisode } }?.let { return it }
+    return sources.firstOrNull()
+}
