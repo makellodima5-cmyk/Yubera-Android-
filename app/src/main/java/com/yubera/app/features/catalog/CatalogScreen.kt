@@ -29,8 +29,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import android.provider.Settings
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +43,7 @@ import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
@@ -59,6 +58,7 @@ fun CatalogScreen(
     viewModel: CatalogViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val motionAllowed = rememberSystemAnimationsEnabled()
     var panel by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var pendingScrollToTop by rememberSaveable { mutableStateOf(false) }
@@ -183,7 +183,7 @@ fun CatalogScreen(
                 Column {
                     AnimatedVisibility(
                         visible = panel,
-                        enter = if (rememberCatalogMotionAllowed()) fadeIn() + expandIn(expandFrom = Alignment.TopEnd) + scaleIn(initialScale = .92f) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 10 }) else EnterTransition.None,
+                        enter = if (motionAllowed) fadeIn() + expandIn(expandFrom = Alignment.TopEnd) + scaleIn(initialScale = .92f) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 10 }) else EnterTransition.None,
                         exit = if (rememberCatalogMotionAllowed()) fadeOut() + shrinkOut(shrinkTowards = Alignment.TopEnd) + scaleOut(targetScale = .92f) + androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 10 }) else ExitTransition.None
                     ) {
                         FilterPanel(
