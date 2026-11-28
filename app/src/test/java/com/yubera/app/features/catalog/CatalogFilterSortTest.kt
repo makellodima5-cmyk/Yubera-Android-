@@ -62,7 +62,7 @@ class CatalogFilterSortTest {
 
     @Test
     fun searchAcceptsRussianKeyboardLayoutMistypedInLatin() {
-        assertEquals(listOf("a"), titles.filterForCatalog("yfhejnj", CatalogFilters()).map { it.id })
+        assertEquals(listOf("a"), titles.filterForCatalog("yfhenj", CatalogFilters()).map { it.id })
     }
 
     @Test
