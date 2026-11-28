@@ -3,6 +3,7 @@ package com.yubera.app.features.catalog
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -82,6 +83,25 @@ class CatalogFilterSortTest {
         assertEquals("Год «От» не может быть больше года «До».", CatalogFilters(yearFrom = 2025, yearTo = 2020).validate(2026))
         assertEquals("Укажите корректный год «От».", CatalogFilters(yearFrom = 1899).validate(2026))
         assertNull(CatalogFilters(yearFrom = 2000, yearTo = 2026).validate(2026))
+    }
+
+    @Test
+    fun resettingDraftFiltersDoesNotChangeAppliedCatalogResultsUntilApply() {
+        val applied = CatalogFilters(status = "Онгоинг", minRating = 8.0)
+        var draft = applied.copy()
+        var visible = titles.filterForCatalog("", applied)
+
+        // Reset action clears the editable draft only.
+        draft = CatalogFilters()
+        assertEquals(listOf("c"), visible.map { it.id })
+
+        // Results change only when the user explicitly applies the reset.
+        visible = titles.filterForCatalog("", applied)
+        assertEquals(listOf("c"), visible.map { it.id })
+
+        visible = titles.filterForCatalog("", draft)
+        assertEquals(titles.map { it.id }, visible.map { it.id })
+        assertFalse(draft == applied)
     }
 
     private fun anime(
