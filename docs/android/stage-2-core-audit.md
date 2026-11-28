@@ -118,3 +118,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 23. **Home poster title placement (implemented)**: popular/new/ongoing horizontal poster cards now overlay the title at the bottom of the poster with a gradient, matching the Home screen TZ. Catalog cards retain their separate title-below-poster layout. Width and poster ratio remain shared with the mobile Catalog grid.
 
 24. **News summary cache compactness (implemented)**: cached feed summaries are capped at 600 characters instead of 2,400, with a regression test. Full body remains limited to 40,000 characters and is fetched only on article open. Not CI-verified.
+
+25. **News search category keywords (implemented)**: local search now matches localized/common keywords for the assigned News category (announcements, new seasons, industry, events, interviews), not only raw enum names. Added tests. Not CI-verified.
