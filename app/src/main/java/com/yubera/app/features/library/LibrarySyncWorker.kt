@@ -251,7 +251,9 @@ class LibrarySyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                     updatedAtEpochMillis = item.updatedAtEpochMillis,
                     lastKnownEpisodesAired = current?.lastKnownEpisodesAired,
                     isSubscribed = !item.deleted,
-                    accountId = accountId
+                    accountId = accountId,
+                    // The website sync API remains title-level; preserve the Android-only selected voice.
+                    voiceId = current?.voiceId
                 ))
             }
         }

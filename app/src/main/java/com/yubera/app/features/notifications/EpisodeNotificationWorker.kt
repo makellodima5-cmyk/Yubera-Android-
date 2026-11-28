@@ -18,6 +18,7 @@ import com.yubera.app.core.database.dao.AnimeSubscriptionDao
 import com.yubera.app.core.database.dao.CatalogDao
 import com.yubera.app.core.database.entity.AnimeEpisodeNotificationEntity
 import com.yubera.app.core.session.ActiveAccountStore
+import com.yubera.app.core.player.KodikRepository
 import com.yubera.app.core.session.SecureTokenStore
 import com.yubera.app.data.news.ShikimoriEpisodeUpdatesApi
 import com.yubera.app.data.news.ShikimoriGraphQlRequest
@@ -36,6 +37,7 @@ interface EpisodeNotificationWorkerEntryPoint {
     fun animeEpisodeNotificationDao(): AnimeEpisodeNotificationDao
     fun catalogDao(): CatalogDao
     fun shikimoriEpisodeUpdatesApi(): ShikimoriEpisodeUpdatesApi
+    fun kodikRepository(): KodikRepository
     fun userSettingsRepository(): UserSettingsRepository
     fun secureTokenStore(): SecureTokenStore
     fun activeAccountStore(): ActiveAccountStore
@@ -74,6 +76,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
             val titles = catalogDao.getAll().associate { it.animeId to it.title }.toMutableMap()
             val notificationDao = entry.animeEpisodeNotificationDao()
             val api = entry.shikimoriEpisodeUpdatesApi()
+            val kodikRepository = entry.kodikRepository()
             val batches = subscriptions.chunked(MAX_IDS_PER_QUERY)
 
             batches.forEachIndexed { batchIndex, batch ->
@@ -89,11 +92,8 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
 
                     batch.forEach { subscription ->
                         ensureCurrentAccount(tokenStore, activeAccountStore, token, accountId)
-                        val update = updates[subscription.animeId] ?: return@forEach
-                        val count = update.episodesAired?.coerceAtLeast(0) ?: return@forEach
-                        val previous = subscription.lastKnownEpisodesAired
-
-                        if (infoNotificationsEnabled && subscription.notificationsEnabled) {
+                        val update = updates[subscription.animeId]
+                        if (infoNotificationsEnabled && subscription.notificationsEnabled && update != null) {
                             val currentTitle = titles[subscription.animeId]
                             val latestTitle = update.displayName
                             if (!currentTitle.isNullOrBlank() && latestTitle.isNotBlank() && currentTitle != latestTitle) {
@@ -106,6 +106,12 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
                             }
                         }
 
+                        // Episode notifications are source-specific: never fall back to title-level Shikimori counts.
+                        val selectedVoiceId = subscription.voiceId?.takeIf(String::isNotBlank) ?: return@forEach
+                        val sources = kodikRepository.getSources(subscription.animeId)
+                        val count = EpisodeNotificationPolicy.selectedVoiceEpisodeCount(selectedVoiceId, sources)
+                            ?: return@forEach
+                        val previous = subscription.lastKnownEpisodesAired
                         EpisodeNotificationPolicy.releasedEpisodes(previous, count).forEach { episode ->
                             ensureCurrentAccount(tokenStore, activeAccountStore, token, accountId)
                             notificationDao.insertIfNew(AnimeEpisodeNotificationEntity(
@@ -128,7 +134,8 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
                                 if (canDeliver && episodeNotificationsEnabled) {
                                     ensureCurrentAccount(tokenStore, activeAccountStore, token, accountId)
                                     val title = titles[subscription.animeId]
-                                        ?: update.displayName.ifBlank { "Аниме " + subscription.animeId }
+                                        ?: update?.displayName?.ifBlank { "Аниме " + subscription.animeId }
+                                            ?: "Аниме " + subscription.animeId
                                     val notificationId = stableId(accountId, subscription.animeId, episode)
                                     if (!showNotification(notificationId, title, subscription.animeId, episode)) {
                                         throw IllegalStateException("Notification permission became unavailable during delivery")
