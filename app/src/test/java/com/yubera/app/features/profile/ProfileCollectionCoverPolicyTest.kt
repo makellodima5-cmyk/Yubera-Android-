@@ -41,3 +41,27 @@ class ProfileCollectionCoverPolicyTest {
         assertTrue(result.id in listOf("a", "b"))
     }
 }
+
+    @Test
+    fun coverSelectionCanBeRecomputedWhenCatalogPosterSetChanges() {
+        val initialCatalogPosterIds = listOf("a" to "poster-a")
+        val updatedCatalogPosterIds = initialCatalogPosterIds + ("b" to "poster-b")
+
+        assertFalse(initialCatalogPosterIds == updatedCatalogPosterIds)
+        val initial = selectCollectionCoverId(
+            availableIds = initialCatalogPosterIds.map { it.first },
+            oldId = null,
+            oldTime = 0L,
+            now = 1_000L
+        )
+        val afterCatalogLoad = selectCollectionCoverId(
+            availableIds = updatedCatalogPosterIds.map { it.first },
+            oldId = initial?.id,
+            oldTime = 1_000L,
+            now = 1_001L
+        )
+
+        assertNotNull(afterCatalogLoad)
+        assertTrue(afterCatalogLoad!!.id in updatedCatalogPosterIds.map { it.first })
+    }
+}
