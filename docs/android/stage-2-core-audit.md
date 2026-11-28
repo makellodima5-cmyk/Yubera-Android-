@@ -82,3 +82,5 @@ CI limitation: repository file commits made through the connected GitHub API did
 ## Baseline CI
 
 Run `46173435498` completed successfully on the initial audit-only Stage 2 commit: build/resources/lint/JVM tests, plus navigation instrumentation on API 28 and API 36. This run predates the current Stage 2 code/test changes, so it is baseline evidence only—not verification of the latest head.
+
+7. **Anime comments ownership actions**: the previous UI exposed a direct delete icon for own comments. The title specification calls for an overflow menu visible only on own comments, with the single action “Удалить комментарий”. The UI now uses that menu and preserves the existing delete-confirmation flow.
