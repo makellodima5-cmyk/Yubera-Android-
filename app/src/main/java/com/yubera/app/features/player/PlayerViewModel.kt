@@ -44,7 +44,7 @@ class PlayerViewModel @Inject constructor(
 
     fun selectSource(sourceId: String) {
         val source = mutableState.value.sources.firstOrNull { it.id == sourceId } ?: return
-        val episode = source.episodes.firstOrNull()
+        val episode = chooseEpisodeForSource(source, mutableState.value.selectedEpisodeNumber)
         mutableState.value = mutableState.value.copy(
             selectedSourceId = source.id,
             selectedEpisodeNumber = episode?.number,
@@ -153,3 +153,6 @@ internal fun choosePreferredKodikSource(sources: List<KodikSource>, preferredSou
     if (preferredEpisode != null) sources.firstOrNull { source -> source.episodes.any { it.number == preferredEpisode } }?.let { return it }
     return sources.firstOrNull()
 }
+
+internal fun chooseEpisodeForSource(source: KodikSource, preferredEpisode: Int?): com.yubera.app.core.player.KodikEpisode? =
+    source.episodes.firstOrNull { it.number == preferredEpisode } ?: source.episodes.firstOrNull()
