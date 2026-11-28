@@ -76,13 +76,16 @@ fun MyScreen(
                 TextButton({ onOpenSection("") }, modifier = Modifier.yuberaPressScale(backInteraction), interactionSource = backInteraction) { Text("‹ Моё") }
                 Text(sectionTitle, color = YuberaOnBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             }
-            if (rows.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Здесь пока нет тайтлов.", color = YuberaMuted) }
+            if (rows.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) { if (s.isCatalogLoading) CircularProgressIndicator(color = YuberaPrimary) else Text(s.catalogError ?: "Здесь пока нет тайтлов.", color = YuberaMuted); if (!s.isCatalogLoading && s.catalogError != null) { val retryInteraction = rememberYuberaPressInteractionSource(); Button(onClick = viewModel::refreshCatalog, modifier = Modifier.yuberaPressScale(retryInteraction), interactionSource = retryInteraction) { Text("Повторить") } } } }
             else LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(rows, key = { it.anime.id }) { row -> MyAnimeCard(row) { onAnimeClick(row.anime.id) } }
             }
         } else {
-            LazyColumn(state = pageListState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (s.isCatalogLoading && s.favorites.isEmpty() && s.watchLater.isEmpty() && s.history.isEmpty() && s.subscriptions.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = YuberaPrimary) }
+            } else LazyColumn(state = pageListState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item { Text("Моё", Modifier.padding(horizontal = 18.dp), color = YuberaOnBackground, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
+                if (s.catalogError != null) item { Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) { Text(s.catalogError.orEmpty(), color = YuberaMuted, modifier = Modifier.weight(1f)); val retryInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = viewModel::refreshCatalog, modifier = Modifier.yuberaPressScale(retryInteraction), interactionSource = retryInteraction) { Text("Повторить") } } }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
