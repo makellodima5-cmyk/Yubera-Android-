@@ -63,7 +63,7 @@ class RoomPersonalLibraryRepositoryTest {
         val subscriptionDao = FakeAnimeSubscriptionDao()
         val repository = createRepository(libraryDao, FakeAnimeProgressDao(), subscriptionDao)
 
-        repository.subscribeToAnime("anime-2", true, 30L)
+        repository.subscribeToAnime("anime-2", true, 30L, "voice-a")
 
         assertNull(libraryDao.getByAnimeId("account-a", "anime-2"))
         assertEquals(true, subscriptionDao.getByAnimeId("account-a", "anime-2")?.notificationsEnabled)
@@ -75,12 +75,27 @@ class RoomPersonalLibraryRepositoryTest {
         val subscriptionDao = FakeAnimeSubscriptionDao()
         val repository = createRepository(FakeAnimeLibraryDao(), FakeAnimeProgressDao(), subscriptionDao)
         subscriptionDao.upsert(AnimeSubscriptionEntity(
-            "anime-5", true, 50L, lastKnownEpisodesAired = 8, accountId = "account-a"
+            "anime-5", true, 50L, lastKnownEpisodesAired = 8, accountId = "account-a", voiceId = "voice-a"
         ))
 
-        repository.subscribeToAnime("anime-5", true, 60L)
+        repository.subscribeToAnime("anime-5", true, 60L, "voice-a")
 
         assertEquals(8, subscriptionDao.getByAnimeId("account-a", "anime-5")?.lastKnownEpisodesAired)
+    }
+
+    @Test
+    fun switchingSubscriptionVoiceClearsPreviousVoiceWatermark() = runTest {
+        val subscriptionDao = FakeAnimeSubscriptionDao()
+        val repository = createRepository(FakeAnimeLibraryDao(), FakeAnimeProgressDao(), subscriptionDao)
+        subscriptionDao.upsert(AnimeSubscriptionEntity(
+            "anime-8", true, 80L, lastKnownEpisodesAired = 12, accountId = "account-a", voiceId = "voice-a"
+        ))
+
+        repository.subscribeToAnime("anime-8", true, 90L, "voice-b")
+
+        val updated = subscriptionDao.getByAnimeId("account-a", "anime-8")
+        assertEquals("voice-b", updated?.voiceId)
+        assertNull(updated?.lastKnownEpisodesAired)
     }
 
     @Test
@@ -101,7 +116,7 @@ class RoomPersonalLibraryRepositoryTest {
         val subscriptionDao = FakeAnimeSubscriptionDao()
         val repository = createRepository(FakeAnimeLibraryDao(), FakeAnimeProgressDao(), subscriptionDao)
 
-        repository.subscribeToAnime("anime-4", true, 50L)
+        repository.subscribeToAnime("anime-4", true, 50L, "voice-a")
         repository.setSubscriptionNotificationsEnabled("anime-4", false, 60L)
 
         assertFalse(subscriptionDao.getByAnimeId("account-a", "anime-4")?.notificationsEnabled ?: true)
@@ -112,7 +127,7 @@ class RoomPersonalLibraryRepositoryTest {
     fun removingSubscriptionLeavesSyncTombstoneButStopsNotifications() = runTest {
         val subscriptionDao = FakeAnimeSubscriptionDao()
         val repository = createRepository(FakeAnimeLibraryDao(), FakeAnimeProgressDao(), subscriptionDao)
-        repository.subscribeToAnime("anime-6", true, 70L)
+        repository.subscribeToAnime("anime-6", true, 70L, "voice-a")
 
         repository.removeSubscription("anime-6")
 

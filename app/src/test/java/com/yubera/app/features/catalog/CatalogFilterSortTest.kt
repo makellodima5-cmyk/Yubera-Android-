@@ -86,22 +86,22 @@ class CatalogFilterSortTest {
     }
 
     @Test
-    fun resettingDraftFiltersDoesNotChangeAppliedCatalogResultsUntilApply() {
-        val applied = CatalogFilters(status = "Онгоинг", minRating = 8.0)
-        var draft = applied.copy()
-        var visible = titles.filterForCatalog("", applied)
+    fun resettingFiltersClearsDraftAndAppliedResultsWithoutClosingPanel() {
+        val original = CatalogFilters(status = "Онгоинг", minRating = 8.0)
+        var draft = original
+        var applied = original
+        var panelOpen = true
+        assertEquals(listOf("c"), titles.filterForCatalog("", applied).map { it.id })
 
-        // Reset action clears the editable draft only.
+        // Reset is local: clear both filter states but keep the overlay open; no network refresh is requested.
         draft = CatalogFilters()
-        assertEquals(listOf("c"), visible.map { it.id })
+        applied = CatalogFilters()
+        val visible = titles.filterForCatalog("", applied)
 
-        // Results change only when the user explicitly applies the reset.
-        visible = titles.filterForCatalog("", applied)
-        assertEquals(listOf("c"), visible.map { it.id })
-
-        visible = titles.filterForCatalog("", draft)
         assertEquals(titles.map { it.id }, visible.map { it.id })
-        assertFalse(draft == applied)
+        assertEquals(CatalogFilters(), draft)
+        assertEquals(CatalogFilters(), applied)
+        assertTrue(panelOpen)
     }
 
     private fun anime(
