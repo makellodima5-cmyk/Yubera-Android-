@@ -6,8 +6,8 @@ import com.yubera.app.core.database.entity.NewsArticleEntity
 import com.yubera.app.core.database.entity.NewsBookmarkEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -18,49 +18,44 @@ class RemoteNewsRepositoryTest {
     @Test
     fun feedSummaryIsCappedToCompactLength() = runBlocking {
         val api = FakeNewsApi().apply {
-            feedItems = listOf(
-                ShikimoriTopicDto(
-                    id = 8L,
-                    topicTitle = "Compact news summary",
-                    body = "Summary text ".repeat(100),
-                    createdAt = "2026-11-28"
-                )
-            )
+            feedItems = listOf(ShikimoriTopicDto(8L, "Compact news summary", body = "Summary text ".repeat(100), createdAt = "2026-11-28"))
         }
         val dao = FakeNewsDao(null)
-        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
-        repo.refresh(force = true)
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
         assertEquals(RemoteNewsRepository.MAX_SUMMARY, dao.article.value?.summary?.length)
         assertNull(dao.article.value?.bodyText)
+    }
+
+    @Test
+    fun htmlSummaryIsDecodedAndActiveContentIsRemovedWithoutAndroidRuntime() = runBlocking {
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(ShikimoriTopicDto(
+                id = 10L,
+                topicTitle = "HTML summary",
+                body = "<p>A &amp; B&nbsp;&#8212; C</p><script>alert('x')</script><style>.x{}</style><p>D &lt; E</p>",
+                createdAt = "2026-11-28"
+            ))
+        }
+        val dao = FakeNewsDao(null)
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
+        assertEquals("A & B — C D < E", dao.article.value?.summary)
     }
 
     @Test
     fun freshCachedFullArticleDoesNotFetchAgain() = runBlocking {
         val now = System.currentTimeMillis()
         val cached = NewsArticleEntity(
-            id = 42L,
-            title = "Cached news",
-            summary = "Cached summary",
-            createdAt = "2026-11-28",
-            commentsCount = 4,
-            authorName = "Author",
-            linkedTitle = "Anime",
-            category = "INDUSTRY",
-            sourceUrl = "https://shikimori.one/forum/news/42",
-            bodyText = "Saved full article text",
-            linkedAnimeId = 123L,
-            lastFetchedAtEpochMillis = now
+            id = 42L, title = "Cached news", summary = "Cached summary", createdAt = "2026-11-28",
+            commentsCount = 4, authorName = "Author", linkedTitle = "Anime", category = "INDUSTRY",
+            sourceUrl = "https://shikimori.one/forum/news/42", bodyText = "Saved full article text",
+            linkedAnimeId = 123L, lastFetchedAtEpochMillis = now
         )
         val api = FakeNewsApi()
         val dao = FakeNewsDao(cached)
-        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
-
-        repo.refreshArticle(42L)
-
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refreshArticle(42L)
         assertEquals(0, api.articleCalls)
         assertEquals("Saved full article text", dao.article.value?.bodyText)
     }
-
 
     @Test
     fun feedRefreshDoesNotResetFullArticleCacheAge() = runBlocking {
@@ -72,11 +67,10 @@ class RemoteNewsRepositoryTest {
             lastFetchedAtEpochMillis = fetchedAt, feedFetchedAtEpochMillis = fetchedAt
         )
         val api = FakeNewsApi().apply {
-            feedItems = listOf(ShikimoriTopicDto(id = 9L, topicTitle = "Updated feed title", body = "Feed snippet", createdAt = "2026-11-28"))
+            feedItems = listOf(ShikimoriTopicDto(9L, "Updated feed title", body = "Feed snippet", createdAt = "2026-11-28"))
         }
         val dao = FakeNewsDao(cached)
-        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
-        repo.refresh(force = true)
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
         assertEquals("Previously fetched article body", dao.article.value?.bodyText)
         assertEquals(fetchedAt, dao.article.value?.lastFetchedAtEpochMillis)
         assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: 0L) > fetchedAt)
@@ -86,20 +80,15 @@ class RemoteNewsRepositoryTest {
     fun feedRefreshKeepsFullArticleBodyOutOfFeedCache() = runBlocking {
         val nowForTest = System.currentTimeMillis()
         val api = FakeNewsApi().apply {
-            feedItems = listOf(
-                ShikimoriTopicDto(
-                    id = 7L,
-                    topicTitle = "Studio announced a new anime project",
-                    body = "<p>Detailed article body that should not be stored in the feed cache.</p>",
-                    createdAt = "2026-11-28"
-                )
-            )
+            feedItems = listOf(ShikimoriTopicDto(
+                id = 7L,
+                topicTitle = "Studio announced a new anime project",
+                body = "<p>Detailed article body that should not be stored in the feed cache.</p>",
+                createdAt = "2026-11-28"
+            ))
         }
         val dao = FakeNewsDao(null)
-        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
-
-        repo.refresh(force = true)
-
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
         assertEquals("Detailed article body that should not be stored in the feed cache.", dao.article.value?.summary)
         assertNull("Full body should be fetched and stored only when the user opens the article", dao.article.value?.bodyText)
         assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: 0L) >= nowForTest - 2_000L)
@@ -121,15 +110,13 @@ private class FakeNewsDao(initial: NewsArticleEntity?) : NewsDao {
     val article = MutableStateFlow(initial)
     override fun observeFeed(): Flow<List<NewsArticleEntity>> = flowOf(article.value?.let(::listOf).orEmpty())
     override fun observeBookmarked(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
-    override fun observeAll(): Flow<List<NewsArticleEntity>> = article.mapNullableList()
+    override fun observeAll(): Flow<List<NewsArticleEntity>> = article.map { it?.let(::listOf).orEmpty() }
     override suspend fun getById(id: Long): NewsArticleEntity? = article.value?.takeIf { it.id == id }
     override suspend fun getLastFetchTime(): Long? = article.value?.feedFetchedAtEpochMillis
     override suspend fun insertAll(items: List<NewsArticleEntity>) { article.value = items.firstOrNull() }
     override suspend fun upsert(item: NewsArticleEntity) { article.value = item }
     override suspend fun deleteUnbookmarkedOutsideFeed(currentFeedIds: List<Long>) { }
 }
-
-private fun MutableStateFlow<NewsArticleEntity?>.mapNullableList(): Flow<List<NewsArticleEntity>> = map { it?.let(::listOf).orEmpty() }
 
 private class FakeBookmarkDao : NewsBookmarkDao {
     override fun observeBookmarkedIds(): Flow<List<Long>> = flowOf(emptyList())
