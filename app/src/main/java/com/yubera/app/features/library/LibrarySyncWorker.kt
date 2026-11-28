@@ -237,13 +237,11 @@ class LibrarySyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                         positionMillis = item.payload.positionMillis ?: 0L,
                         durationMillis = item.payload.durationMillis ?: 0L,
                         updatedAtEpochMillis = item.updatedAtEpochMillis,
-                        accountId = accountId,
-                        completedEpisodeNumber = item.payload.completedEpisodeNumber,
-                        completedAtEpochMillis = item.payload.completedAtEpochMillis,
-                        preferredSourceId = item.payload.preferredSourceId,
-                        preferredSourceName = item.payload.preferredSourceName
+                        accountId = accountId
                     )
                     val localProgress = progressDao.getByAnimeId(accountId, item.animeId)
+                    // Preferred source and completion watermark are device-local metadata.
+                    // Remote watch progress may advance the episode but must never erase those fields.
                     progressDao.upsert(EpisodeCompletionPolicy.merge(remoteProgress, localProgress))
                 }
             }
