@@ -43,6 +43,7 @@ import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import com.yubera.app.core.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import kotlin.math.abs
 
 @Composable
@@ -108,6 +109,7 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
     val motionAllowed = rememberSystemAnimationsEnabled()
     val duration = if (motionAllowed) 260 else 0
     val scope = rememberCoroutineScope()
+    var pendingNavigation by remember { mutableStateOf<Job?>(null) }
     var center by rememberSaveable { mutableIntStateOf(initial) }
     var drag by remember { mutableFloatStateOf(0f) }
     val n = fav.size
@@ -127,8 +129,10 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
         cards.forEach { (index, offset, item) ->
             val visualOffset = offset + (drag / 120f).coerceIn(-0.9f, 0.9f)
             val scale by animateFloatAsState((1f - abs(visualOffset) * .18f).coerceIn(.55f, 1f), tween(duration), label = "carousel-scale")
-            val rotation by animateFloatAsState(visualOffset * -18f, tween(duration), label = "carousel-rotation")
-            val blur by animateFloatAsState((abs(visualOffset) - 1f).coerceAtLeast(0f) * 1.6f, tween(duration), label = "carousel-blur")
+            val rotationTarget = visualOffset * if (motionAllowed) -18f else -4f
+            val blurTarget = if (motionAllowed) (abs(visualOffset) - 1f).coerceAtLeast(0f) * 1.6f else 0f
+            val rotation by animateFloatAsState(rotationTarget, tween(duration), label = "carousel-rotation")
+            val blur by animateFloatAsState(blurTarget, tween(duration), label = "carousel-blur")
             val alpha by animateFloatAsState((1f - abs(visualOffset) * .15f).coerceIn(.4f, 1f), tween(duration), label = "carousel-alpha")
             val animatedTranslationX by animateFloatAsState(visualOffset * 120f, tween(duration), label = "carousel-translation")
             Poster(
@@ -142,7 +146,18 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
                 offset == 0,
                 click = {
                     if (offset == 0) onOpen(item.anime.id)
-                    else { center = index; onCenter(index); scope.launch { delay(duration.toLong()); onOpen(item.anime.id) } }
+                    else {
+                        pendingNavigation?.cancel()
+                        val selectedAnimeId = item.anime.id
+                        center = index
+                        onCenter(index)
+                        pendingNavigation = scope.launch {
+                            delay(duration.toLong())
+                            if (center == index && fav.getOrNull(center)?.anime?.id == selectedAnimeId) {
+                                onOpen(selectedAnimeId)
+                            }
+                        }
+                    }
                 },
                 remove = {
                     if (item.anime.id == fav.getOrNull(center)?.anime?.id) {
