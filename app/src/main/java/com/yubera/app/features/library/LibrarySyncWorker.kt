@@ -180,7 +180,11 @@ class LibrarySyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                     seasonNumber = row.seasonNumber,
                     episodeNumber = row.episodeNumber,
                     positionMillis = row.positionMillis,
-                    durationMillis = row.durationMillis
+                    durationMillis = row.durationMillis,
+                    completedEpisodeNumber = row.completedEpisodeNumber,
+                    completedAtEpochMillis = row.completedAtEpochMillis,
+                    preferredSourceId = row.preferredSourceId,
+                    preferredSourceName = row.preferredSourceName
                 ),
                 row.updatedAtEpochMillis, false, sourceId
             ))
@@ -237,7 +241,11 @@ class LibrarySyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                         positionMillis = item.payload.positionMillis ?: 0L,
                         durationMillis = item.payload.durationMillis ?: 0L,
                         updatedAtEpochMillis = item.updatedAtEpochMillis,
-                        accountId = accountId
+                        accountId = accountId,
+                        completedEpisodeNumber = item.payload.completedEpisodeNumber,
+                        completedAtEpochMillis = item.payload.completedAtEpochMillis,
+                        preferredSourceId = item.payload.preferredSourceId,
+                        preferredSourceName = item.payload.preferredSourceName
                     )
                     val localProgress = progressDao.getByAnimeId(accountId, item.animeId)
                     progressDao.upsert(EpisodeCompletionPolicy.merge(remoteProgress, localProgress))
