@@ -1,9 +1,12 @@
 package com.yubera.app.navigation
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasRole
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNode
+import androidx.compose.ui.test.waitForIdle
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -17,14 +20,13 @@ class BottomNavigationRuntimeTest {
 
     @Test
     fun allFiveTopLevelDestinationsCanBeSelected() {
+        composeRule.waitForIdle()
         AppDestination.all.forEach { destination ->
-            val item = composeRule.onNodeWithContentDescription(
-                destination.label,
-                useUnmergedTree = true
-            )
-            item.performClick()
+            val tabMatcher = hasRole(Role.Tab) and hasText(destination.label, substring = false)
+            val tab = composeRule.onNode(tabMatcher)
+            tab.performClick()
             composeRule.waitForIdle()
-            composeRule.onNodeWithText(destination.label).assertIsSelected()
+            tab.assertIsSelected()
         }
     }
 }
