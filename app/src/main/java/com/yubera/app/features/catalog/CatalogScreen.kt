@@ -177,6 +177,7 @@ fun CatalogScreen(
                 Box(
                     Modifier.fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.28f))
+                        .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
                 )
             }
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
