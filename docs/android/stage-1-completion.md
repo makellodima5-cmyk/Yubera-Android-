@@ -15,7 +15,7 @@
 - Registration remains available in the internal test build. Legal-document publication and production compliance are not claimed.
 - The Android app remains native. The dedicated anime player is the only WebView feature.
 - Website API contracts were audited read-only. No Website UI, route, backend, migration, D1, Worker, production config or user-facing behavior was changed.
-- Added Android runtime tests for all five navigation destinations, welcome/registration entry, warm resume and Activity recreation.
+- Added Android runtime tests for all five navigation destinations, welcome/registration entry and startup resolution. Lifecycle behavior is implemented but is not claimed as covered by a dedicated runtime test.
 
 ## Automated verification
 
