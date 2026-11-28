@@ -69,6 +69,43 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
+    fun bookmarkingFetchesFullArticleBeforePersistingBookmark() = runBlocking {
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(ShikimoriTopicDto(91L, "Offline story", body = "Compact teaser"))
+        }
+        val dao = FakeNewsDao(null)
+        val bookmarks = RecordingBookmarkDao()
+        val repository = RemoteNewsRepository(api, dao, bookmarks)
+        repository.refresh(force = true)
+
+        repository.setBookmarked(91L, true)
+
+        assertEquals(1, api.articleCalls)
+        assertEquals("Remote topic", dao.article.value?.title)
+        assertEquals(91L, bookmarks.savedId)
+        assertTrue(!dao.article.value?.bodyText.isNullOrBlank())
+    }
+
+    @Test
+    fun bookmarkingFailsWithoutCreatingOfflineBookmarkWhenFullTextCannotBeFetched() = runBlocking {
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(ShikimoriTopicDto(92L, "Offline story", body = "Compact teaser"))
+            failArticle = true
+        }
+        val dao = FakeNewsDao(null)
+        val bookmarks = RecordingBookmarkDao()
+        val repository = RemoteNewsRepository(api, dao, bookmarks)
+        repository.refresh(force = true)
+
+        try {
+            repository.setBookmarked(92L, true)
+            throw AssertionError("Bookmark should require a full offline article")
+        } catch (_: IllegalStateException) {
+            assertEquals(null, bookmarks.savedId)
+        }
+    }
+
+    @Test
     fun freshCachedFullArticleDoesNotFetchAgain() = runBlocking {
         val now = System.currentTimeMillis()
         val cached = NewsArticleEntity(
@@ -125,11 +162,13 @@ class RemoteNewsRepositoryTest {
 
 private class FakeNewsApi : ShikimoriNewsApi {
     var articleCalls = 0
+    var failArticle = false
     var feedItems: List<ShikimoriTopicDto> = emptyList()
     override suspend fun getNews(forum: String, type: String, page: Int, limit: Int) = if (page == 1) feedItems else emptyList()
     override suspend fun getTopic(id: Long): ShikimoriTopicDto {
         articleCalls++
-        return ShikimoriTopicDto(id = id, topicTitle = "Remote topic")
+        check(!failArticle) { "Simulated offline failure" }
+        return ShikimoriTopicDto(id = id, topicTitle = "Remote topic", body = "<p>Full saved article $id</p>")
     }
 }
 
@@ -149,4 +188,11 @@ private class FakeBookmarkDao : NewsBookmarkDao {
     override fun observeBookmarkedIds(): Flow<List<Long>> = flowOf(emptyList())
     override suspend fun save(bookmark: NewsBookmarkEntity) { }
     override suspend fun remove(articleId: Long) { }
+}
+
+private class RecordingBookmarkDao : NewsBookmarkDao {
+    var savedId: Long? = null
+    override fun observeBookmarkedIds(): Flow<List<Long>> = flowOf(savedId?.let(::listOf).orEmpty())
+    override suspend fun save(bookmark: NewsBookmarkEntity) { savedId = bookmark.articleId }
+    override suspend fun remove(articleId: Long) { savedId = null }
 }
