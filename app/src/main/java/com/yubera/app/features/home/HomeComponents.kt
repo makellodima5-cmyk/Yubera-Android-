@@ -1,6 +1,7 @@
 package com.yubera.app.features.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -59,7 +60,7 @@ fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? =
     val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
     Column(Modifier.width(cardWidth).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface)
+            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface).border(1.dp, YuberaPrimary.copy(alpha = .12f), RoundedCornerShape(12.dp))
         ) {
             AnimeImage(anime, Modifier.fillMaxSize())
             Row(
