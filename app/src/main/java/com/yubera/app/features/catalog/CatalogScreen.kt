@@ -77,7 +77,6 @@ fun CatalogScreen(
         }
     }
     LaunchedEffect(page, pendingScrollToTop) {
-        panel = false
         if (pendingScrollToTop) {
             grid.scrollToItem(0)
             pendingScrollToTop = false
