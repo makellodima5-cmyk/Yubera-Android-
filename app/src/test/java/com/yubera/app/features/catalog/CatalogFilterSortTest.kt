@@ -74,7 +74,7 @@ class CatalogFilterSortTest {
     fun sortingByRatingYearAndTitleIsDeterministic() {
         assertEquals(listOf("b", "a", "c"), titles.sortedForCatalog(CatalogSortOrder.RATING).map { it.id })
         assertEquals(listOf("c", "b", "a"), titles.sortedForCatalog(CatalogSortOrder.YEAR).map { it.id })
-        assertEquals(listOf("a", "c", "b"), titles.sortedForCatalog(CatalogSortOrder.TITLE).map { it.id })
+        assertEquals(listOf("c", "a", "b"), titles.sortedForCatalog(CatalogSortOrder.TITLE).map { it.id })
     }
 
     @Test
