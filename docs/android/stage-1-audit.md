@@ -13,15 +13,19 @@ The repeated CI failures were not evidence of the main app crashing. They came f
 2. The next test searched by text only. For labels such as `Каталог`, that matched both the destination screen heading and the bottom navigation item.
 3. The role-based selector then used a non-existent `hasRole` matcher; a subsequent attempt called an unavailable `onNode` API in the selected Compose test surface. The final selector uses an explicit stable `testTag` on each production navigation item, then asserts selection on that same item.
 
-The latest full CI run passed all three jobs: debug/release APK builds, resource processing, lint, JVM unit tests, and instrumentation tests on API 26 and API 36. Each emulator job ran all three tests successfully.
+A previous full CI run passed all jobs. A later run passed debug/release builds, lint, JVM unit tests and API 36 instrumentation but was cancelled after API 26 instrumentation ran unusually long. A subsequent run exposed a new build race in Room schema generation, detailed below; validation of the current fix is pending.
 
-## CI duration findings
+## CI duration and build-race findings
 
 The workflow launches two separate emulators, one for API 26 and one for API 36. Each runner installs/validates Android SDK components, starts an AVD, compiles/packages the app and test APKs as needed, installs both packages and runs instrumentation tests. This is materially slower than JVM unit tests.
 
 Earlier runs were slow because snapshots were disabled and emulators ran without KVM acceleration. In the successful run, snapshots restored in 1.25 seconds on API 26 and 0.77 seconds on API 36. Each instrumentation job completed in roughly 2.5 minutes, and the full workflow took about 5 minutes 7 seconds.
 
-The workflow no longer disables snapshots, uses the emulator-runner AVD cache, and configures KVM when `/dev/kvm` is available. The successful run confirmed snapshot restore at 1.25 s (API 26) and 0.77 s (API 36), and both caches were saved with stable keys. The instrumentation jobs completed successfully on both APIs.
+The workflow no longer disables snapshots, uses the emulator-runner AVD cache, and configures KVM when `/dev/kvm` is available. Successful prior logs confirmed snapshot restore at 1.25 s (API 26) and 0.77 s (API 36). A 15-minute step timeout was added to instrumentation to bound hangs.
+
+### Room schema output race
+
+The CI build command assembles Debug and Release variants in the same Gradle invocation. KSP Room schema export was configured to a single shared `app/schemas` directory. Debug and Release KSP tasks can write the same version-12 schema JSON concurrently. A failed CI log showed a truncated schema file ending immediately after `identityHash`, with `JsonDecodingException: Expected end of object, but had EOF`, during `:app:kspReleaseKotlin`. This is a parallel variant output collision, not a database schema/content defect. The fix replaces the raw shared KSP schema argument with the Room Gradle Plugin's variant-aware `schemaDirectory`, which configures schema output for Android variants. CI validation is pending.
 
 ## Test coverage inventory
 
@@ -54,4 +58,4 @@ The user explicitly confirmed that the current build is an internal/test build a
 
 ## Acceptance boundary
 
-The successful CI run demonstrates configured builds, lint, unit tests and three instrumented behaviors on API 26 and API 36. The current test-build consent behavior is explicitly accepted by the user and deferred for public release. CI does not establish live Telegram authentication, system notification delivery, player playback, or physical-device acceptance. Stage 1 CI is green; these QA boundaries are documented rather than treated as blockers for the agreed test-build scope.
+A successful CI run will demonstrate configured builds, lint, unit tests and three instrumented behaviors on API 26 and API 36. The current test-build consent behavior is explicitly accepted by the user and deferred for public release. CI does not establish live Telegram authentication, system notification delivery, player playback, or physical-device acceptance. Stage 1 remains pending validation of the Room schema-output race fix and API 26 runtime job.

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 android {
     namespace = "com.yubera.app"
@@ -43,8 +44,8 @@ android {
         }
     }
 }
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 dependencies {
     implementation(libs.androidx.core.ktx)

@@ -19,7 +19,7 @@
 
 ## Automated verification
 
-Latest CI run 46164711269 passed all jobs. The workflow checks:
+Previous CI run 46164711269 passed all jobs. The latest code changes are awaiting CI validation. The workflow checks:
 - Debug and release variant builds.
 - Resource processing and Android Lint.
 - JVM unit tests.
@@ -33,4 +33,4 @@ Latest CI run 46164711269 passed all jobs. The workflow checks:
 
 ## Status
 
-Stage 1 implementation and automated CI verification are complete for the agreed internal-test scope. Public-release consent/legal work and device-specific QA remain deferred.
+Stage 1 implementation is complete for the agreed internal-test scope, but final automated verification remains pending for the latest fixes. Public-release consent/legal work and device-specific QA remain deferred.

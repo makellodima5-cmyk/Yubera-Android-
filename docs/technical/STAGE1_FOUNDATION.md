@@ -29,7 +29,7 @@ Stage 1 covers the native Android foundation, approved YUBERA visual assets/them
 
 - JVM unit tests cover startup destination selection, startup completion/failure and navigation destination definitions.
 - Instrumented runtime tests cover cold startup resolving to the welcome screen, opening the registration entry, and selecting all five bottom-navigation destinations. Notification route parsing is covered by JVM tests; system notification delivery and end-to-end deep-link navigation are not currently covered by instrumentation.
-- CI runs resource processing, lint, debug/release builds and JVM unit tests.
+- CI runs resource processing, lint, debug/release builds and JVM unit tests. Room schema output uses the variant-aware Room Gradle Plugin configuration to avoid Debug/Release KSP output races.
 - CI additionally runs navigation/startup instrumentation on API 26 and API 36 emulator matrix. Latest CI results must be confirmed before completion.
 - Physical device and player playback runtime QA remain outside CI and are not claimed.
 
