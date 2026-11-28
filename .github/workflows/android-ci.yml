@@ -2,7 +2,7 @@ name: Android CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, codex/stage-2-core]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -152,6 +152,8 @@ jobs:
           script: |
             chmod +x ./gradlew
             ./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest || (adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250; exit 1)
+            # Prevent the emulator runner from hanging while waiting for its Crashpad child process on shutdown.
+            killall -INT crashpad_handler || true
 
       - name: Upload instrumentation test reports
         if: always()
