@@ -689,7 +689,7 @@ private fun isAllowedYoutubeTrailerUrl(value: String): Boolean =
     runCatching {
         val uri = android.net.Uri.parse(value)
         uri.scheme == "https" &&
-            uri.host?.lowercase() in setOf("youtube-nocookie.com", "www.youtube-nocookie.com", "youtube.com", "www.youtube.com") &&
+            uri.host?.lowercase()?.let { it in setOf("youtube-nocookie.com", "www.youtube-nocookie.com", "youtube.com", "www.youtube.com") } == true &&
             uri.path?.startsWith("/embed/") == true
     }.getOrDefault(false)
 
