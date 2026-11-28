@@ -40,28 +40,39 @@ class ProfileCollectionCoverPolicyTest {
         assertTrue(result!!.shouldPersist)
         assertTrue(result.id in listOf("a", "b"))
     }
+    @Test
+    fun catalogPosterFingerprintChangesWhenCatalogLoadsOrPosterBecomesAvailable() {
+        val emptyCatalogKey = collectionCoverCatalogKey(emptyList())
+        val catalogWithoutPosterKey = collectionCoverCatalogKey(listOf(anime("one", null)))
+        val catalogWithPosterKey = collectionCoverCatalogKey(listOf(anime("one", "https://img.example/one.webp")))
+
+        assertFalse(emptyCatalogKey == catalogWithoutPosterKey)
+        assertFalse(catalogWithoutPosterKey == catalogWithPosterKey)
+    }
+
+    private fun anime(id: String, posterUrl: String?) = com.yubera.app.core.catalog.AnimeCatalogItem(
+        id = id,
+        title = id,
+        englishTitle = null,
+        originalTitle = "",
+        year = 0,
+        episodes = 0,
+        rating = null,
+        genres = emptyList(),
+        status = "",
+        description = "",
+        posterUrl = posterUrl,
+        bannerUrl = null,
+        kind = null,
+        ageRating = null,
+        nextEpisodeAt = null,
+        episodesAired = null,
+        airedOn = null,
+        studios = emptyList(),
+        youtubeTrailerId = null,
+        kodikAvailable = true
+    )
+
 }
 
-    @Test
-    fun coverSelectionCanBeRecomputedWhenCatalogPosterSetChanges() {
-        val initialCatalogPosterIds = listOf("a" to "poster-a")
-        val updatedCatalogPosterIds = initialCatalogPosterIds + ("b" to "poster-b")
-
-        assertFalse(initialCatalogPosterIds == updatedCatalogPosterIds)
-        val initial = selectCollectionCoverId(
-            availableIds = initialCatalogPosterIds.map { it.first },
-            oldId = null,
-            oldTime = 0L,
-            now = 1_000L
-        )
-        val afterCatalogLoad = selectCollectionCoverId(
-            availableIds = updatedCatalogPosterIds.map { it.first },
-            oldId = initial?.id,
-            oldTime = 1_000L,
-            now = 1_001L
-        )
-
-        assertNotNull(afterCatalogLoad)
-        assertTrue(afterCatalogLoad!!.id in updatedCatalogPosterIds.map { it.first })
-    }
 }
