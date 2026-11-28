@@ -173,4 +173,26 @@ class EpisodeCompletionPolicyTest {
         assertEquals(3, result.completedEpisodeNumber)
         assertEquals(123L, result.completedAtEpochMillis)
     }
+
+    @Test
+    fun remoteProgressMergePreservesCompletionWatermarkAndPreferredSourceFields() {
+        val local = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 4,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L,
+            completedEpisodeNumber = 3, completedAtEpochMillis = 90L,
+            preferredSourceId = "voice-local", preferredSourceName = "Local voice"
+        )
+        val remote = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 5,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 200L
+        )
+
+        val result = EpisodeCompletionPolicy.merge(remote, local)
+
+        assertEquals(3, result.completedEpisodeNumber)
+        assertEquals(90L, result.completedAtEpochMillis)
+        assertEquals("voice-local", result.preferredSourceId)
+        assertEquals("Local voice", result.preferredSourceName)
+    }
+
 }
