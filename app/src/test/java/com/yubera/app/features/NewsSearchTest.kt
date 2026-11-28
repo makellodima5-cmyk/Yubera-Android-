@@ -29,6 +29,14 @@ class NewsSearchTest {
     }
 
     @Test
+    fun searchMatchesCategoryKeywords() {
+        val announcement = article(7, "Без совпадения", "Описание без ключевых слов", null, "ANNOUNCEMENTS")
+        val interview = article(8, "Без совпадения", "Описание без ключевых слов", null, "INTERVIEWS")
+        assertEquals(listOf(7L), listOf(announcement, interview).searchNews("трейлер").map { it.id })
+        assertEquals(listOf(8L), listOf(announcement, interview).searchNews("беседа").map { it.id })
+    }
+
+    @Test
     fun searchMatchesAuthorName() {
         assertEquals(listOf(2L), articles.searchNews("Автор 2").map { it.id })
     }

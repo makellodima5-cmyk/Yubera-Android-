@@ -108,7 +108,7 @@ class AnimeDetailViewModel @Inject constructor(
             anime = anime,
             isFavorite = library.favorites.any { it.animeId == animeId && it.isFavorite },
             isInWatchLater = library.watchLater.any { it.animeId == animeId && it.isInWatchLater },
-            isSubscribed = library.subscriptions.any { it.animeId == animeId },
+            isSubscribed = isAnimeSubscribed(library.subscriptions, animeId),
             isLoading = false,
             progress = library.progress.firstOrNull { it.animeId == animeId },
             social = social,
@@ -143,7 +143,7 @@ class AnimeDetailViewModel @Inject constructor(
         if (!KodikLinkPolicy.isTrustedHttpsUrl(episode.link)) return
         viewModelScope.launch {
             val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
-            if (previous?.episodeNumber == episodeNumber) return@launch
+            if (previous?.episodeNumber == episodeNumber && previous.preferredSourceId == sourceId) return@launch
             val now = System.currentTimeMillis()
             val opened = AnimeProgressEntity(
                 animeId = animeId,
@@ -152,6 +152,8 @@ class AnimeDetailViewModel @Inject constructor(
                 positionMillis = 0L,
                 durationMillis = 0L,
                 updatedAtEpochMillis = now,
+                preferredSourceId = source.id,
+                preferredSourceName = source.title,
                 completedEpisodeNumber = previous?.completedEpisodeNumber,
                 completedAtEpochMillis = previous?.completedAtEpochMillis
             )
@@ -468,3 +470,20 @@ class AnimeDetailViewModel @Inject constructor(
 
 
 }
+
+internal fun chooseAnimeDetailSource(
+    sources: List<KodikSource>,
+    currentSourceId: String?,
+    preferredSourceId: String?,
+    preferredEpisode: Int?
+): KodikSource? {
+    if (currentSourceId != null) sources.firstOrNull { it.id == currentSourceId }?.let { return it }
+    if (preferredSourceId != null) sources.firstOrNull { source ->
+        source.id == preferredSourceId && (preferredEpisode == null || source.episodes.any { it.number == preferredEpisode })
+    }?.let { return it }
+    if (preferredEpisode != null) sources.firstOrNull { source -> source.episodes.any { it.number == preferredEpisode } }?.let { return it }
+    return sources.firstOrNull()
+}
+
+internal fun isAnimeSubscribed(rows: List<AnimeSubscriptionEntity>, animeId: String): Boolean =
+    rows.any { it.animeId == animeId && it.isSubscribed }

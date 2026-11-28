@@ -1,6 +1,10 @@
 package com.yubera.app.features.anime
 
 import android.annotation.SuppressLint
+import android.os.Build
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -28,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Send
@@ -37,6 +42,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -180,10 +187,10 @@ fun AnimeDetailScreen(
                     playerVoiceId = null
                     playerEpisodeNumber = 1
                 }
-                val hasTrailer = !anime.youtubeTrailerId.isNullOrBlank()
+                val safeTrailerId = anime.youtubeTrailerId?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
+                val hasTrailer = safeTrailerId != null
                 LaunchedEffect(anime.id, state.availableSources, state.progress) {
-                    val selected = state.availableSources.firstOrNull { it.id == playerVoiceId }
-                        ?: state.availableSources.firstOrNull()
+                    val selected = chooseAnimeDetailSource(state.availableSources, playerVoiceId, state.progress?.preferredSourceId, state.progress?.episodeNumber)
                     if (selected != null) {
                         if (playerVoiceId == null) {
                             playerVoiceId = selected.id
@@ -210,7 +217,7 @@ fun AnimeDetailScreen(
                             }
                         }
                         if (trailerMode && hasTrailer) {
-                            YoutubeTrailer(anime.youtubeTrailerId.orEmpty())
+                            YoutubeTrailer(safeTrailerId.orEmpty())
                         } else if (anime.kodikAvailable == true) {
                             val selectedSource = state.availableSources.firstOrNull { it.id == playerVoiceId }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -319,7 +326,7 @@ fun AnimeDetailScreen(
                     if (state.sourcesLoading) CircularProgressIndicator(color = YuberaPrimary)
                     else if (state.availableSources.isEmpty()) Text("Озвучки не удалось получить. Можно включить общую подписку на новые серии.")
                     else {
-                        Text("Выберите озвучку. Android пока сохраняет общую подписку на тайтл; выбранная озвучка не передаётся серверу.")
+                        Text("Выберите озвучку. Сейчас подписка и уведомления работают по тайтлу в целом; выбранная озвучка не сохраняется и не влияет на уведомления.")
                         state.availableSources.forEach { source ->
                             val voiceInteraction = rememberYuberaPressInteractionSource()
                             FilterChip(selected = selectedVoiceId == source.id, onClick = { selectedVoiceId = source.id }, modifier = Modifier.yuberaPressScale(voiceInteraction), interactionSource = voiceInteraction, label = { Text(source.title) })
@@ -328,7 +335,7 @@ fun AnimeDetailScreen(
                 }
             },
             confirmButton = { val confirmSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { viewModel.toggleSubscription(true); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(confirmSubInteraction), interactionSource = confirmSubInteraction) { Text(if (state.isSubscribed) "Оставить подписку" else "Подписаться") } },
-            dismissButton = { val dismissSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { viewModel.toggleSubscription(false); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(dismissSubInteraction), interactionSource = dismissSubInteraction) { Text("Отменить подписку") } }
+            dismissButton = { val dismissSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { if (state.isSubscribed) viewModel.toggleSubscription(false); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(dismissSubInteraction), interactionSource = dismissSubInteraction) { Text(if (state.isSubscribed) "Отписаться" else "Отмена") } }
         )
     }
 
@@ -520,7 +527,7 @@ private fun CommentsSection(
         comments.forEach { root ->
             Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(14.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CommentHeader(root.authorName, root.createdAt, root.authorId != null && root.authorId == viewerId) { onDelete(root.id) }
+                    CommentHeader(root.authorName, root.createdAt, root.avatarUrl, root.authorId != null && root.authorId == viewerId) { onDelete(root.id) }
                     Text(if (root.deleted) "Комментарий удалён" else root.body, color = if (root.deleted) YuberaMuted else YuberaOnBackground, style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         val rootLikeInteraction = rememberYuberaPressInteractionSource()
@@ -535,7 +542,7 @@ private fun CommentsSection(
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(Modifier.width(2.dp).height(58.dp).background(YuberaMuted.copy(alpha = 0.35f), RoundedCornerShape(2.dp)))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                CommentHeader(reply.authorName, reply.createdAt, reply.authorId != null && reply.authorId == viewerId) { onDelete(reply.id) }
+                                CommentHeader(reply.authorName, reply.createdAt, reply.avatarUrl, reply.authorId != null && reply.authorId == viewerId) { onDelete(reply.id) }
                                 if (!reply.replyToName.isNullOrBlank()) Text("Ответ для ${reply.replyToName}", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall)
                                 Text(if (reply.deleted) "Комментарий удалён" else reply.body, color = if (reply.deleted) YuberaMuted else YuberaOnBackground, style = MaterialTheme.typography.bodySmall)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -590,14 +597,29 @@ private fun CommentsSection(
 }
 
 @Composable
-private fun CommentHeader(author: String, createdAt: String, isOwn: Boolean, onDelete: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(author.ifBlank { "Пользователь YUBERA" }, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+private fun CommentHeader(author: String, createdAt: String, avatarUrl: String?, isOwn: Boolean, onDelete: () -> Unit) {
+    var actionsExpanded by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!avatarUrl.isNullOrBlank() && avatarUrl.startsWith("https://")) {
+            AsyncImage(model = avatarUrl, contentDescription = "Аватар ${author.ifBlank { "пользователя" }}", modifier = Modifier.size(32.dp).clip(RoundedCornerShape(50)), contentScale = ContentScale.Crop)
+        } else {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(YuberaSurface), contentAlignment = Alignment.Center) { Text(author.take(1).ifBlank { "?" }, color = YuberaMuted) }
+        }
+        Text(author.ifBlank { "Пользователь YUBERA" }, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(formatCommentDate(createdAt), color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
         if (isOwn) {
-            val deleteCommentInteraction = rememberYuberaPressInteractionSource()
-            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp).yuberaPressScale(deleteCommentInteraction), interactionSource = deleteCommentInteraction) {
-                Icon(Icons.Default.Delete, contentDescription = "Удалить комментарий", tint = YuberaMuted, modifier = Modifier.size(18.dp))
+            IconButton(
+                onClick = { actionsExpanded = true },
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(Icons.Default.MoreVert, contentDescription = "Действия комментария", tint = YuberaMuted, modifier = Modifier.size(18.dp))
+            }
+            DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
+                DropdownMenuItem(
+                    text = { Text("Удалить комментарий") },
+                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                    onClick = { actionsExpanded = false; onDelete() }
+                )
             }
         }
     }
@@ -634,11 +656,40 @@ private fun FrameViewer(frames: List<AnimeScreenshot>, initialIndex: Int, onClos
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun YoutubeTrailer(videoId: String) {
+    val embedUrl = "https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0"
     AndroidView(modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)),
         factory = { context -> WebView(context).apply {
-            settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.mediaPlaybackRequiresUserGesture = true
-            webViewClient = WebViewClient(); loadUrl("https://www.youtube.com/embed/${videoId}?playsinline=1")
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = false
+                allowFileAccess = false
+                allowContentAccess = false
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
+                mediaPlaybackRequiresUserGesture = true
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
+            }
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
+                    !isAllowedYoutubeTrailerUrl(request.url.toString())
+
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
+                    !isAllowedYoutubeTrailerUrl(url.orEmpty())
+            }
+            loadUrl(embedUrl)
         } },
-        update = { view -> if (view.url.isNullOrBlank()) view.loadUrl("https://www.youtube.com/embed/${videoId}?playsinline=1") },
-        onRelease = { view -> view.stopLoading(); view.destroy() })
+        update = { view -> if (view.url.isNullOrBlank()) view.loadUrl(embedUrl) },
+        onRelease = { view -> view.stopLoading(); view.loadUrl("about:blank"); view.destroy() })
 }
+
+private fun isAllowedYoutubeTrailerUrl(value: String): Boolean =
+    runCatching {
+        val uri = android.net.Uri.parse(value)
+        uri.scheme == "https" &&
+            uri.host?.lowercase()?.let { it in setOf("youtube-nocookie.com", "www.youtube-nocookie.com", "youtube.com", "www.youtube.com") } == true &&
+            uri.path?.startsWith("/embed/") == true
+    }.getOrDefault(false)
+

@@ -1,0 +1,119 @@
+package com.yubera.app.features.catalog
+
+import com.yubera.app.core.catalog.AnimeCatalogItem
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CatalogFilterSortTest {
+    private val titles = listOf(
+        anime(
+            id = "a",
+            title = "Наруто",
+            english = "Naruto",
+            year = 2002,
+            rating = 8.7,
+            genres = listOf("Экшен", "Приключения"),
+            status = "Завершён",
+            kind = "TV",
+            age = "16+"
+        ),
+        anime(
+            id = "b",
+            title = "Твоё имя",
+            english = "Your Name",
+            year = 2016,
+            rating = 8.8,
+            genres = listOf("Романтика", "Драма"),
+            status = "Завершён",
+            kind = "Фильм",
+            age = "12+"
+        ),
+        anime(
+            id = "c",
+            title = "Магическая битва",
+            english = "Jujutsu Kaisen",
+            year = 2020,
+            rating = 8.5,
+            genres = listOf("Экшен", "Сверхъестественное"),
+            status = "Онгоинг",
+            kind = "TV",
+            age = "16+"
+        )
+    )
+
+    @Test
+    fun filtersCombineStatusTypeGenreAgeYearAndMinimumRating() {
+        val filtered = titles.filterForCatalog(
+            query = "",
+            filters = CatalogFilters(
+                status = "Завершён",
+                kind = "TV",
+                genres = setOf("Экшен", "Приключения"),
+                ageRating = "16+",
+                yearFrom = 2000,
+                yearTo = 2010,
+                minRating = 8.6
+            )
+        )
+        assertEquals(listOf("a"), filtered.map { it.id })
+    }
+
+    @Test
+    fun searchAcceptsRussianKeyboardLayoutMistypedInLatin() {
+        assertEquals(listOf("a"), titles.filterForCatalog("yfhenj", CatalogFilters()).map { it.id })
+    }
+
+    @Test
+    fun filterRequiresEverySelectedGenre() {
+        assertTrue(titles.filterForCatalog("", CatalogFilters(genres = setOf("Экшен", "Романтика"))).isEmpty())
+    }
+
+    @Test
+    fun sortingByRatingYearAndTitleIsDeterministic() {
+        assertEquals(listOf("b", "a", "c"), titles.sortedForCatalog(CatalogSortOrder.RATING).map { it.id })
+        assertEquals(listOf("c", "b", "a"), titles.sortedForCatalog(CatalogSortOrder.YEAR).map { it.id })
+        assertEquals(listOf("c", "a", "b"), titles.sortedForCatalog(CatalogSortOrder.TITLE).map { it.id })
+    }
+
+    @Test
+    fun yearRangeValidationRejectsReversedAndOutOfBoundsYears() {
+        assertEquals("Год «От» не может быть больше года «До».", CatalogFilters(yearFrom = 2025, yearTo = 2020).validate(2026))
+        assertEquals("Укажите корректный год «От».", CatalogFilters(yearFrom = 1899).validate(2026))
+        assertNull(CatalogFilters(yearFrom = 2000, yearTo = 2026).validate(2026))
+    }
+
+    private fun anime(
+        id: String,
+        title: String,
+        english: String,
+        year: Int,
+        rating: Double,
+        genres: List<String>,
+        status: String,
+        kind: String,
+        age: String
+    ) = AnimeCatalogItem(
+        id = id,
+        title = title,
+        englishTitle = english,
+        originalTitle = title,
+        year = year,
+        episodes = 12,
+        rating = rating,
+        genres = genres,
+        status = status,
+        description = "",
+        posterUrl = null,
+        bannerUrl = null,
+        kind = kind,
+        ageRating = age,
+        nextEpisodeAt = null,
+        episodesAired = null,
+        airedOn = null,
+        studios = emptyList(),
+        youtubeTrailerId = null,
+        kodikAvailable = true
+    )
+}

@@ -18,5 +18,6 @@ data class NewsArticleEntity(
     val videoUrl: String? = null,
     val bodyText: String? = null,
     val linkedAnimeId: Long? = null,
-    val lastFetchedAtEpochMillis: Long? = null
+    val lastFetchedAtEpochMillis: Long? = null,
+    val feedFetchedAtEpochMillis: Long? = null
 )

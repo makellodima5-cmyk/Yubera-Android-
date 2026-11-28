@@ -1,6 +1,7 @@
 package com.yubera.app.features.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,9 +56,11 @@ import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 @Composable
 fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? = null) {
     val interaction = rememberYuberaPressInteractionSource()
-    Column(Modifier.width(150.dp).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
+    Column(Modifier.width(cardWidth).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface)
+            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface).border(1.dp, YuberaPrimary.copy(alpha = .12f), RoundedCornerShape(12.dp))
         ) {
             AnimeImage(anime, Modifier.fillMaxSize())
             Row(
@@ -70,22 +74,9 @@ fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? =
                     badge?.let { Pill(it) }
                 }
             }
-        }
-        Text(
-            anime.title,
-            color = YuberaOnBackground,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 5.dp)
-        )
-        val metadata = listOfNotNull(
-            anime.kind,
-            anime.year.takeIf { it > 0 }?.toString(),
-            anime.episodes.takeIf { it > 0 }?.let { "${it} сер." }
-        ).joinToString(" · ")
-        if (metadata.isNotBlank()) {
-            Text(metadata, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Box(Modifier.fillMaxWidth().height(86.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, YuberaScrim.copy(alpha = .92f))))) {
+                Text(anime.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp))
+            }
         }
     }
 }
@@ -128,6 +119,7 @@ fun HomeProgressCard(anime: AnimeCatalogItem, progress: AnimeProgressEntity, onC
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text(anime.title,color=YuberaOnBackground,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
                 Text(progress.episodeNumber?.let { episode -> progress.seasonNumber?.let { season -> "Сезон $season · Серия $episode" } ?: "Серия $episode" } ?: "Продолжить просмотр",color=YuberaMuted,style=MaterialTheme.typography.bodySmall,maxLines=1)
+                progress.preferredSourceName?.takeIf(String::isNotBlank)?.let { source -> Text("Озвучка: $source",color=YuberaMuted,style=MaterialTheme.typography.labelSmall,maxLines=1,overflow=TextOverflow.Ellipsis) }
                 if(progress.positionMillis>0L) Text(formatPlaybackTime(progress.positionMillis),color=YuberaMuted,style=MaterialTheme.typography.labelSmall)
                 Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(YuberaMuted.copy(.22f))) {
                     Box(Modifier.fillMaxWidth(fraction).height(4.dp).clip(CircleShape).background(YuberaPrimary))
@@ -199,3 +191,8 @@ private fun formatPlaybackTime(millis: Long): String {
     val h=total/3_600L; val m=(total%3_600L)/60L; val s=total%60L
     return if(h>0L) "%d:%02d:%02d".format(h,m,s) else "%d:%02d".format(m,s)
 }
+
+
+/** Match the two-column catalog poster width while keeping the horizontal home row. */
+internal fun homeAnimeTileWidthDp(screenWidthDp: Int): Int =
+    ((screenWidthDp - 36).coerceAtLeast(0) / 2).coerceAtLeast(120)
