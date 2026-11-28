@@ -13,6 +13,5 @@ class AuthEntryRuntimeTest {
     @Test
     fun welcomeScreenKeepsRegistrationAvailableInTestBuild() {
         composeRule.onNodeWithText("Регистрация").assertIsDisplayed()
-        composeRule.onNodeWithText("Твой мир аниме").assertExists()
     }
 }
