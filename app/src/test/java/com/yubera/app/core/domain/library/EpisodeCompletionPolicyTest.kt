@@ -65,6 +65,19 @@ class EpisodeCompletionPolicyTest {
     }
 
     @Test
+    fun sequentialAdvanceMovesCompletionMarkerForward() {
+        val previous = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L,
+            completedEpisodeNumber = 2, completedAtEpochMillis = 100L
+        )
+        val next = previous.copy(episodeNumber = 4, updatedAtEpochMillis = 200L, completedEpisodeNumber = null, completedAtEpochMillis = null)
+        val result = EpisodeCompletionPolicy.markSequentialAdvance(next, previous, 4, 200L)
+        assertEquals(3, result.completedEpisodeNumber)
+        assertEquals(200L, result.completedAtEpochMillis)
+    }
+
+    @Test
     fun doesNotInferCompletionWhenSkippingAnEpisode() {
         val previous = AnimeProgressEntity(
             animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
@@ -111,6 +124,38 @@ class EpisodeCompletionPolicyTest {
 
         assertEquals(3, result.completedEpisodeNumber)
         assertEquals(123L, result.completedAtEpochMillis)
+    }
+
+    @Test
+    fun remoteProgressMergePreservesLocalPreferredVoice() {
+        val local = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
+            positionMillis = 100L, durationMillis = 1000L, updatedAtEpochMillis = 100L,
+            preferredSourceId = "voice-local", preferredSourceName = "Local voice"
+        )
+        val remote = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 4,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 200L
+        )
+        val result = EpisodeCompletionPolicy.merge(remote, local)
+        assertEquals("voice-local", result.preferredSourceId)
+        assertEquals("Local voice", result.preferredSourceName)
+    }
+
+    @Test
+    fun lowerEpisodeCompletionDoesNotRegressTitleCompletionMarker() {
+        val previous = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 5,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L,
+            completedEpisodeNumber = 5, completedAtEpochMillis = 100L
+        )
+        val resumedLowerEpisode = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
+            positionMillis = 900L, durationMillis = 1000L, updatedAtEpochMillis = 200L
+        )
+        val result = EpisodeCompletionPolicy.merge(resumedLowerEpisode, previous)
+        assertEquals(5, result.completedEpisodeNumber)
+        assertEquals(100L, result.completedAtEpochMillis)
     }
 
     @Test

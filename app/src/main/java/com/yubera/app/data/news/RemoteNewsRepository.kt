@@ -1,6 +1,5 @@
 package com.yubera.app.data.news
 
-import android.text.Html
 import com.yubera.app.core.database.dao.NewsBookmarkDao
 import com.yubera.app.core.database.dao.NewsDao
 import com.yubera.app.core.database.entity.NewsArticleEntity
@@ -26,7 +25,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
   if (found.isEmpty()) return@withContext
   val rows = found.values.map { topic ->
    val text = cleanText(topic.body.orEmpty()); val previous = newsDao.getById(topic.id)
-   NewsArticleEntity(topic.id, topic.topicTitle.trim(), text.take(MAX_SUMMARY), topic.createdAt, topic.commentsCount?.coerceAtLeast(0) ?: 0, topic.user?.nickname.orEmpty(), topic.linked?.russian?.takeIf(String::isNotBlank) ?: topic.linked?.name, NewsCategory.classify(topic.topicTitle, text).name, sourceUrl(topic.id), imageFrom(topic.body.orEmpty()) ?: previous?.imageUrl, extractNewsVideoUrl(topic.body.orEmpty()) ?: previous?.videoUrl, previous?.bodyText ?: text.take(MAX_BODY).ifBlank { null }, topic.linkedId ?: topic.linked?.id ?: previous?.linkedAnimeId, now)
+   NewsArticleEntity(topic.id, topic.topicTitle.trim(), text.take(MAX_SUMMARY), topic.createdAt, topic.commentsCount?.coerceAtLeast(0) ?: 0, topic.user?.nickname.orEmpty(), topic.linked?.russian?.takeIf(String::isNotBlank) ?: topic.linked?.name, NewsCategory.classify(topic.topicTitle, text).name, sourceUrl(topic.id), imageFrom(topic.body.orEmpty()) ?: previous?.imageUrl, extractNewsVideoUrl(topic.body.orEmpty()) ?: previous?.videoUrl, previous?.bodyText, topic.linkedId ?: topic.linked?.id ?: previous?.linkedAnimeId, previous?.lastFetchedAtEpochMillis, now)
   }
   newsDao.replaceFeed(rows)
  }
@@ -34,13 +33,76 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
   val cached = newsDao.getById(articleId); val now = System.currentTimeMillis()
   if (cached?.bodyText?.isNotBlank() == true && cached.lastFetchedAtEpochMillis?.let { now - it < ARTICLE_TTL } == true) return@withContext
   val remote = api.getTopic(articleId); val text = cleanText(remote.body.orEmpty()).take(MAX_BODY); val raw = remote.body.orEmpty()
-  newsDao.upsert(NewsArticleEntity(remote.id, remote.topicTitle.ifBlank { cached?.title.orEmpty() }, text.take(MAX_SUMMARY).ifBlank { cached?.summary.orEmpty() }, remote.createdAt.ifBlank { cached?.createdAt.orEmpty() }, remote.commentsCount?.coerceAtLeast(0) ?: cached?.commentsCount ?: 0, remote.user?.nickname?.takeIf(String::isNotBlank) ?: cached?.authorName.orEmpty(), remote.linked?.russian?.takeIf(String::isNotBlank) ?: remote.linked?.name ?: cached?.linkedTitle, NewsCategory.classify(remote.topicTitle, text).name, sourceUrl(remote.id), imageFrom(raw) ?: cached?.imageUrl, extractNewsVideoUrl(raw) ?: cached?.videoUrl, text.ifBlank { cached?.bodyText }, remote.linkedId ?: remote.linked?.id ?: cached?.linkedAnimeId, now))
+  newsDao.upsert(NewsArticleEntity(remote.id, remote.topicTitle.ifBlank { cached?.title.orEmpty() }, text.take(MAX_SUMMARY).ifBlank { cached?.summary.orEmpty() }, remote.createdAt.ifBlank { cached?.createdAt.orEmpty() }, remote.commentsCount?.coerceAtLeast(0) ?: cached?.commentsCount ?: 0, remote.user?.nickname?.takeIf(String::isNotBlank) ?: cached?.authorName.orEmpty(), remote.linked?.russian?.takeIf(String::isNotBlank) ?: remote.linked?.name ?: cached?.linkedTitle, NewsCategory.classify(remote.topicTitle, text).name, sourceUrl(remote.id), imageFrom(raw) ?: cached?.imageUrl, extractNewsVideoUrl(raw) ?: cached?.videoUrl, text.ifBlank { cached?.bodyText }, remote.linkedId ?: remote.linked?.id ?: cached?.linkedAnimeId, now, cached?.feedFetchedAtEpochMillis))
  }
  private fun sourceUrl(id: Long) = "https://shikimori.one/forum/news/" + id
- private fun cleanText(raw: String): String { val safe = raw.replace(Regex("(?is)<script[^>]*>.*?</script>"), " ").replace(Regex("(?is)<style[^>]*>.*?</style>"), " "); return Html.fromHtml(safe, Html.FROM_HTML_MODE_COMPACT).toString().replace('\u00a0', ' ').replace(Regex("\\s+"), " ").trim() }
+ private fun cleanText(raw: String): String = cleanNewsHtmlText(raw)
  private fun imageFrom(raw: String): String? = Regex("""(?is)<img[^>]+src=["'](https://[^"']+)["']""").find(raw)?.groupValues?.getOrNull(1)?.takeIf { it.length <= 2048 && !it.contains("avatar", true) }
 
- companion object { const val PAGE_SIZE = 30; const val MAX_PAGES = 3; const val MAX_SUMMARY = 2400; const val MAX_BODY = 40000; const val FEED_TTL = 30 * 60 * 1000L; const val ARTICLE_TTL = 24 * 60 * 60 * 1000L }
+ companion object { const val PAGE_SIZE = 30; const val MAX_PAGES = 3; const val MAX_SUMMARY = 600; const val MAX_BODY = 40000; const val FEED_TTL = 30 * 60 * 1000L; const val ARTICLE_TTL = 24 * 60 * 60 * 1000L }
 }
 
 internal fun extractNewsVideoUrl(raw: String): String? = Regex("""(?i)(https?://(?:www\.)?(?:youtube\.com/(?:watch\?v=[^\s&<>]+|embed/[^\s?<>]+)|youtu\.be/[^\s?<>]+))""").find(raw)?.groupValues?.getOrNull(1)?.replace("http://", "https://")?.trimEnd('.', ',', ')', ']')
+
+
+/**
+ * Converts Shikimori HTML snippets into compact plain text without Android APIs.
+ * Keeping this parser platform-independent makes repository logic testable on the JVM.
+ */
+internal fun cleanNewsHtmlText(raw: String): String {
+    val withoutActiveContent = raw
+        .replace(Regex("(?is)<script\\b[^>]*>.*?</script\\s*>"), " ")
+        .replace(Regex("(?is)<style\\b[^>]*>.*?</style\\s*>"), " ")
+
+    // Preserve word boundaries between block elements before removing the markup.
+    val withBoundaries = withoutActiveContent
+        .replace(Regex("(?i)<br\\s*/?>"), " ")
+        .replace(Regex("(?i)</(?:p|div|li|h[1-6]|blockquote|tr)\\s*>"), " ")
+        .replace(Regex("(?i)<li\\b[^>]*>"), "• ")
+
+    // Decode entities only after stripping tags, so escaped '<' and '>' remain text.
+    val withoutTags = withBoundaries.replace(Regex("<[^>]*>"), " ")
+    return decodeNewsHtmlEntities(withoutTags)
+        .replace('\u00a0', ' ')
+        .replace(Regex("\\s+"), " ")
+        .trim()
+}
+
+private fun decodeNewsHtmlEntities(value: String): String {
+    val namedEntities = mapOf(
+        "amp" to "&",
+        "lt" to "<",
+        "gt" to ">",
+        "quot" to "\\\"",
+        "apos" to "'",
+        "nbsp" to " ",
+        "ndash" to "–",
+        "mdash" to "—",
+        "hellip" to "…",
+        "laquo" to "«",
+        "raquo" to "»",
+        "lsquo" to "‘",
+        "rsquo" to "’",
+        "ldquo" to "“",
+        "rdquo" to "”",
+        "copy" to "©",
+        "reg" to "®",
+        "trade" to "™"
+    )
+    val entityPattern = Regex("&(#x[0-9a-fA-F]+|#[0-9]+|[A-Za-z][A-Za-z0-9]+);")
+    return entityPattern.replace(value) { match ->
+        val token = match.groupValues[1]
+        when {
+            token.startsWith("#x", ignoreCase = true) ->
+                token.drop(2).toIntOrNull(16)?.let(::htmlCodePointToString) ?: match.value
+            token.startsWith("#") ->
+                token.drop(1).toIntOrNull()?.let(::htmlCodePointToString) ?: match.value
+            else -> namedEntities[token] ?: match.value
+        }
+    }
+}
+
+private fun htmlCodePointToString(codePoint: Int): String {
+    if (codePoint !in 0..0x10FFFF || codePoint in 0xD800..0xDFFF) return "\uFFFD"
+    return String(Character.toChars(codePoint))
+}

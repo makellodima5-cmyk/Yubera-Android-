@@ -44,28 +44,29 @@ class PlayerViewModel @Inject constructor(
 
     fun selectSource(sourceId: String) {
         val source = mutableState.value.sources.firstOrNull { it.id == sourceId } ?: return
-        val episode = source.episodes.firstOrNull()
+        val episode = chooseEpisodeForSource(source, mutableState.value.selectedEpisodeNumber)
         mutableState.value = mutableState.value.copy(
             selectedSourceId = source.id,
             selectedEpisodeNumber = episode?.number,
             selectedEpisodeUrl = episode?.link
         )
         episode?.let { selected ->
-            viewModelScope.launch { recordOpenedEpisode(selected.number) }
+            viewModelScope.launch { recordOpenedEpisode(selected.number, source.id, source.title) }
         }
     }
 
     fun selectEpisode(number: Int) {
-        val source = mutableState.value.sources.firstOrNull { candidate ->
-            candidate.episodes.any { it.number == number }
-        } ?: return
+        val current = mutableState.value
+        val source = current.sources.firstOrNull { it.id == current.selectedSourceId && it.episodes.any { episode -> episode.number == number } }
+            ?: current.sources.firstOrNull { candidate -> candidate.episodes.any { it.number == number } }
+            ?: return
         val episode = source.episodes.first { it.number == number }
         mutableState.value = mutableState.value.copy(
             selectedSourceId = source.id,
             selectedEpisodeNumber = episode.number,
             selectedEpisodeUrl = episode.link
         )
-        viewModelScope.launch { recordOpenedEpisode(episode.number) }
+        viewModelScope.launch { recordOpenedEpisode(episode.number, source.id, source.title) }
     }
 
     fun retry() = load()
@@ -80,9 +81,7 @@ class PlayerViewModel @Inject constructor(
                 val sources = kodikRepository.getSources(animeId)
                 val progress = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
                 val preferredEpisode = progress?.episodeNumber
-                val firstSource = sources.firstOrNull { source ->
-                    preferredEpisode != null && source.episodes.any { it.number == preferredEpisode }
-                } ?: sources.firstOrNull()
+                val firstSource = choosePreferredKodikSource(sources, progress?.preferredSourceId, preferredEpisode)
                 val firstEpisode = firstSource?.episodes?.firstOrNull { it.number == preferredEpisode }
                     ?: firstSource?.episodes?.firstOrNull()
 
@@ -95,7 +94,7 @@ class PlayerViewModel @Inject constructor(
                     isLoading = false,
                     errorMessage = if (sources.isEmpty()) "Для этого тайтла сейчас нет доступных источников Kodik." else null
                 )
-                firstEpisode?.let { recordOpenedEpisode(it.number) }
+                firstEpisode?.let { recordOpenedEpisode(it.number, firstSource?.id, firstSource?.title) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -109,19 +108,19 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    private suspend fun recordOpenedEpisode(number: Int) {
+    private suspend fun recordOpenedEpisode(number: Int, sourceId: String?, sourceName: String?) {
         val current = mutableState.value
         val selected = current.sources
             .firstOrNull { it.id == current.selectedSourceId }
             ?.episodes
             ?.firstOrNull { it.number == number }
             ?: return
-        if (current.selectedEpisodeNumber != number ||
+        if (current.selectedEpisodeNumber != number || current.selectedSourceId != sourceId ||
             !KodikLinkPolicy.isTrustedHttpsUrl(selected.link)
         ) return
 
         val existing = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
-        if (existing?.episodeNumber == number) return
+        if (existing?.episodeNumber == number && existing.preferredSourceId == sourceId) return
 
         val now = System.currentTimeMillis()
         val openedProgress = AnimeProgressEntity(
@@ -130,7 +129,9 @@ class PlayerViewModel @Inject constructor(
             episodeNumber = number,
             positionMillis = 0L,
             durationMillis = 0L,
-            updatedAtEpochMillis = now
+            updatedAtEpochMillis = now,
+            preferredSourceId = sourceId,
+            preferredSourceName = sourceName
         )
         // Kodik is an external WebView embed and exposes no reliable playhead/duration.
         // Infer one completed episode only when the user advances sequentially.
@@ -143,3 +144,15 @@ class PlayerViewModel @Inject constructor(
         libraryRepository.saveProgress(completionAwareProgress)
     }
 }
+
+internal fun choosePreferredKodikSource(sources: List<KodikSource>, preferredSourceId: String?, preferredEpisode: Int?): KodikSource? {
+    if (sources.isEmpty()) return null
+    if (preferredSourceId != null) {
+        sources.firstOrNull { it.id == preferredSourceId && (preferredEpisode == null || it.episodes.any { episode -> episode.number == preferredEpisode }) }?.let { return it }
+    }
+    if (preferredEpisode != null) sources.firstOrNull { source -> source.episodes.any { it.number == preferredEpisode } }?.let { return it }
+    return sources.firstOrNull()
+}
+
+internal fun chooseEpisodeForSource(source: KodikSource, preferredEpisode: Int?): com.yubera.app.core.player.KodikEpisode? =
+    source.episodes.firstOrNull { it.number == preferredEpisode } ?: source.episodes.firstOrNull()
