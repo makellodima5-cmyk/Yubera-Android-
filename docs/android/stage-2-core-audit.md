@@ -72,3 +72,5 @@ These features already exist on the Stage 1 branch. Stage 2 must not blindly rew
 3. **Regression coverage added**: combined filter criteria, keyboard-layout search, multi-genre matching, deterministic sorting, and year validation tests were added in `CatalogFilterSortTest.kt`.
 
 CI limitation: repository file commits made through the connected GitHub API did not trigger new Actions runs. The existing run is on the initial Stage 2 audit commit and does not include the later regression-test/fix commits. The current head therefore still requires CI execution from a normal push/Actions-capable workflow trigger.
+
+4. **Home poster sizing**: the horizontal Home poster cards were fixed at 150 dp, smaller than the two-column Catalog cards. Their width is now calculated to match the Catalog grid at typical phone widths, with a minimum usable width for narrow screens. A sizing regression test covers common widths.
