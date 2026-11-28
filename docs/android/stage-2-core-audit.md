@@ -114,3 +114,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 21. **Local voice preference survives cloud progress merge (fixed)**: Telegram library sync intentionally excludes preferred voice, but a winning remote progress row previously replaced the local source fields with null. Progress merge now preserves the local preferred source ID/name when the remote row omits them. Added regression test. Not CI-verified.
 
 22. **Anime comments avatars (implemented)**: root comments and replies now render author avatars when an HTTPS avatar URL is available, with a neutral placeholder otherwise. This closes a visual requirement from the title-screen TZ. Not CI-verified.
+
+23. **Home poster title placement (implemented)**: popular/new/ongoing horizontal poster cards now overlay the title at the bottom of the poster with a gradient, matching the Home screen TZ. Catalog cards retain their separate title-below-poster layout. Width and poster ratio remain shared with the mobile Catalog grid.
