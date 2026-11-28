@@ -168,7 +168,7 @@ fun ProfileScreen(
                 }
             }
 
-            ProfileLevelSupportCard(profile?.xp, profile?.support?.title)
+            ProfileLevelSupportCard(profile?.xp, profile?.support?.title, loading = profile == null && account.isLoading)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProfileCounter(Icons.Default.BookmarkBorder, profile?.personalCollections, "Подборки", Modifier.weight(1f))
                 ProfileCounter(Icons.Default.Movie, profile?.personalTitles, "Тайтлы", Modifier.weight(1f))
@@ -242,16 +242,23 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?) {
+private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?, loading: Boolean = false) {
     Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (loading) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = YuberaPrimary)
+                    Text("Загружаем уровень и статус поддержки…", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                return@Column
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Icon(Icons.Default.Layers, null, tint = YuberaPrimary, modifier = Modifier.size(18.dp))
                         Text(if (xp != null) "Уровень ${xp.level}" else "Уровень —", color = YuberaOnBackground, style = MaterialTheme.typography.titleMedium)
                     }
-                    Text(xp?.title ?: "Название уровня", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                    Text(xp?.title?.takeIf(String::isNotBlank) ?: "Данные уровня недоступны", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
                 }
                 Divider(Modifier.height(52.dp).width(1.dp), color = YuberaMuted.copy(alpha = .25f))
                 Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -259,12 +266,14 @@ private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?) 
                         Icon(Icons.Default.Star, null, tint = YuberaPrimary, modifier = Modifier.size(18.dp))
                         Text("Поддержка проекта", color = YuberaOnBackground, style = MaterialTheme.typography.titleSmall)
                     }
-                    Text(supportTitle ?: "Без статуса", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                    Text(supportTitle?.takeIf(String::isNotBlank) ?: "—", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            val progressTarget = (xp?.progress ?: 0f).coerceIn(0f,100f)/100f
-    val animatedProgress by androidx.compose.animation.core.animateFloatAsState(progressTarget, androidx.compose.animation.core.tween(280), label = "profileXpProgress")
-    LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = YuberaPrimary, trackColor = YuberaSurfaceElevated)
+            if (xp != null) {
+                val progressTarget = xp.progress.coerceIn(0f,100f)/100f
+                val animatedProgress by androidx.compose.animation.core.animateFloatAsState(progressTarget, androidx.compose.animation.core.tween(280), label = "profileXpProgress")
+                LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = YuberaPrimary, trackColor = YuberaSurfaceElevated)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(if (xp != null && xp.nextThreshold != null) "${xp.total} / ${xp.nextThreshold} XP" else "${xp?.total ?: 0} XP", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
                 Text(if (xp?.nextLevel != null) "До ${xp.nextLevel} уровня: ${xp.remaining} XP" else if (xp != null) "Максимальный уровень" else "—", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
