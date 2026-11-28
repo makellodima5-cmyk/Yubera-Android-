@@ -127,6 +127,22 @@ class EpisodeCompletionPolicyTest {
     }
 
     @Test
+    fun remoteProgressMergePreservesLocalPreferredVoice() {
+        val local = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
+            positionMillis = 100L, durationMillis = 1000L, updatedAtEpochMillis = 100L,
+            preferredSourceId = "voice-local", preferredSourceName = "Local voice"
+        )
+        val remote = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 4,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 200L
+        )
+        val result = EpisodeCompletionPolicy.merge(remote, local)
+        assertEquals("voice-local", result.preferredSourceId)
+        assertEquals("Local voice", result.preferredSourceName)
+    }
+
+    @Test
     fun lowerEpisodeCompletionDoesNotRegressTitleCompletionMarker() {
         val previous = AnimeProgressEntity(
             animeId = "anime-1", seasonNumber = null, episodeNumber = 5,
