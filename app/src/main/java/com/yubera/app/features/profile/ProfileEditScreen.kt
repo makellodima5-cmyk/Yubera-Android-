@@ -75,7 +75,7 @@ fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hilt
     }
     val original = state.profile?.let { it.bio == state.bio && it.visibility == state.visibility && it.avatarFrame == state.selectedFrame && state.selectedAvatarUri == null } ?: true
     fun leave() { if (original) onBack() else confirmDiscard = true }
-    BackHandler(enabled = !state.saving) { leave() }
+    BackHandler(enabled = !state.saving && !confirmDiscard) { leave() }
     LaunchedEffect(Unit) { viewModel.load() }
     if (confirmDiscard) AlertDialog(
         onDismissRequest = { confirmDiscard = false },
