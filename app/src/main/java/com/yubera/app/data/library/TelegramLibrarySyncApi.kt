@@ -45,5 +45,9 @@ data class TelegramLibrarySyncPayload(
     val seasonNumber: Int? = null,
     val episodeNumber: Int? = null,
     val positionMillis: Long? = null,
-    val durationMillis: Long? = null
+    val durationMillis: Long? = null,
+    val completedEpisodeNumber: Int? = null,
+    val completedAtEpochMillis: Long? = null,
+    val preferredSourceId: String? = null,
+    val preferredSourceName: String? = null
 )
