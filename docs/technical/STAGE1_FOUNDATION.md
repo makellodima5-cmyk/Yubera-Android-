@@ -1,49 +1,42 @@
-# Stage 1 — Android Technical Foundation
+# Stage 1 — Android Foundation, Startup, Navigation and Auth Entry
 
-Scope: Yubera Android only. This stage prepares the existing Android foundation and implements the agreed welcome and Telegram sign-in entry points. It does not redesign post-auth navigation or implement/test the player, push notifications, or APK updater.
+## Scope
 
-## Repository boundary
+Stage 1 covers the native Android foundation, approved YUBERA visual assets/theme, genuine process-start splash, five-destination navigation shell, native Telegram sign-in entry, and test-build registration entry. It does not implement the full 14-screen feature set or production/legal readiness.
 
-- Android repository: `makellodima5-cmyk/Yubera-Android-`, branch `main`.
-- Website repository: `makellodima5-cmyk/-YUME-Website`; read-only inspection only for this stage.
-- The app remains native Compose except for the dedicated embedded player destination.
-
-## Foundation retained and reviewed
+## Foundation
 
 - Kotlin + Jetpack Compose; application ID `com.yubera.app`; minimum API 26.
 - Hilt dependency injection; Retrofit/OkHttp and Kotlin Serialization.
 - Room local database, DataStore preferences, and WorkManager.
 - Native Telegram sign-in callback through `yubera://auth/callback`.
 - Native session exchange at `POST api/telegram/mobile-auth`; session inspection at `GET api/telegram/init-data`.
-- Paginated catalogue API at `GET api/mobile/catalog`; catalogue snapshot and revision are stored locally.
-- Account-bound local library data and synchronization through existing account routes.
+- Paginated catalogue API at `GET api/mobile/catalog`; local snapshot/revision storage.
+- Account-bound local library and sync through existing routes.
 
-## Stage 1 changes
+## Stage 1 implementation
 
-- Retain the existing token/account-bound session restoration, account-race protection, secure token persistence, logout cleanup and catalogue/library consistency checks.
-- Keep the app's existing centralized graphite/orange theme tokens.
-- Use the existing splash screen, branded assets, native welcome screen and Telegram OIDC sign-in.
-- Registration remains available in the internal test build, as requested. Legal-document and production-readiness work is deferred to a later explicitly authorized task.
-- Website UI, user-facing website behavior, backend routes, migrations, D1, Workers and production configuration are not changed by this stage.
+- Existing secure account/session, local persistence, theme and branded resources retained.
+- Genuine startup initialization state, retryable error state, branded splash, indeterminate progress, reduced-motion handling and minimum display time are implemented.
+- Startup completion and elapsed minimum-display time are held in the Activity ViewModel so Activity recreation does not restart the splash.
+- Five top-level destinations: Home, Catalog, My, News and Profile; native Navigation Compose shell and bottom bar.
+- Telegram native PKCE/OIDC entry and secure token handling are retained.
+- Registration remains enabled in the internal/test build as requested. Legal-document publication and production readiness remain deferred.
+- Player remains the sole WebView exception, using the existing trusted player/Kodik integration.
+- Website repository is read-only during Stage 1; no website UI or behavior/backend changes are made.
 
-## Website integration facts established by read-only inspection
+## Verification
 
-- The website already has native mobile auth exchange, account-owned library/history/subscription endpoints, public paginated mobile catalogue, and a server-side Kodik route.
-- Android must use bearer session credentials, never browser cookies.
-- Catalogue access must remain through the public mobile catalogue endpoint, not private R2 reader bindings or secrets.
-- The player is an exception to the native UI boundary: use a dedicated WebView destination and the existing trusted server/Kodik player flow.
-- Existing site integration and player details are documented in `docs/android/site-integration-audit.md` and `docs/android/player-integration.md`.
-
-## Verification requirements
-
-- Android CI: debug/release APK build, lint and JVM unit tests.
-- CI does not prove runtime behavior on a physical Android device. Player/WebView behavior and device-specific playback need a later device test.
-- No claim of complete end-user readiness is made by the foundation stage.
+- JVM unit tests cover startup destination selection, startup completion/failure and navigation destination definitions.
+- Instrumented runtime navigation tests select all five destinations.
+- CI runs resource processing, lint, debug/release builds and JVM unit tests.
+- CI additionally runs navigation instrumentation on API 26 and API 37 emulator matrix. Latest CI results must be confirmed before completion.
+- Physical device and player playback runtime QA remain outside CI and are not claimed.
 
 ## Deferred
 
-- Full visual alignment of all screens to the 14 technical specifications.
-- Player/WebView/Kodik device testing.
-- Push notifications/FCM and server delivery integration.
-- APK updater and release distribution automation.
-- UI instrumentation and physical-device runtime verification.
+- Full visual alignment and functional completion of all 14 specifications.
+- Player/WebView/Kodik playback and progress callback/device testing.
+- Push notifications/FCM delivery acceptance.
+- APK updater, stable test signing and release distribution.
+- Production/legal release readiness.
