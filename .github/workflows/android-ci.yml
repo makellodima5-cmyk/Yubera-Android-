@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 37]
+        api-level: [26, 36]
 
     steps:
       - name: Check out source
