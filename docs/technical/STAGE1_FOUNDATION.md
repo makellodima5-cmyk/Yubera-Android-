@@ -1,42 +1,42 @@
-# Stage 1 — Android Technical Foundation
+# Stage 1 — Android Foundation, Startup, Navigation and Auth Entry
 
-Scope: Yubera Android only. This stage prepares the app's existing technical foundation. It does not redesign screens or navigation and does not implement/test the player, push notifications, or APK updater.
+## Scope
 
-## Foundation retained and reviewed
+Stage 1 covers the native Android foundation, approved YUBERA visual assets/theme, genuine process-start splash, five-destination navigation shell, native Telegram sign-in entry, and test-build registration entry. It does not implement the full 14-screen feature set or production/legal readiness.
+
+## Foundation
 
 - Kotlin + Jetpack Compose; application ID `com.yubera.app`; minimum API 26.
 - Hilt dependency injection; Retrofit/OkHttp and Kotlin Serialization.
 - Room local database, DataStore preferences, and WorkManager.
-- Native Telegram sign-in and registration callback through `yubera://auth/callback`.
+- Native Telegram sign-in callback through `yubera://auth/callback`.
 - Native session exchange at `POST api/telegram/mobile-auth`; session inspection at `GET api/telegram/init-data`.
-- Paginated catalog API at `GET api/mobile/catalog`; catalogue snapshot and revision are stored locally.
-- Account-bound local library data and synchronization using existing server endpoints.
+- Paginated catalogue API at `GET api/mobile/catalog`; local snapshot/revision storage.
+- Account-bound local library and sync through existing routes.
 
-## Stage 1 improvements in this branch
+## Stage 1 implementation
 
-- Native session restore now verifies the saved token, saved account identity, and active account as one consistent snapshot. Stale responses after logout/account switching cannot restore an old account.
-- Offline startup is allowed only for a session already bound to an account. A legacy unbound session must be confirmed by the server before local account rows are claimed.
-- Profile responses are discarded when the saved or active account changes while a request is running.
-- Local logout cleanup runs even when the remote logout request fails.
-- A pending-OAuth cleanup failure after a successful session exchange does not falsely report the completed login as failed.
-- Token and account-id writes/clears use checked synchronous preference commits to avoid publishing a partially persisted session.
-- API base URL validation requires a valid HTTPS URL with a slash-terminated path and rejects embedded credentials, query parameters, and fragments.
-- Catalog refresh is serialized in-process. Concurrent refresh attempts cannot replace the Room snapshot simultaneously. The first page supplies the revision; when the revision is unchanged, the second refresh stops before requesting the remaining pages.
-- Catalog responses are validated for supported schema, page numbering/count, page size, revision, required IDs, duplicate IDs, and page completeness before a snapshot replaces the cache.
-- Personal-library writes and sync acknowledgements are account-scoped and serialized/merged against current data to avoid racing local changes with sync results.
-- Android launcher label and associated existing branding resource references are set to Yubera; no screen design or navigation layout was introduced.
+- Existing secure account/session, local persistence, theme and branded resources retained.
+- Genuine startup initialization state, retryable error state, branded splash, indeterminate progress, reduced-motion handling and minimum display time are implemented.
+- Startup completion and elapsed minimum-display time are held in the Activity ViewModel so Activity recreation does not restart the splash.
+- Five top-level destinations: Home, Catalog, My, News and Profile; native Navigation Compose shell and bottom bar.
+- Telegram native PKCE/OIDC entry and secure token handling are retained.
+- Registration remains enabled in the internal/test build and the test flow automatically supplies the consent flags required by the backend, as explicitly approved. Legal documents and explicit consent UI are deferred until before public release.
+- Player remains the sole WebView exception, using the existing trusted player/Kodik integration.
+- Website repository is read-only during Stage 1; no website UI or behavior/backend changes are made.
 
 ## Verification
 
-- [x] GitHub Actions Android CI passed for this branch head: debug APK build, release APK build, lint, and unit tests.
-- [x] Unit tests passed: 74 tests, 0 failures.
-- [x] CI uploaded the debug APK artifact.
-- [x] No Website/backend repository was modified.
+- JVM unit tests cover startup destination selection, startup completion/failure and navigation destination definitions.
+- Instrumented runtime tests cover cold startup resolving to the welcome screen, opening the registration entry, and selecting all five bottom-navigation destinations. Notification route parsing is covered by JVM tests; system notification delivery and end-to-end deep-link navigation are not currently covered by instrumentation.
+- CI runs resource processing, lint, debug/release builds and JVM unit tests. Room schema output uses the variant-aware Room Gradle Plugin configuration to avoid Debug/Release KSP output races.
+- CI additionally runs navigation/startup instrumentation on API 26 and API 36 emulator matrix. Latest CI results must be confirmed before completion.
+- Physical device and player playback runtime QA remain outside CI and are not claimed.
 
-## Deliberately deferred
+## Deferred
 
-- Visual design, screen layouts, app icon design refinements, and navigation structure.
-- Player/WebView/Kodik implementation and device testing.
-- Push notifications/FCM and server delivery integration.
-- APK updater and release distribution automation.
-- Physical-device runtime verification. CI validates compilation and automated tests, not behavior on the user's handset.
+- Full visual alignment and functional completion of all 14 specifications.
+- Player/WebView/Kodik playback and progress callback/device testing.
+- Push notifications/FCM delivery acceptance.
+- APK updater, stable test signing and release distribution.
+- Production/legal release readiness.

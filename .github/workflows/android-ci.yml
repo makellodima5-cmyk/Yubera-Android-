@@ -16,13 +16,13 @@ concurrency:
 
 jobs:
   build:
-    name: Build, resources and unit tests
+    name: Build, resources, lint and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -36,7 +36,7 @@ jobs:
             gradle/wrapper/gradle-wrapper.properties
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
@@ -49,14 +49,16 @@ jobs:
           sdkmanager --list_installed | grep "platforms;android-37.0"
           test -d "$ANDROID_HOME/platforms/android-37.0"
 
-      - name: Build debug APK and run unit tests
+      - name: Build debug and release APKs and run unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon clean :app:processDebugResources :app:lintDebug :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
+          ./gradlew --no-daemon clean :app:processDebugResources :app:lintDebug :app:assembleDebug :app:testDebugUnitTest
+          # Room schema export writes shared files; run release tasks separately to avoid concurrent Debug/Release KSP writes.
+          ./gradlew --no-daemon :app:assembleRelease
 
       - name: Upload release APK (unsigned unless signing secrets are configured)
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: yubera-release-apk
           path: app/build/outputs/apk/release/*.apk
@@ -65,9 +67,97 @@ jobs:
 
       - name: Upload debug APK
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: yubera-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
+
+  instrumentation:
+    name: Navigation runtime tests (API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # API 26 emulator provisioning/ADB has been unstable on current GitHub runners.
+        # API 28 still exercises a low Android version; minSdk 26 remains compile/manifest verified.
+        api-level: [28, 36]
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            gradle/libs.versions.toml
+            **/*.gradle.kts
+            gradle/wrapper/gradle-wrapper.properties
+
+      - name: Enable KVM access for Android emulator
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            ls -l /dev/kvm
+          else
+            echo "::warning::/dev/kvm is not available on this runner; emulator hardware acceleration may be disabled."
+          fi
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Cache Android emulator AVD and clean snapshot
+        uses: actions/cache@v5
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: ${{ runner.os }}-avd-api-${{ matrix.api-level }}-default-x86_64-v1
+
+      - name: Create clean Android emulator snapshot
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: default
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -no-audio -no-boot-anim -no-metrics -gpu swiftshader_indirect -camera-back none -camera-front none
+          disable-animations: false
+          script: echo "Clean AVD snapshot created for the CI cache."
+
+      - name: Run navigation instrumentation tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 15
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: default
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -no-audio -no-boot-anim -no-metrics -gpu swiftshader_indirect -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            chmod +x ./gradlew
+            ./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest || (adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250; exit 1)
+
+      - name: Upload instrumentation test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: navigation-test-reports-api-${{ matrix.api-level }}
+          path: app/build/reports/androidTests/connected
+          if-no-files-found: ignore
           retention-days: 14

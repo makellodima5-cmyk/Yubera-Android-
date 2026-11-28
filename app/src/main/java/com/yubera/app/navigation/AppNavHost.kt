@@ -20,6 +20,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -81,6 +82,7 @@ fun AppNavHost(
                 NavigationBar(containerColor = YuberaBackground) {
                     AppDestination.all.forEach { destination ->
                         NavigationBarItem(
+                            modifier = Modifier.testTag("bottom-nav-${destination.route}"),
                             selected = currentRoute == destination.route || (currentRoute == "support" && destination.route == AppDestination.Home.route),
                             onClick = {
                                 if (currentRoute == destination.route) {

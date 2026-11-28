@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val startupViewModel: StartupViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
-    private var pendingAnimeRoute: PendingAnimeRoute? = null
+    private var pendingAnimeRoute by mutableStateOf<PendingAnimeRoute?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -32,11 +32,11 @@ class MainActivity : ComponentActivity() {
             val settings by settingsViewModel.settings.collectAsState()
             YuberaTheme(themeMode=settings.themeMode) {
                 val state by startupViewModel.uiState.collectAsState()
-                var splashFinished by remember { mutableStateOf(false) }
+                var splashFinished by remember { mutableStateOf(startupViewModel.isSplashCompleted()) }
                 Crossfade(targetState=splashFinished && state is StartupUiState.Ready,animationSpec=tween(240),label="startupToApp") { showApp ->
-                    if(!showApp) StartupScreen(state,startupViewModel::retry) { splashFinished=true }
+                    if(!showApp) StartupScreen(state,startupViewModel::retry,startupViewModel.remainingSplashMillis()) { startupViewModel.markSplashCompleted(); splashFinished=true }
                     else when(val ready=state) {
-                        StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry) { splashFinished=false }
+                        StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry,startupViewModel.remainingSplashMillis()) { splashFinished=false }
                         is StartupUiState.Ready -> when(ready.destination) {
                             StartupDestination.SignIn -> AuthNavHost()
                             StartupDestination.Home -> AppNavHost(pendingAnimeRoute=pendingAnimeRoute,onAnimeRouteHandled={pendingAnimeRoute=null})
@@ -54,9 +54,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 data class PendingAnimeRoute(val animeId:String,val episodeNumber:Int?=null)
-private fun Intent.toPendingAnimeRoute():PendingAnimeRoute? {
-    if(action!=MainActivity.ACTION_OPEN_EPISODE)return null
-    val id=getStringExtra(MainActivity.EXTRA_ANIME_ID)?.takeIf{it.isNotBlank()}?:return null
-    if(!id.matches(Regex("\\d{1,12}"))||id.toLongOrNull()?.let{it>0}!=true)return null
-    return PendingAnimeRoute(id,getIntExtra(MainActivity.EXTRA_EPISODE_NUMBER,-1).takeIf{it>0})
+internal fun Intent.toPendingAnimeRoute(): PendingAnimeRoute? = parsePendingAnimeRoute(
+    action = action,
+    animeId = getStringExtra(MainActivity.EXTRA_ANIME_ID),
+    episodeNumber = getIntExtra(MainActivity.EXTRA_EPISODE_NUMBER, -1)
+)
+
+internal fun parsePendingAnimeRoute(action: String?, animeId: String?, episodeNumber: Int): PendingAnimeRoute? {
+    if (action != MainActivity.ACTION_OPEN_EPISODE) return null
+    val id = animeId?.takeIf { it.isNotBlank() } ?: return null
+    if (!id.matches(Regex("\\d{1,12}")) || id.toLongOrNull()?.let { it > 0 } != true) return null
+    return PendingAnimeRoute(id, episodeNumber.takeIf { it > 0 })
 }

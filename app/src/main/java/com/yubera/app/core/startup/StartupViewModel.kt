@@ -19,6 +19,14 @@ class StartupViewModel @Inject constructor(
     val uiState: StateFlow<StartupUiState> = _uiState.asStateFlow()
 
     private var initializationStarted = false
+    private val processStartedAtNanos = System.nanoTime()
+    private var splashCompleted = false
+
+    fun remainingSplashMillis(): Long = (3_000L - ((System.nanoTime() - processStartedAtNanos) / 1_000_000L)).coerceAtLeast(0L)
+
+    fun isSplashCompleted(): Boolean = splashCompleted
+
+    fun markSplashCompleted() { splashCompleted = true }
 
     init {
         initialize()

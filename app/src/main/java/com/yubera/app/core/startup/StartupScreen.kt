@@ -1,6 +1,5 @@
 package com.yubera.app.core.startup
 
-import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -39,15 +38,12 @@ import com.yubera.app.core.ui.theme.YuberaWaveShadow
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import kotlinx.coroutines.delay
-import kotlin.math.abs
 
 @Composable
-fun StartupScreen(state:StartupUiState,onRetry:()->Unit,onReady:()->Unit) {
-    val shownAt=remember { SystemClock.elapsedRealtime() }
-    LaunchedEffect(state) {
+fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayRemainingMillis:Long=3_000L,onReady:()->Unit) {
+    LaunchedEffect(state,minimumDisplayRemainingMillis) {
         if(state is StartupUiState.Ready) {
-            val remaining=3_000L-(SystemClock.elapsedRealtime()-shownAt)
-            if(remaining>0) delay(remaining)
+            if(minimumDisplayRemainingMillis>0) delay(minimumDisplayRemainingMillis)
             onReady()
         }
     }
