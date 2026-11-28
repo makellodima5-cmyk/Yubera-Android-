@@ -8,13 +8,13 @@ import org.junit.Test
 class AnimeDetailSourcePreferenceTest {
     private val sources = listOf(
         KodikSource("a", "A", listOf(KodikEpisode(1, "1", "https://kodik.info/a1"))),
-        KodikSource("b", "B", listOf(KodikEpisode(1, "1", "https://kodik.info/b1"), KodikEpisode(4, "4", "https://kodik.info/b4"))),
+        KodikSource("b", "B", listOf(KodikEpisode(1, "1", "https://kodik.info/b1"))),
         KodikSource("c", "C", listOf(KodikEpisode(4, "4", "https://kodik.info/c4")))
     )
 
     @Test
     fun savedVoiceIsRestoredWhenItContainsSavedEpisode() {
-        assertEquals("b", chooseAnimeDetailSource(sources, null, "b", 4)?.id)
+        assertEquals("c", chooseAnimeDetailSource(sources, null, "c", 4)?.id)
     }
 
     @Test
@@ -24,7 +24,7 @@ class AnimeDetailSourcePreferenceTest {
 
     @Test
     fun currentManualVoiceSelectionTakesPrecedence() {
-        assertEquals("a", chooseAnimeDetailSource(sources, "a", "b", 4)?.id)
+        assertEquals("a", chooseAnimeDetailSource(sources, "a", "c", 4)?.id)
     }
 
     @Test
