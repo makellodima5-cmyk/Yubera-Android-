@@ -13,5 +13,7 @@ data class AnimeProgressEntity(
     val updatedAtEpochMillis: Long,
     @ColumnInfo(defaultValue = "'legacy-unassigned'") val accountId: String = "legacy-unassigned",
     val completedEpisodeNumber: Int? = null,
-    val completedAtEpochMillis: Long? = null
+    val completedAtEpochMillis: Long? = null,
+    val preferredSourceId: String? = null,
+    val preferredSourceName: String? = null
 )
