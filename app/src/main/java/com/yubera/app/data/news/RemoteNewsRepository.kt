@@ -63,7 +63,7 @@ internal fun cleanNewsHtmlText(raw: String): String {
     // Decode entities only after stripping tags, so escaped '<' and '>' remain text.
     val withoutTags = withBoundaries.replace(Regex("<[^>]*>"), " ")
     return decodeNewsHtmlEntities(withoutTags)
-        .replace('\\u00a0', ' ')
+        .replace('\u00a0', ' ')
         .replace(Regex("\\s+"), " ")
         .trim()
 }
@@ -103,6 +103,6 @@ private fun decodeNewsHtmlEntities(value: String): String {
 }
 
 private fun htmlCodePointToString(codePoint: Int): String {
-    if (codePoint !in 0..0x10FFFF || codePoint in 0xD800..0xDFFF) return "\\uFFFD"
+    if (codePoint !in 0..0x10FFFF || codePoint in 0xD800..0xDFFF) return "\uFFFD"
     return String(Character.toChars(codePoint))
 }
