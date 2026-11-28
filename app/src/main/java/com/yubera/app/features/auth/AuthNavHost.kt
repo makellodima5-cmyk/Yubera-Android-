@@ -171,5 +171,4 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
 
 
 @Composable
-@Composable
 private fun rememberMotionAllowed():Boolean = rememberSystemAnimationsEnabled()
