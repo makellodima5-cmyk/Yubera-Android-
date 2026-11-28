@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.launch
 
 data class MyLibraryItem(val anime: AnimeCatalogItem, val progress: AnimeProgressEntity? = null)
 data class MyUiState(
@@ -34,7 +33,7 @@ data class MyUiState(
 
 @HiltViewModel
 class MyViewModel @Inject constructor(
-    catalogRepository: CatalogRepository,
+    private val catalogRepository: CatalogRepository,
     private val libraryRepository: PersonalLibraryRepository,
     private val notificationDao: AnimeEpisodeNotificationDao,
     private val activeAccountStore: ActiveAccountStore
