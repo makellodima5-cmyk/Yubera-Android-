@@ -122,3 +122,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 25. **News search category keywords (implemented)**: local search now matches localized/common keywords for the assigned News category (announcements, new seasons, industry, events, interviews), not only raw enum names. Added tests. Not CI-verified.
 
 26. **Subscription voice limitation made explicit in UI**: the dialog now states that the selected voice is not saved and does not affect title-level notifications, preventing the temporary choice from being mistaken for an implemented voice-specific subscription.
+
+27. **Home poster border (implemented)**: added a subtle orange-tinted outline to the Home vertical poster cards, as specified for Popular/New/Ongoing.
