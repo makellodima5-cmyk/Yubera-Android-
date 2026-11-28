@@ -177,7 +177,6 @@ fun CatalogScreen(
                 Box(
                     Modifier.fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.28f))
-                        .clickable { panel = false }
                 )
             }
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
@@ -190,7 +189,7 @@ fun CatalogScreen(
                         FilterPanel(
                             state,
                             viewModel::updateDraft,
-                            viewModel::resetFilters,
+                            viewModel::resetDraft,
                             { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
                             { panel = false }
                         )
