@@ -1,6 +1,6 @@
 package com.yubera.app
 
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.Lifecycle
@@ -14,7 +14,7 @@ class MainActivityStartupRuntimeTest {
     @Test
     fun welcomeAndTestRegistrationRemainAvailableAfterStartup() {
         waitForWelcome()
-        composeRule.onNodeWithText("Регистрация").assertExists()
+        composeRule.onNodeWithText("Регистрация").assertIsDisplayed()
     }
 
     @Test
