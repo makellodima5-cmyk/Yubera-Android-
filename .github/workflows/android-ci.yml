@@ -75,6 +75,8 @@ jobs:
   instrumentation:
     name: Navigation runtime tests (API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
+    env:
+      ANDROID_I_WANT_MY_TCG: 'yes'
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -107,7 +109,7 @@ jobs:
           api-level: ${{ matrix.api-level }}
           target: default
           arch: x86_64
-          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -camera-back none -camera-front none
           disable-animations: true
           script: |
             chmod +x ./gradlew
