@@ -1,6 +1,10 @@
 package com.yubera.app.features.anime
 
 import android.annotation.SuppressLint
+import android.os.Build
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -183,7 +187,8 @@ fun AnimeDetailScreen(
                     playerVoiceId = null
                     playerEpisodeNumber = 1
                 }
-                val hasTrailer = !anime.youtubeTrailerId.isNullOrBlank()
+                val safeTrailerId = anime.youtubeTrailerId?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
+                val hasTrailer = safeTrailerId != null
                 LaunchedEffect(anime.id, state.availableSources, state.progress) {
                     val selected = chooseAnimeDetailSource(state.availableSources, playerVoiceId, state.progress?.preferredSourceId, state.progress?.episodeNumber)
                     if (selected != null) {
@@ -212,7 +217,7 @@ fun AnimeDetailScreen(
                             }
                         }
                         if (trailerMode && hasTrailer) {
-                            YoutubeTrailer(anime.youtubeTrailerId.orEmpty())
+                            YoutubeTrailer(safeTrailerId.orEmpty())
                         } else if (anime.kodikAvailable == true) {
                             val selectedSource = state.availableSources.firstOrNull { it.id == playerVoiceId }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -651,11 +656,40 @@ private fun FrameViewer(frames: List<AnimeScreenshot>, initialIndex: Int, onClos
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 private fun YoutubeTrailer(videoId: String) {
+    val embedUrl = "https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0"
     AndroidView(modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)),
         factory = { context -> WebView(context).apply {
-            settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.mediaPlaybackRequiresUserGesture = true
-            webViewClient = WebViewClient(); loadUrl("https://www.youtube.com/embed/${videoId}?playsinline=1")
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = false
+                allowFileAccess = false
+                allowContentAccess = false
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
+                mediaPlaybackRequiresUserGesture = true
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
+            }
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
+                    !isAllowedYoutubeTrailerUrl(request.url.toString())
+
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
+                    !isAllowedYoutubeTrailerUrl(url.orEmpty())
+            }
+            loadUrl(embedUrl)
         } },
-        update = { view -> if (view.url.isNullOrBlank()) view.loadUrl("https://www.youtube.com/embed/${videoId}?playsinline=1") },
-        onRelease = { view -> view.stopLoading(); view.destroy() })
+        update = { view -> if (view.url.isNullOrBlank()) view.loadUrl(embedUrl) },
+        onRelease = { view -> view.stopLoading(); view.loadUrl("about:blank"); view.destroy() })
 }
+
+private fun isAllowedYoutubeTrailerUrl(value: String): Boolean =
+    runCatching {
+        val uri = android.net.Uri.parse(value)
+        uri.scheme == "https" &&
+            uri.host?.lowercase() in setOf("youtube-nocookie.com", "www.youtube-nocookie.com", "youtube.com", "www.youtube.com") &&
+            uri.path?.startsWith("/embed/") == true
+    }.getOrDefault(false)
+
