@@ -189,7 +189,7 @@ fun CatalogScreen(
                         FilterPanel(
                             state,
                             viewModel::updateDraft,
-                            viewModel::resetDraft,
+                            { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
                             { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
                             { panel = false }
                         )
