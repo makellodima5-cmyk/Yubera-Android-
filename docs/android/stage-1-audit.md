@@ -11,7 +11,7 @@ The repeated CI failures were not evidence of the main app crashing. They came f
 
 1. The first test searched the unmerged Compose tree by icon content description, then asserted selection on an icon node. The actual selected semantics belong to the parent navigation tab.
 2. The next test searched by text only. For labels such as `Каталог`, that matched both the destination screen heading and the bottom navigation item.
-3. The role-based selector then used a non-existent `hasRole` matcher and failed to compile. The selector is now expressed through `SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)` plus exact tab text matching.
+3. The role-based selector then used a non-existent `hasRole` matcher; a subsequent attempt called an unavailable `onNode` API in the selected Compose test surface. The final selector uses an explicit stable `testTag` on each production navigation item, then asserts selection on that same item.
 
 The main CI build job has passed in the latest recorded run, including debug/release APK builds, resource processing, lint and JVM unit tests. Emulator verification is not considered complete until the corrected instrumentation code passes on both API 26 and API 36.
 
@@ -24,7 +24,7 @@ Measured in a previous API 36 run:
 - The connected instrumentation build/install/setup phase took several additional minutes before the three tests began.
 - The tests themselves took approximately 3 minutes.
 
-The old workflow passed `-no-snapshot`, disabling snapshot restore. The updated workflow now follows the emulator-runner AVD-cache pattern and prepares a clean snapshot on cache miss. The failed attempt did not establish a reusable cache because the API 26 instrumentation job failed before the job completed successfully. The workflow now also applies the emulator-runner's documented KVM permission setup when `/dev/kvm` exists. Previous logs showed the emulator launched with `-accel off`, consistent with software virtualization. The next successful job logs must confirm whether KVM is actually enabled and whether the AVD cache is restored. No speed-up is claimed until those observations are available.
+The old workflow passed `-no-snapshot`, disabling snapshot restore. The updated workflow now follows the emulator-runner AVD-cache pattern and prepares a clean snapshot on cache miss. The failed attempt did not establish a reusable cache because the API 26 instrumentation job failed before the job completed successfully. The workflow now applies the emulator-runner's documented KVM permission setup when `/dev/kvm` exists. The latest emulator logs confirmed `/dev/kvm` was present and accessible, and the command no longer included the previous `-accel off` flag. On the same run, the clean AVD snapshot was saved and successfully restored by the test emulator in 568 ms. A persistent cache hit across separate workflow runs remains to be confirmed; the latest run failed later at Android test compilation.
 
 ## Test coverage inventory
 
@@ -33,7 +33,7 @@ The repository currently has 27 JVM unit-test source files and 3 Android instrum
 Instrumented coverage in this branch:
 - Cold start resolves to the welcome/registration entry.
 - The registration entry can open its registration screen in the test build.
-- Each of the five bottom-navigation tabs can be selected, with selection asserted against a `Role.Tab` semantics node.
+- Each of the five bottom-navigation tabs can be selected, with selection asserted against the tab's explicit stable test tag.
 
 Not currently proven by CI:
 - Actual Telegram browser/OIDC interaction and callback completion.
