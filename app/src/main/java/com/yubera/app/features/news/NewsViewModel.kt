@@ -22,7 +22,18 @@ class NewsViewModel @Inject constructor(private val repository: NewsRepository) 
  fun onQueryChange(value: String) { query.value = value }
  fun selectCategory(value: NewsCategory) { category.value = value }
  fun showBookmarkedOnly(value: Boolean) { savedOnly.value = value }
- fun toggleBookmark(id: Long) { viewModelScope.launch { repository.setBookmarked(id, id !in uiState.value.bookmarkedIds) } }
+ fun toggleBookmark(id: Long) {
+  viewModelScope.launch {
+   error.value = null
+   try {
+    repository.setBookmarked(id, id !in uiState.value.bookmarkedIds)
+   } catch (cancelled: CancellationException) {
+    throw cancelled
+   } catch (_: Exception) {
+    error.value = "Не удалось сохранить полный текст новости для офлайн-чтения. Проверьте подключение и повторите попытку."
+   }
+  }
+ }
  fun refresh() = refreshInternal(force = true)
  private fun refreshInternal(force: Boolean) { if (refreshing.value) return; viewModelScope.launch { refreshing.value = true; error.value = null; try { repository.refresh(force) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { error.value = "Не удалось обновить ленту. Сохранённые публикации остались доступны." } finally { refreshing.value = false } } }
 }

@@ -17,7 +17,18 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
  override fun observeBookmarkedNews(): Flow<List<NewsArticleEntity>> = newsDao.observeBookmarked()
  override fun observeBookmarkedIds(): Flow<List<Long>> = bookmarkDao.observeBookmarkedIds()
  override fun observeNewsArticle(articleId: Long): Flow<NewsArticleEntity?> = newsDao.observeAll().map { it.firstOrNull { row -> row.id == articleId } }
- override suspend fun setBookmarked(articleId: Long, bookmarked: Boolean) = withContext(Dispatchers.IO) { if (bookmarked) bookmarkDao.save(NewsBookmarkEntity(articleId, System.currentTimeMillis())) else bookmarkDao.remove(articleId) }
+ override suspend fun setBookmarked(articleId: Long, bookmarked: Boolean) = withContext(Dispatchers.IO) {
+  if (bookmarked) {
+   // Do not create an offline bookmark that only contains a feed teaser.
+   val cached = newsDao.getById(articleId)
+   if (cached?.bodyText.isNullOrBlank()) refreshArticle(articleId)
+   val saved = newsDao.getById(articleId)
+   require(!saved?.bodyText.isNullOrBlank()) { "Не удалось сохранить полный текст публикации для офлайн-чтения." }
+   bookmarkDao.save(NewsBookmarkEntity(articleId, System.currentTimeMillis()))
+  } else {
+   bookmarkDao.remove(articleId)
+  }
+ }
  override suspend fun refresh(force: Boolean) = withContext(Dispatchers.IO) {
   val last = newsDao.getLastFetchTime() ?: 0L; val now = System.currentTimeMillis(); if (!force && now - last < FEED_TTL) return@withContext
   val found = linkedMapOf<Long, ShikimoriTopicDto>()
