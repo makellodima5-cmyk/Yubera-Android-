@@ -142,11 +142,7 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         val p = s.profile
         val frame = s.selectedFrame
         if (frame != null) {
-            val available = when {
-                frame.startsWith("YUBERA_Plus_Avatar_Frame_") -> p.isPlus
-                frame.startsWith("Admin_Frame_") || frame == "Ramka_Admin_01.webp" -> p.isAdmin && frame in p.availableAdminFrames
-                else -> frame in p.availableSupportFrames
-            }
+            val available = isProfileFrameAvailable(frame, p)
             if (!available) {
                 mutable.value = s.copy(error = "Выбранная рамка недоступна для вашего аккаунта. Выберите другую рамку.")
                 return
@@ -187,3 +183,10 @@ internal fun profileFrameCategory(frame: String?, isAdmin: Boolean): String = wh
     else -> "support"
 }
 
+
+
+internal fun isProfileFrameAvailable(frame: String, profile: YuberaCommunityProfile): Boolean = when {
+    frame.startsWith("YUBERA_Plus_Avatar_Frame_") -> profile.isPlus
+    frame.startsWith("Admin_Frame_") || frame == "Ramka_Admin_01.webp" -> profile.isAdmin && frame in profile.availableAdminFrames
+    else -> frame in profile.availableSupportFrames
+}
