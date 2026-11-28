@@ -44,7 +44,7 @@ fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayMillis:Lon
     LaunchedEffect(state) {
         if(state is StartupUiState.Ready) {
             val visibleFor = android.os.SystemClock.elapsedRealtime() - firstShownAtMillis
-            val remaining = (minimumDisplayRemainingMillis - visibleFor).coerceAtLeast(0L)
+            val remaining = (minimumDisplayMillis - visibleFor).coerceAtLeast(0L)
             if(remaining>0L) delay(remaining)
             onReady()
         }
