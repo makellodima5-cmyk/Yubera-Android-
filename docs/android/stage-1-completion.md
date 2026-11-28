@@ -9,21 +9,21 @@
 
 - Android foundation retained and reviewed: Kotlin, Compose, Hilt, Room, DataStore, Retrofit/OkHttp, WorkManager, MVVM/repository boundaries.
 - Branded resources and graphite/orange theme are present and wired to native UI.
-- Startup flow uses real initialization state and the branded splash; its 3-second minimum is now retained across Activity recreation through the process-scoped ViewModel.
+- Startup flow uses real initialization state and the branded splash; its 3-second minimum and completion are retained across Activity recreation through the process-scoped ViewModel.
 - Five top-level destinations and their native Compose navigation shell are implemented.
 - Telegram native PKCE/OIDC sign-in, secure Keystore-backed token storage, account-bound session restoration and logout are present.
 - Registration remains available in the internal test build. Legal-document publication and production compliance are not claimed.
 - The Android app remains native. The dedicated anime player is the only WebView feature.
 - Website API contracts were audited read-only. No Website UI, route, backend, migration, D1, Worker, production config or user-facing behavior was changed.
-- Added Android runtime navigation tests for all five destinations and CI emulator coverage targeting API 26 and API 37.
+- Added Android runtime tests for all five navigation destinations, welcome/registration entry, warm resume and Activity recreation.
 
 ## Automated verification
 
-The latest branch CI must be observed passing before marking the code/build checks complete. The workflow now checks:
+The latest branch CI must pass before marking the code/build checks complete. The workflow now checks:
 - Debug and release variant builds.
 - Resource processing and Android Lint.
 - JVM unit tests.
-- Instrumented navigation tests on API 26 and API 37 emulators.
+- Instrumented navigation and startup lifecycle tests on API 26 and API 36 emulators.
 
 ## Remaining verification boundaries
 
