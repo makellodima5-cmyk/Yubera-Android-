@@ -108,7 +108,7 @@ class AnimeDetailViewModel @Inject constructor(
             anime = anime,
             isFavorite = library.favorites.any { it.animeId == animeId && it.isFavorite },
             isInWatchLater = library.watchLater.any { it.animeId == animeId && it.isInWatchLater },
-            isSubscribed = library.subscriptions.any { it.animeId == animeId && it.isSubscribed },
+            isSubscribed = isAnimeSubscribed(library.subscriptions, animeId),
             isLoading = false,
             progress = library.progress.firstOrNull { it.animeId == animeId },
             social = social,
