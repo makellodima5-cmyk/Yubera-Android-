@@ -321,7 +321,7 @@ fun AnimeDetailScreen(
                     if (state.sourcesLoading) CircularProgressIndicator(color = YuberaPrimary)
                     else if (state.availableSources.isEmpty()) Text("Озвучки не удалось получить. Можно включить общую подписку на новые серии.")
                     else {
-                        Text("Выберите озвучку. Android пока сохраняет общую подписку на тайтл; выбранная озвучка не передаётся серверу.")
+                        Text("Выберите озвучку. Сейчас подписка и уведомления работают по тайтлу в целом; выбранная озвучка не сохраняется и не влияет на уведомления.")
                         state.availableSources.forEach { source ->
                             val voiceInteraction = rememberYuberaPressInteractionSource()
                             FilterChip(selected = selectedVoiceId == source.id, onClick = { selectedVoiceId = source.id }, modifier = Modifier.yuberaPressScale(voiceInteraction), interactionSource = voiceInteraction, label = { Text(source.title) })
