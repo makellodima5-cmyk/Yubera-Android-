@@ -323,8 +323,10 @@ private fun chooseCollectionCover(context: Context, collectionId: String, animeI
         .filter { !it.posterUrl.isNullOrBlank() && it.id in animeIds }
         .map { it.id }
         .toList()
-    val next = chooseCollectionCoverId(availableIds, context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE), collectionId, System.currentTimeMillis())
-    return next
+    val prefs = context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE)
+    val cachedId = prefs.getString("id_$collectionId", null)
+    if (availableIds.isEmpty()) return cachedId?.takeIf { it in animeIds }
+    return chooseCollectionCoverId(availableIds, prefs, collectionId, System.currentTimeMillis())
 }
 
 internal data class CollectionCoverSelection(val id: String, val shouldPersist: Boolean)
