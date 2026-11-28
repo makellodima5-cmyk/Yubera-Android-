@@ -52,7 +52,9 @@ jobs:
       - name: Build debug and release APKs and run unit tests
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon clean :app:processDebugResources :app:lintDebug :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
+          ./gradlew --no-daemon clean :app:processDebugResources :app:lintDebug :app:assembleDebug :app:testDebugUnitTest
+          # Room schema export writes shared files; run release tasks separately to avoid concurrent Debug/Release KSP writes.
+          ./gradlew --no-daemon :app:assembleRelease
 
       - name: Upload release APK (unsigned unless signing secrets are configured)
         if: success()
