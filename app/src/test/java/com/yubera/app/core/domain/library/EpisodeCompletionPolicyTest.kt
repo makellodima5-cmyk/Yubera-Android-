@@ -127,6 +127,22 @@ class EpisodeCompletionPolicyTest {
     }
 
     @Test
+    fun lowerEpisodeCompletionDoesNotRegressTitleCompletionMarker() {
+        val previous = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 5,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L,
+            completedEpisodeNumber = 5, completedAtEpochMillis = 100L
+        )
+        val resumedLowerEpisode = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
+            positionMillis = 900L, durationMillis = 1000L, updatedAtEpochMillis = 200L
+        )
+        val result = EpisodeCompletionPolicy.merge(resumedLowerEpisode, previous)
+        assertEquals(5, result.completedEpisodeNumber)
+        assertEquals(100L, result.completedAtEpochMillis)
+    }
+
+    @Test
     fun incompleteEpisodeDoesNotErasePreviouslyCompletedEpisode() {
         val previous = AnimeProgressEntity(
             animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
