@@ -63,3 +63,12 @@ These features already exist on the Stage 1 branch. Stage 2 must not blindly rew
 - Keep Stage 1 PR #10 open and Draft. Stage 2 is a separate branch and PR.
 - Preserve established design system and behavior. Make focused changes only when a spec gap or defect is demonstrated.
 - Automated CI does not replace physical-device QA, Telegram auth, notification, WebView/player or offline tests.
+
+
+## Initial concrete findings and fixes
+
+1. **Catalog filter overlay closure**: the prior implementation closed when tapping the dimmed outside area, while the filter-panel specification describes closing through the X or the filter button. The outside dim layer is now non-interactive, so draft state is not discarded by an accidental tap.
+2. **Catalog reset semantics**: the prior Reset action immediately cleared applied filters as well as draft state. It now resets the draft only; the user can apply the reset explicitly. This preserves the currently applied catalog results until Apply, matching the specification's recommended behavior.
+3. **Regression coverage added**: combined filter criteria, keyboard-layout search, multi-genre matching, deterministic sorting, and year validation tests were added in `CatalogFilterSortTest.kt`.
+
+CI limitation: repository file commits made through the connected GitHub API did not trigger new Actions runs. The existing run is on the initial Stage 2 audit commit and does not include the later regression-test/fix commits. The current head therefore still requires CI execution from a normal push/Actions-capable workflow trigger.
