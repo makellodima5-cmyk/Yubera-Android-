@@ -77,7 +77,6 @@ fun CatalogScreen(
         }
     }
     LaunchedEffect(page, pendingScrollToTop) {
-        panel = false
         if (pendingScrollToTop) {
             grid.scrollToItem(0)
             pendingScrollToTop = false
@@ -177,7 +176,7 @@ fun CatalogScreen(
                 Box(
                     Modifier.fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.28f))
-                        .clickable { panel = false }
+                        .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
                 )
             }
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
@@ -190,7 +189,7 @@ fun CatalogScreen(
                         FilterPanel(
                             state,
                             viewModel::updateDraft,
-                            viewModel::resetFilters,
+                            { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
                             { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
                             { panel = false }
                         )

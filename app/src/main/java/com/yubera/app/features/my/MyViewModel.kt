@@ -11,6 +11,8 @@ import com.yubera.app.core.domain.library.PersonalLibraryRepository
 import com.yubera.app.core.session.ActiveAccountStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -24,16 +26,40 @@ data class MyUiState(
     val watchLater: List<MyLibraryItem> = emptyList(),
     val history: List<MyLibraryItem> = emptyList(),
     val subscriptions: List<MyLibraryItem> = emptyList(),
-    val unreadNotificationCount: Int = 0
+    val unreadNotificationCount: Int = 0,
+    val isCatalogLoading: Boolean = true,
+    val catalogError: String? = null
 )
 
 @HiltViewModel
 class MyViewModel @Inject constructor(
-    catalogRepository: CatalogRepository,
+    private val catalogRepository: CatalogRepository,
     private val libraryRepository: PersonalLibraryRepository,
     private val notificationDao: AnimeEpisodeNotificationDao,
     private val activeAccountStore: ActiveAccountStore
 ) : ViewModel() {
+    private val catalogLoading = MutableStateFlow(true)
+    private val catalogError = MutableStateFlow<String?>(null)
+    private val catalogLoadState = combine(catalogLoading, catalogError) { loading, error -> loading to error }
+
+    init { refreshCatalog() }
+
+    fun refreshCatalog() {
+        viewModelScope.launch {
+            catalogLoading.value = true
+            catalogError.value = null
+            try {
+                catalogRepository.refreshIfStale()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                catalogError.value = "Не удалось загрузить каталог. Сохранённые данные доступны офлайн."
+            } finally {
+                catalogLoading.value = false
+            }
+        }
+    }
+
     private val unread = activeAccountStore.activeAccountId.flatMapLatest { accountId ->
         if (accountId.isNullOrBlank()) flowOf(0) else notificationDao.observeUnreadDeliveredCount(accountId)
     }
@@ -55,8 +81,8 @@ class MyViewModel @Inject constructor(
         )
     }
 
-    val uiState = combine(libraryState, unread) { library, unreadCount ->
-        library.copy(unreadNotificationCount = unreadCount)
+    val uiState = combine(libraryState, unread, catalogLoadState) { library, unreadCount, loadState ->
+        library.copy(unreadNotificationCount = unreadCount, isCatalogLoading = loadState.first, catalogError = loadState.second)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MyUiState())
 
     fun removeFavorite(id: String) {
