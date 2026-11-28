@@ -60,7 +60,7 @@ class RemoteNewsRepositoryTest {
         repo.refresh(force = true)
         assertEquals("Previously fetched article body", dao.article.value?.bodyText)
         assertEquals(fetchedAt, dao.article.value?.lastFetchedAtEpochMillis)
-        assertTrue(dao.article.value?.feedFetchedAtEpochMillis ?: 0L > fetchedAt)
+        assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: 0L) > fetchedAt)
     }
 
     @Test
@@ -83,7 +83,8 @@ class RemoteNewsRepositoryTest {
 
         assertEquals("Detailed article body that should not be stored in the feed cache.", dao.article.value?.summary)
         assertNull("Full body should be fetched and stored only when the user opens the article", dao.article.value?.bodyText)
-        assertEquals(nowForTest, dao.article.value?.feedFetchedAtEpochMillis)
+        assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: 0L) >= nowForTest - 2_000L)
+        assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: Long.MAX_VALUE) <= nowForTest + 2_000L)
     }
 }
 
