@@ -23,7 +23,7 @@ Scope: Yubera Android only. This stage prepares the existing Android foundation 
 - Retain the existing token/account-bound session restoration, account-race protection, secure token persistence, logout cleanup and catalogue/library consistency checks.
 - Keep the app's existing centralized graphite/orange theme tokens.
 - Use the existing splash screen, branded assets, native welcome screen and Telegram OIDC sign-in.
-- Registration is deliberately not exposed until the project terms and privacy policy are published and approved. No unreviewed consent is asserted by the mobile client.
+- Registration remains available in the internal test build, as requested. Legal-document and production-readiness work is deferred to a later explicitly authorized task.
 - Website UI, user-facing website behavior, backend routes, migrations, D1, Workers and production configuration are not changed by this stage.
 
 ## Website integration facts established by read-only inspection
