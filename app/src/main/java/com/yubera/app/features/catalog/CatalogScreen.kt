@@ -59,7 +59,6 @@ fun CatalogScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val motionAllowed = rememberSystemAnimationsEnabled()
-    val motionAllowed = rememberSystemAnimationsEnabled()
     var panel by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var pendingScrollToTop by rememberSaveable { mutableStateOf(false) }
@@ -360,12 +359,3 @@ private fun PaginationNumbers(page: Int, pageCount: Int, onPage: (Int) -> Unit) 
 }
 
 
-@Composable
-private fun rememberCatalogMotionAllowed(): Boolean {
-    val context = LocalContext.current
-    return remember(context) {
-        runCatching {
-            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-        }.getOrDefault(true)
-    }
-}
