@@ -74,3 +74,6 @@ These features already exist on the Stage 1 branch. Stage 2 must not blindly rew
 CI limitation: repository file commits made through the connected GitHub API did not trigger new Actions runs. The existing run is on the initial Stage 2 audit commit and does not include the later regression-test/fix commits. The current head therefore still requires CI execution from a normal push/Actions-capable workflow trigger.
 
 4. **Home poster sizing**: the horizontal Home poster cards were fixed at 150 dp, smaller than the two-column Catalog cards. Their width is now calculated to match the Catalog grid at typical phone widths, with a minimum usable width for narrow screens. A sizing regression test covers common widths.
+
+5. **Catalog overlay interaction**: outside taps are now consumed by the dim layer without closing the panel or activating a card underneath; closing remains explicit.
+6. **My carousel regression tests**: added coverage for empty, one, two, three/four, and five-plus favorite collections to document and verify the offset policy.
