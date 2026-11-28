@@ -53,7 +53,7 @@ object DatabaseModule {
     private val MIGRATION_3_4 = object : Migration(3, 4) {
         override fun migrate(database: SupportSQLiteDatabase) {
             database.execSQL("ALTER TABLE anime_subscriptions ADD COLUMN lastKnownEpisodesAired INTEGER")
-            database.execSQL("CREATE TABLE IF NOT EXISTS anime_episode_notifications (animeId TEXT NOT NULL, episodeNumber INTEGER NOT NULL, createdAtEpochMillis INTEGER NOT NULL, deliveredAtEpochMillis INTEGER, PRIMARY KEY(animeId, episodeNumber))")
+            database.execSQL("CREATE TABLE IF NOT EXISTS anime_episode_notifications (animeId TEXT NOT NULL, episodeNumber INTEGER NOT NULL, createdAtEpochMillis INTEGER NOT NULL, deliveredAtEpochMillis INTEGER, accountId TEXT NOT NULL DEFAULT 'legacy-unassigned', PRIMARY KEY(accountId, animeId, episodeNumber))")
         }
     }
 
