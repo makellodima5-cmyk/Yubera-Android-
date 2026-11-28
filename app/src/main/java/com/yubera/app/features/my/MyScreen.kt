@@ -81,9 +81,7 @@ fun MyScreen(
                 items(rows, key = { it.anime.id }) { row -> MyAnimeCard(row) { onAnimeClick(row.anime.id) } }
             }
         } else {
-            if (s.isCatalogLoading && s.favorites.isEmpty() && s.watchLater.isEmpty() && s.history.isEmpty() && s.subscriptions.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = YuberaPrimary) }
-            } else LazyColumn(state = pageListState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LazyColumn(state = pageListState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item { Text("Моё", Modifier.padding(horizontal = 18.dp), color = YuberaOnBackground, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) }
                 if (s.catalogError != null) item { Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) { Text(s.catalogError.orEmpty(), color = YuberaMuted, modifier = Modifier.weight(1f)); val retryInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = viewModel::refreshCatalog, modifier = Modifier.yuberaPressScale(retryInteraction), interactionSource = retryInteraction) { Text("Повторить") } } }
                 item {
@@ -92,7 +90,8 @@ fun MyScreen(
                             Icon(Icons.Default.Favorite, null, tint = YuberaPrimary)
                             Text("Избранное", color = YuberaOnBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         }
-                        if (s.favorites.isEmpty()) Card(Modifier.fillMaxWidth().padding(horizontal = 18.dp), colors = CardDefaults.cardColors(containerColor = YuberaSurface)) {
+                        if (s.isCatalogLoading && s.favorites.isEmpty()) MyFavoriteSkeleton()
+                        else if (s.favorites.isEmpty()) Card(Modifier.fillMaxWidth().padding(horizontal = 18.dp), colors = CardDefaults.cardColors(containerColor = YuberaSurface)) {
                             Column(Modifier.padding(18.dp)) { Text("Избранное пока пусто", color = YuberaOnBackground, fontWeight = FontWeight.SemiBold); Text("Добавляйте тайтлы с помощью сердечка на странице аниме.", color = YuberaMuted) }
                         } else Carousel(s.favorites, centerIndex.coerceIn(0, s.favorites.lastIndex), { centerIndex = it }, onAnimeClick, viewModel::removeFavorite)
                     }
@@ -199,4 +198,13 @@ internal fun favoriteCarouselOffsets(itemCount: Int): List<Int> = when {
     itemCount == 2 -> listOf(0, 1)
     itemCount <= 4 -> listOf(-1, 0, 1)
     else -> listOf(-2, -1, 0, 1, 2)
+}
+
+@Composable
+private fun MyFavoriteSkeleton() {
+    Row(Modifier.fillMaxWidth().height(300.dp).padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).height(230.dp).clip(RoundedCornerShape(16.dp)).background(YuberaSurface))
+        Box(Modifier.weight(1.35f).height(270.dp).clip(RoundedCornerShape(18.dp)).background(YuberaSurface))
+        Box(Modifier.weight(1f).height(230.dp).clip(RoundedCornerShape(16.dp)).background(YuberaSurface))
+    }
 }
