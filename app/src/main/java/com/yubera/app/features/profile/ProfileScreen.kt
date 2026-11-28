@@ -66,6 +66,7 @@ fun ProfileScreen(
     val profile = response?.profile
     val context = androidx.compose.ui.platform.LocalContext.current
     var fullBio by remember { mutableStateOf(false) }
+    var bioNeedsExpand by remember { mutableStateOf(false) }
     var coverTick by remember { mutableIntStateOf(0) }
     val scroll = rememberScrollState()
 
@@ -141,8 +142,16 @@ fun ProfileScreen(
                         val bio = profile?.bio.orEmpty()
                         if (bio.isNotBlank()) {
                             val bioInteraction = rememberYuberaPressInteractionSource()
-                            Text(bio, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.yuberaPressScale(bioInteraction).clickable(interactionSource = bioInteraction, indication = androidx.compose.foundation.LocalIndication.current, enabled = bio.length > 100) { fullBio = true })
-                            if (bio.length > 100) { val readBioInteraction = rememberYuberaPressInteractionSource(); Text("Читать полностью", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.yuberaPressScale(readBioInteraction).clickable(interactionSource = readBioInteraction, indication = androidx.compose.foundation.LocalIndication.current) { fullBio = true }) }
+                            Text(
+                                bio,
+                                color = YuberaMuted,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                                onTextLayout = { bioNeedsExpand = it.hasVisualOverflow },
+                                modifier = Modifier.yuberaPressScale(bioInteraction).clickable(interactionSource = bioInteraction, indication = androidx.compose.foundation.LocalIndication.current, enabled = bioNeedsExpand) { fullBio = true }
+                            )
+                            if (bioNeedsExpand) { val readBioInteraction = rememberYuberaPressInteractionSource(); Text("Читать полностью", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.yuberaPressScale(readBioInteraction).clickable(interactionSource = readBioInteraction, indication = androidx.compose.foundation.LocalIndication.current) { fullBio = true }) }
                         }
                     }
                     val editInteraction = rememberYuberaPressInteractionSource()
@@ -168,7 +177,7 @@ fun ProfileScreen(
                 }
             }
 
-            ProfileLevelSupportCard(profile?.xp, profile?.support?.title)
+            ProfileLevelSupportCard(profile?.xp, profile?.support?.title, loading = profile == null && account.isLoading)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProfileCounter(Icons.Default.BookmarkBorder, profile?.personalCollections, "Подборки", Modifier.weight(1f))
                 ProfileCounter(Icons.Default.Movie, profile?.personalTitles, "Тайтлы", Modifier.weight(1f))
@@ -196,7 +205,7 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds) }
+                        val chosenId = remember(collection.id, collection.animeIds, coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds, catalog) }
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
                         val interaction = rememberYuberaPressInteractionSource()
                         Card(
@@ -242,16 +251,23 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?) {
+private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?, loading: Boolean = false) {
     Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (loading) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = YuberaPrimary)
+                    Text("Загружаем уровень и статус поддержки…", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                return@Column
+            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Icon(Icons.Default.Layers, null, tint = YuberaPrimary, modifier = Modifier.size(18.dp))
                         Text(if (xp != null) "Уровень ${xp.level}" else "Уровень —", color = YuberaOnBackground, style = MaterialTheme.typography.titleMedium)
                     }
-                    Text(xp?.title ?: "Название уровня", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                    Text(xp?.title?.takeIf(String::isNotBlank) ?: "Данные уровня недоступны", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
                 }
                 Divider(Modifier.height(52.dp).width(1.dp), color = YuberaMuted.copy(alpha = .25f))
                 Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -259,14 +275,16 @@ private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?) 
                         Icon(Icons.Default.Star, null, tint = YuberaPrimary, modifier = Modifier.size(18.dp))
                         Text("Поддержка проекта", color = YuberaOnBackground, style = MaterialTheme.typography.titleSmall)
                     }
-                    Text(supportTitle ?: "Без статуса", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                    Text(supportTitle?.takeIf(String::isNotBlank) ?: "—", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            val progressTarget = (xp?.progress ?: 0f).coerceIn(0f,100f)/100f
-    val animatedProgress by androidx.compose.animation.core.animateFloatAsState(progressTarget, androidx.compose.animation.core.tween(280), label = "profileXpProgress")
-    LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = YuberaPrimary, trackColor = YuberaSurfaceElevated)
+            if (xp != null) {
+                val progressTarget = xp.progress.coerceIn(0f,100f)/100f
+                val animatedProgress by androidx.compose.animation.core.animateFloatAsState(progressTarget, androidx.compose.animation.core.tween(280), label = "profileXpProgress")
+                LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = YuberaPrimary, trackColor = YuberaSurfaceElevated)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(if (xp != null && xp.nextThreshold != null) "${xp.total} / ${xp.nextThreshold} XP" else "${xp?.total ?: 0} XP", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
+                Text(if (xp != null && xp.nextThreshold != null) "${xp.total} / ${xp.nextThreshold} XP" else xp?.let { "${it.total} XP" } ?: "XP —", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
                 Text(if (xp?.nextLevel != null) "До ${xp.nextLevel} уровня: ${xp.remaining} XP" else if (xp != null) "Максимальный уровень" else "—", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
             }
         }
@@ -309,19 +327,35 @@ private fun ProfileDestinationCard(icon: androidx.compose.ui.graphics.vector.Ima
     }
 }
 
-private fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>): String? {
-    if (animeIds.isEmpty()) return null
+private fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>, catalog: List<com.yubera.app.core.catalog.AnimeCatalogItem>): String? {
+    val availableIds = catalog.asSequence()
+        .filter { !it.posterUrl.isNullOrBlank() && it.id in animeIds }
+        .map { it.id }
+        .toList()
     val prefs = context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE)
+    val cachedId = prefs.getString("id_$collectionId", null)
+    if (availableIds.isEmpty()) return cachedId?.takeIf { it in animeIds }
+    return chooseCollectionCoverId(availableIds, prefs, collectionId, System.currentTimeMillis())
+}
+
+internal data class CollectionCoverSelection(val id: String, val shouldPersist: Boolean)
+
+internal fun selectCollectionCoverId(availableIds: List<String>, oldId: String?, oldTime: Long, now: Long): CollectionCoverSelection? {
+    if (availableIds.isEmpty()) return null
+    if (oldId in availableIds && now >= oldTime && now - oldTime < 3_600_000L) return CollectionCoverSelection(oldId!!, false)
+    val candidates = if (availableIds.size > 1) availableIds.filter { it != oldId } else availableIds
+    val selected = candidates.randomOrNull() ?: oldId?.takeIf { it in availableIds } ?: availableIds.first()
+    return CollectionCoverSelection(selected, true)
+}
+
+internal fun chooseCollectionCoverId(availableIds: List<String>, prefs: android.content.SharedPreferences, collectionId: String, now: Long): String? {
     val idKey = "id_$collectionId"
     val timeKey = "time_$collectionId"
-    val now = System.currentTimeMillis()
     val oldId = prefs.getString(idKey, null)
     val oldTime = prefs.getLong(timeKey, 0L)
-    if (oldId in animeIds && now - oldTime < 3_600_000L) return oldId
-    val candidates = if (animeIds.size > 1) animeIds.filter { it != oldId } else animeIds
-    val next = candidates.randomOrNull() ?: oldId?.takeIf { it in animeIds } ?: animeIds.first()
-    prefs.edit().putString(idKey, next).putLong(timeKey, now).apply()
-    return next
+    val selection = selectCollectionCoverId(availableIds, oldId, oldTime, now) ?: return null
+    if (selection.shouldPersist) prefs.edit().putString(idKey, selection.id).putLong(timeKey, now).apply()
+    return selection.id
 }
 
 private fun profileFrameResource(frame: String): Int? = when(frame) {

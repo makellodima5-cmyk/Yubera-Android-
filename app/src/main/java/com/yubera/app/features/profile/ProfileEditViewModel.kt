@@ -139,6 +139,15 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
     fun save(onSaved: () -> Unit) {
         val s = mutable.value
         if (s.saving || s.profile == null) return
+        val p = s.profile
+        val frame = s.selectedFrame
+        if (frame != null) {
+            val available = isProfileFrameAvailable(frame, p)
+            if (!available) {
+                mutable.value = s.copy(error = "Выбранная рамка недоступна для вашего аккаунта. Выберите другую рамку.")
+                return
+            }
+        }
         viewModelScope.launch {
             mutable.value = s.copy(saving = true, error = null)
             val authorization = auth.getSessionAuthorization()
@@ -154,6 +163,11 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
                     avatarDataUrl = compressedAvatar
                 ))
                 if (!result.ok) throw IllegalStateException(result.error ?: "Не удалось сохранить профиль.")
+                val refreshed = runCatching { api.getMyProfile(authorization) }.getOrNull()
+                val cachedAccountId = auth.getStoredAccountId()
+                if (cachedAccountId != null && refreshed?.profile != null && refreshed.authenticated) {
+                    profileCache.edit().putString("community_${cachedAccountId}", profileJson.encodeToString(refreshed)).apply()
+                }
                 mutable.value = mutable.value.copy(saving = false, saved = true)
                 onSaved()
             } catch (e: Exception) {
@@ -169,3 +183,10 @@ internal fun profileFrameCategory(frame: String?, isAdmin: Boolean): String = wh
     else -> "support"
 }
 
+
+
+internal fun isProfileFrameAvailable(frame: String, profile: YuberaCommunityProfile): Boolean = when {
+    frame.startsWith("YUBERA_Plus_Avatar_Frame_") -> profile.isPlus
+    frame.startsWith("Admin_Frame_") || frame == "Ramka_Admin_01.webp" -> profile.isAdmin && frame in profile.availableAdminFrames
+    else -> frame in profile.availableSupportFrames
+}
