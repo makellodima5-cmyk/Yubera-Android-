@@ -204,7 +204,17 @@ fun AppNavHost(
                     onCollection = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") }
                 )
             }
-            composable("profile-edit") { ProfileEditScreen(onBack = { navController.popBackStack() }) }
+            composable("profile-edit") { editEntry ->
+                val profileEntry = remember(editEntry) { navController.getBackStackEntry(AppDestination.Profile.route) }
+                val profileViewModel: SettingsViewModel = hiltViewModel(profileEntry)
+                ProfileEditScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = {
+                        profileViewModel.refreshAccountProfile()
+                        navController.popBackStack()
+                    }
+                )
+            }
             composable("profile-friends") { HomeSimpleDestination("Друзья", "Раздел подписок, подписчиков и поиска пользователей описан отдельным ТЗ.", { navController.popBackStack() }) }
             composable("profile-legal") { HomeSimpleDestination("Правовая информация", "Пользовательское соглашение и политика конфиденциальности проекта.", { navController.popBackStack() }) }
             composable("profile-about") { HomeSimpleDestination("О проекте", "YUBERA · Информация о проекте и его целях.", { navController.popBackStack() }) }
