@@ -128,3 +128,13 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 28. **My favorites loading skeleton (implemented)**: the section now displays three neutral poster-shaped placeholders while catalog data loads, instead of an app-wide spinner that hides the rest of the screen. After load it transitions to real favorites or the proper empty state.
 
 29. **Home/Catalog card-title specification conflict documented**: Catalog TZ §15 describes Home Popular/New titles below posters, while Home TZ §§6–9 explicitly place Popular/New/Ongoing titles over the poster's lower gradient. Current Home implementation follows the screen-specific Home TZ (overlay); Catalog screen continues to follow its own title-below-poster rule. This is a source conflict, not an accidental inconsistency.
+
+## Stage 2 source audit — implementation pass status
+
+- **Home:** section order, recommendation snapshot policy, continue-watching, popularity threshold, 365-day release window, announcements, ongoing, random title, collections action and poster card sizing/overlay reviewed against Home TZ. Known completion inference limitation: the external WebView player cannot report playhead; sequential episode advance is used to infer completion.
+- **Catalog:** 2-column grid, 50-item pages, search, filter criteria, state preservation, repeat-tab reset, filter overlay and reset/apply behavior reviewed against Catalog and filter-overlay TZ.
+- **Anime detail:** metadata, actions, rating, description, frames, embedded player/trailer, related titles and comments reviewed. Preferred voice persistence restored in both player surfaces; comment avatars and own-comment overflow actions fixed. Source-specific subscription notification tracking remains unsupported by the current title-level notification model.
+- **My:** favorites carousel, empty state, watch-later/subscriptions/history routing, catalog loading/offline retry reviewed; loading skeleton added.
+- **News:** device-side Shikimori API, local category/search/bookmarks/cache/article rendering and manual/background refresh reviewed. Feed cache stores compact summaries; feed/article freshness separated. The list endpoint's actual payload size/body omission support is still unverified.
+
+**Implementation pass:** code changes and source-level audit are complete for Stage 2 Android scope. **Acceptance remains pending** a fresh Actions build/test/instrumentation run and physical-device QA; current GitHub API commits did not trigger Actions. No Website/backend/Cloudflare changes. `main` and PR #10 remain untouched.
