@@ -62,7 +62,7 @@ internal val adminFrames = (1..8).map { n ->
 } + FrameChoice("Ramka_Admin_01.webp", "Административная рамка 01", R.drawable.ramka_admin_01, "Администратор")
 
 @Composable
-fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hiltViewModel()) {
+fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewModel: ProfileEditViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val profile = state.profile
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -198,7 +198,7 @@ fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hilt
                 val cancelInteraction = rememberYuberaPressInteractionSource()
                 OutlinedButton(onClick = { leave() }, modifier = Modifier.weight(1f).yuberaPressScale(cancelInteraction), interactionSource = cancelInteraction, enabled = !state.saving) { Text("Отменить") }
                 val saveInteraction = rememberYuberaPressInteractionSource()
-                Button(onClick = { viewModel.save(onBack) }, modifier = Modifier.weight(1f).yuberaPressScale(saveInteraction), interactionSource = saveInteraction, enabled = !state.saving, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) {
+                Button(onClick = { viewModel.save(onSaved) }, modifier = Modifier.weight(1f).yuberaPressScale(saveInteraction), interactionSource = saveInteraction, enabled = !state.saving, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("Сохранить изменения")
                 }
             }
