@@ -2,8 +2,9 @@ package com.yubera.app.navigation
 
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasRole
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.performClick
@@ -21,7 +22,8 @@ class BottomNavigationRuntimeTest {
     fun allFiveTopLevelDestinationsCanBeSelected() {
         composeRule.waitForIdle()
         AppDestination.all.forEach { destination ->
-            val tabMatcher = hasRole(Role.Tab) and hasText(destination.label, substring = false)
+            val tabMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and
+                hasText(destination.label, substring = false)
             val tab = composeRule.onNode(tabMatcher)
             tab.performClick()
             composeRule.waitForIdle()
