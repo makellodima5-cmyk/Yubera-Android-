@@ -124,3 +124,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 26. **Subscription voice limitation made explicit in UI**: the dialog now states that the selected voice is not saved and does not affect title-level notifications, preventing the temporary choice from being mistaken for an implemented voice-specific subscription.
 
 27. **Home poster border (implemented)**: added a subtle orange-tinted outline to the Home vertical poster cards, as specified for Popular/New/Ongoing.
+
+28. **My favorites loading skeleton (implemented)**: the section now displays three neutral poster-shaped placeholders while catalog data loads, instead of an app-wide spinner that hides the rest of the screen. After load it transitions to real favorites or the proper empty state.
