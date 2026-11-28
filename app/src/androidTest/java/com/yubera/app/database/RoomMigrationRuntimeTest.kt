@@ -25,6 +25,8 @@ class RoomMigrationRuntimeTest {
         legacy.execSQL("CREATE TABLE anime_library (animeId TEXT NOT NULL, isFavorite INTEGER NOT NULL, isInWatchLater INTEGER NOT NULL, updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(animeId))")
         legacy.execSQL("INSERT INTO anime_library (animeId, isFavorite, isInWatchLater, updatedAtEpochMillis) VALUES ('anime-legacy', 1, 0, 100)")
         legacy.execSQL("CREATE TABLE anime_progress (animeId TEXT NOT NULL, seasonNumber INTEGER, episodeNumber INTEGER, positionMillis INTEGER NOT NULL, durationMillis INTEGER NOT NULL, updatedAtEpochMillis INTEGER NOT NULL, PRIMARY KEY(animeId))")
+        legacy.execSQL("CREATE TABLE anime_episode_notifications (animeId TEXT NOT NULL, episodeNumber INTEGER NOT NULL, createdAtEpochMillis INTEGER NOT NULL, deliveredAtEpochMillis INTEGER, PRIMARY KEY(animeId, episodeNumber))")
+        legacy.execSQL("INSERT INTO anime_episode_notifications (animeId, episodeNumber, createdAtEpochMillis, deliveredAtEpochMillis) VALUES ('anime-legacy', 6, 100, NULL)")
         legacy.execSQL("INSERT INTO anime_progress (animeId, seasonNumber, episodeNumber, positionMillis, durationMillis, updatedAtEpochMillis) VALUES ('anime-legacy', NULL, 5, 0, 0, 100)")
         legacy.execSQL("CREATE TABLE catalog_anime (animeId TEXT NOT NULL, title TEXT NOT NULL, originalTitle TEXT NOT NULL, year INTEGER NOT NULL, status TEXT NOT NULL, genresJson TEXT NOT NULL, payloadJson TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY(animeId))")
         legacy.execSQL("CREATE TABLE catalog_metadata (id INTEGER NOT NULL, revision INTEGER NOT NULL, updatedAt TEXT NOT NULL, PRIMARY KEY(id))")
@@ -46,6 +48,8 @@ class RoomMigrationRuntimeTest {
             assertTrue(columns.contains("accountId"))
             assertTrue(columns.contains("readAtEpochMillis"))
             assertTrue(columns.contains("deliveredAtEpochMillis"))
+            val migratedNotificationCount = sql.query("SELECT COUNT(*) FROM anime_episode_notifications WHERE accountId = 'legacy-unassigned'").use { cursor -> cursor.moveToFirst(); cursor.getInt(0) }
+            assertEquals(1, migratedNotificationCount)
             assertEquals(14, sql.version)
 
             runBlocking {
