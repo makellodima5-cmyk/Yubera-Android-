@@ -138,3 +138,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 - **News:** device-side Shikimori API, local category/search/bookmarks/cache/article rendering and manual/background refresh reviewed. Feed cache stores compact summaries; feed/article freshness separated. The list endpoint's actual payload size/body omission support is still unverified.
 
 **Implementation pass:** code changes and source-level audit are complete for Stage 2 Android scope. **Acceptance remains pending** a fresh Actions build/test/instrumentation run and physical-device QA; current GitHub API commits did not trigger Actions. No Website/backend/Cloudflare changes. `main` and PR #10 remain untouched.
+
+30. **Anime trailer WebView hardening (implemented)**: trailer IDs are validated before use; embed switched to privacy-enhanced YouTube host; file/content access and multiple windows disabled, mixed content blocked, Safe Browsing enabled where supported, third-party cookies disabled, navigation restricted to allowed HTTPS embed hosts, and the WebView is cleared/destroyed on release.
