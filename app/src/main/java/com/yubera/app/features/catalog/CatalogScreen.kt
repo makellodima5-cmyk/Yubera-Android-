@@ -59,6 +59,7 @@ fun CatalogScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val motionAllowed = rememberSystemAnimationsEnabled()
+    val motionAllowed = rememberSystemAnimationsEnabled()
     var panel by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var pendingScrollToTop by rememberSaveable { mutableStateOf(false) }
@@ -184,7 +185,7 @@ fun CatalogScreen(
                     AnimatedVisibility(
                         visible = panel,
                         enter = if (motionAllowed) fadeIn() + expandIn(expandFrom = Alignment.TopEnd) + scaleIn(initialScale = .92f) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 10 }) else EnterTransition.None,
-                        exit = if (rememberCatalogMotionAllowed()) fadeOut() + shrinkOut(shrinkTowards = Alignment.TopEnd) + scaleOut(targetScale = .92f) + androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 10 }) else ExitTransition.None
+                        exit = if (motionAllowed) fadeOut() + shrinkOut(shrinkTowards = Alignment.TopEnd) + scaleOut(targetScale = .92f) + androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 10 }) else ExitTransition.None
                     ) {
                         FilterPanel(
                             state,
