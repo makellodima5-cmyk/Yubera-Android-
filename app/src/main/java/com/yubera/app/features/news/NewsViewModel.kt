@@ -24,8 +24,7 @@ class NewsViewModel @Inject constructor(private val repository: NewsRepository) 
  fun showBookmarkedOnly(value: Boolean) { savedOnly.value = value }
  fun toggleBookmark(id: Long) {
   if (id in bookmarkingIds.value) return
-  val shouldSave = id !in repositoryBookmarkSnapshot
-  // The actual bookmarked state is emitted by Room; pending IDs prevent repeated taps during full-body fetch.
+  val shouldSave = id !in uiState.value.bookmarkedIds
   viewModelScope.launch {
    error.value = null
    bookmarkingIds.value = bookmarkingIds.value + id
@@ -40,7 +39,6 @@ class NewsViewModel @Inject constructor(private val repository: NewsRepository) 
    }
   }
  }
- private val repositoryBookmarkSnapshot: Set<Long> get() = uiState.value.bookmarkedIds - bookmarkingIds.value
  fun refresh() = refreshInternal(force = true)
  private fun refreshInternal(force: Boolean) { if (refreshing.value) return; viewModelScope.launch { refreshing.value = true; error.value = null; try { repository.refresh(force) } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { error.value = "Не удалось обновить ленту. Сохранённые публикации остались доступны." } finally { refreshing.value = false } } }
 }
