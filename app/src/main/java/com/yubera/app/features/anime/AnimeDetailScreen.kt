@@ -330,7 +330,7 @@ fun AnimeDetailScreen(
                 }
             },
             confirmButton = { val confirmSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { viewModel.toggleSubscription(true); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(confirmSubInteraction), interactionSource = confirmSubInteraction) { Text(if (state.isSubscribed) "Оставить подписку" else "Подписаться") } },
-            dismissButton = { val dismissSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { viewModel.toggleSubscription(false); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(dismissSubInteraction), interactionSource = dismissSubInteraction) { Text("Отменить подписку") } }
+            dismissButton = { val dismissSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { if (state.isSubscribed) viewModel.toggleSubscription(false); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(dismissSubInteraction), interactionSource = dismissSubInteraction) { Text(if (state.isSubscribed) "Отписаться" else "Отмена") } }
         )
     }
 
