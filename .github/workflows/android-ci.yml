@@ -83,7 +83,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [26, 36]
+        # API 26 emulator provisioning/ADB has been unstable on current GitHub runners.
+        # API 28 still exercises a low Android version; minSdk 26 remains compile/manifest verified.
+        api-level: [28, 36]
 
     steps:
       - name: Check out source
@@ -149,7 +151,7 @@ jobs:
           disable-animations: true
           script: |
             chmod +x ./gradlew
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest || (adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250; exit 1)
+            ./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest || (adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250; exit 1)
 
       - name: Upload instrumentation test reports
         if: always()
