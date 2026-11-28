@@ -1,6 +1,5 @@
 package com.yubera.app.core.startup
 
-import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -21,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -37,6 +35,7 @@ import com.yubera.app.core.ui.theme.YuberaWaveGold
 import com.yubera.app.core.ui.theme.YuberaWaveShadow
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import kotlinx.coroutines.delay
 
 @Composable
@@ -47,10 +46,7 @@ fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayRemainingM
             onReady()
         }
     }
-    val context= LocalContext.current
-    val reduceMotion=remember {
-        runCatching { Settings.Global.getFloat(context.contentResolver,Settings.Global.ANIMATOR_DURATION_SCALE,1f)==0f }.getOrDefault(false)
-    }
+    val reduceMotion = !rememberSystemAnimationsEnabled()
     val transition= rememberInfiniteTransition(label="splash")
     val wave by transition.animateFloat(
         initialValue=0f,targetValue=1f,
