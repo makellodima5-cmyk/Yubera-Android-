@@ -1,7 +1,6 @@
 package com.yubera.app.core.startup
 
 import androidx.lifecycle.ViewModel
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -20,10 +19,10 @@ class StartupViewModel @Inject constructor(
     val uiState: StateFlow<StartupUiState> = _uiState.asStateFlow()
 
     private var initializationStarted = false
-    private val processStartedAt = SystemClock.elapsedRealtime()
+    private val processStartedAtNanos = System.nanoTime()
     private var splashCompleted = false
 
-    fun remainingSplashMillis(): Long = (3_000L - (SystemClock.elapsedRealtime() - processStartedAt)).coerceAtLeast(0L)
+    fun remainingSplashMillis(): Long = (3_000L - ((System.nanoTime() - processStartedAtNanos) / 1_000_000L)).coerceAtLeast(0L)
 
     fun isSplashCompleted(): Boolean = splashCompleted
 
