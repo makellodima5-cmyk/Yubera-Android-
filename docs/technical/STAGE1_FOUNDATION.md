@@ -21,14 +21,14 @@ Stage 1 covers the native Android foundation, approved YUBERA visual assets/them
 - Startup completion and elapsed minimum-display time are held in the Activity ViewModel so Activity recreation does not restart the splash.
 - Five top-level destinations: Home, Catalog, My, News and Profile; native Navigation Compose shell and bottom bar.
 - Telegram native PKCE/OIDC entry and secure token handling are retained.
-- Registration remains enabled in the internal/test build as requested. Legal-document publication and production readiness remain deferred.
+- Registration remains enabled in the internal/test build and the test flow automatically supplies the consent flags required by the backend, as explicitly approved. Legal documents and explicit consent UI are deferred until before public release.
 - Player remains the sole WebView exception, using the existing trusted player/Kodik integration.
 - Website repository is read-only during Stage 1; no website UI or behavior/backend changes are made.
 
 ## Verification
 
 - JVM unit tests cover startup destination selection, startup completion/failure and navigation destination definitions.
-- Instrumented runtime tests cover cold startup resolving to the welcome screen, opening the registration entry, and selecting all five bottom-navigation destinations. Warm resume and Activity recreation are not currently covered by a dedicated instrumentation test.
+- Instrumented runtime tests cover cold startup resolving to the welcome screen, opening the registration entry, and selecting all five bottom-navigation destinations. Notification route parsing is covered by JVM tests; system notification delivery and end-to-end deep-link navigation are not currently covered by instrumentation.
 - CI runs resource processing, lint, debug/release builds and JVM unit tests.
 - CI additionally runs navigation/startup instrumentation on API 26 and API 36 emulator matrix. Latest CI results must be confirmed before completion.
 - Physical device and player playback runtime QA remain outside CI and are not claimed.

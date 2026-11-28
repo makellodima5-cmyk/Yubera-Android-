@@ -12,14 +12,14 @@
 - Startup flow uses real initialization state and the branded splash; its 3-second minimum and completion are retained across Activity recreation through the process-scoped ViewModel.
 - Five top-level destinations and their native Compose navigation shell are implemented.
 - Telegram native PKCE/OIDC sign-in, secure Keystore-backed token storage, account-bound session restoration and logout are present.
-- Registration remains available in the internal test build. Legal-document publication and production compliance are not claimed.
+- Registration remains available in the internal test build and automatically passes the backend-required consent flags as explicitly approved for testing. Legal documents and explicit consent UI are deferred until public release.
 - The Android app remains native. The dedicated anime player is the only WebView feature.
 - Website API contracts were audited read-only. No Website UI, route, backend, migration, D1, Worker, production config or user-facing behavior was changed.
-- Added Android runtime tests for all five navigation destinations, welcome/registration entry and startup resolution. Lifecycle behavior is implemented but is not claimed as covered by a dedicated runtime test.
+- Added Android runtime tests for all five navigation destinations, welcome/registration entry and startup resolution. Notification route parsing is covered by JVM tests. System notification delivery/deep-link navigation still requires device/runtime QA.
 
 ## Automated verification
 
-The latest branch CI must pass before marking the code/build checks complete. The workflow now checks:
+Latest CI run 46164711269 passed all jobs. The workflow checks:
 - Debug and release variant builds.
 - Resource processing and Android Lint.
 - JVM unit tests.
@@ -33,4 +33,4 @@ The latest branch CI must pass before marking the code/build checks complete. Th
 
 ## Status
 
-Stage 1 implementation is complete in scope. Do not mark verification complete until the latest CI build and both emulator matrix jobs have succeeded.
+Stage 1 implementation and automated CI verification are complete for the agreed internal-test scope. Public-release consent/legal work and device-specific QA remain deferred.

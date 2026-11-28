@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val startupViewModel: StartupViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
-    private var pendingAnimeRoute: PendingAnimeRoute? = null
+    private var pendingAnimeRoute by mutableStateOf<PendingAnimeRoute?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -54,9 +54,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 data class PendingAnimeRoute(val animeId:String,val episodeNumber:Int?=null)
-private fun Intent.toPendingAnimeRoute():PendingAnimeRoute? {
-    if(action!=MainActivity.ACTION_OPEN_EPISODE)return null
-    val id=getStringExtra(MainActivity.EXTRA_ANIME_ID)?.takeIf{it.isNotBlank()}?:return null
-    if(!id.matches(Regex("\\d{1,12}"))||id.toLongOrNull()?.let{it>0}!=true)return null
-    return PendingAnimeRoute(id,getIntExtra(MainActivity.EXTRA_EPISODE_NUMBER,-1).takeIf{it>0})
+internal fun Intent.toPendingAnimeRoute(): PendingAnimeRoute? = parsePendingAnimeRoute(
+    action = action,
+    animeId = getStringExtra(MainActivity.EXTRA_ANIME_ID),
+    episodeNumber = getIntExtra(MainActivity.EXTRA_EPISODE_NUMBER, -1)
+)
+
+internal fun parsePendingAnimeRoute(action: String?, animeId: String?, episodeNumber: Int): PendingAnimeRoute? {
+    if (action != MainActivity.ACTION_OPEN_EPISODE) return null
+    val id = animeId?.takeIf { it.isNotBlank() } ?: return null
+    if (!id.matches(Regex("\\d{1,12}")) || id.toLongOrNull()?.let { it > 0 } != true) return null
+    return PendingAnimeRoute(id, episodeNumber.takeIf { it > 0 })
 }
