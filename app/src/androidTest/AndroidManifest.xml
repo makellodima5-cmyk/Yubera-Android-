@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
+            android:name="com.yubera.app.features.auth.AuthTestActivity"
+            android:exported="true" />
+        <activity
             android:name="com.yubera.app.navigation.NavigationTestActivity"
             android:exported="true" />
     </application>
