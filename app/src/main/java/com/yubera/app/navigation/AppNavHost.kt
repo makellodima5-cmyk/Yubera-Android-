@@ -5,6 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -58,6 +60,7 @@ fun AppNavHost(
     onAnimeRouteHandled: () -> Unit = {}
 ) {
     val navController = rememberNavController()
+    val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
     LaunchedEffect(pendingAnimeRoute) {
         val route = pendingAnimeRoute ?: return@LaunchedEffect
         if (route.episodeNumber != null) {
@@ -125,10 +128,10 @@ fun AppNavHost(
             navController = navController,
             startDestination = AppDestination.Home.route,
             modifier = Modifier.padding(padding),
-            enterTransition = { fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { it / 12 }) },
-            exitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { -it / 24 }) },
-            popEnterTransition = { fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { -it / 12 }) },
-            popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { it / 24 }) }
+            enterTransition = { if (systemAnimationsEnabled) fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { it / 12 }) else EnterTransition.None },
+            exitTransition = { if (systemAnimationsEnabled) fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { -it / 24 }) else ExitTransition.None },
+            popEnterTransition = { if (systemAnimationsEnabled) fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { -it / 12 }) else EnterTransition.None },
+            popExitTransition = { if (systemAnimationsEnabled) fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { it / 24 }) else ExitTransition.None }
         ) {
             composable(AppDestination.Home.route) {
                 HomeScreen(
