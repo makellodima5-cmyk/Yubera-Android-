@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,7 +55,9 @@ import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 @Composable
 fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? = null) {
     val interaction = rememberYuberaPressInteractionSource()
-    Column(Modifier.width(150.dp).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
+    Column(Modifier.width(cardWidth).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface)
         ) {
@@ -199,3 +202,8 @@ private fun formatPlaybackTime(millis: Long): String {
     val h=total/3_600L; val m=(total%3_600L)/60L; val s=total%60L
     return if(h>0L) "%d:%02d:%02d".format(h,m,s) else "%d:%02d".format(m,s)
 }
+
+
+/** Match the two-column catalog poster width while keeping the horizontal home row. */
+internal fun homeAnimeTileWidthDp(screenWidthDp: Int): Int =
+    ((screenWidthDp - 36).coerceAtLeast(0) / 2).coerceAtLeast(120)
