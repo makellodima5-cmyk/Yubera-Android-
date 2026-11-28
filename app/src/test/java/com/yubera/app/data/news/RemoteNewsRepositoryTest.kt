@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RemoteNewsRepositoryTest {
@@ -39,11 +40,33 @@ class RemoteNewsRepositoryTest {
         assertEquals(0, api.articleCalls)
         assertEquals("Saved full article text", dao.article.value?.bodyText)
     }
+
+    @Test
+    fun feedRefreshKeepsFullArticleBodyOutOfFeedCache() = runBlocking {
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(
+                ShikimoriTopicDto(
+                    id = 7L,
+                    topicTitle = "Studio announced a new anime project",
+                    body = "<p>Detailed article body that should not be stored in the feed cache.</p>",
+                    createdAt = "2026-11-28"
+                )
+            )
+        }
+        val dao = FakeNewsDao(null)
+        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
+
+        repo.refresh(force = true)
+
+        assertEquals("Detailed article body that should not be stored in the feed cache.", dao.article.value?.summary)
+        assertNull("Full body should be fetched and stored only when the user opens the article", dao.article.value?.bodyText)
+    }
 }
 
 private class FakeNewsApi : ShikimoriNewsApi {
     var articleCalls = 0
-    override suspend fun getNews(forum: String, type: String, page: Int, limit: Int) = emptyList<ShikimoriTopicDto>()
+    var feedItems: List<ShikimoriTopicDto> = emptyList()
+    override suspend fun getNews(forum: String, type: String, page: Int, limit: Int) = if (page == 1) feedItems else emptyList()
     override suspend fun getTopic(id: Long): ShikimoriTopicDto {
         articleCalls++
         return ShikimoriTopicDto(id = id, topicTitle = "Remote topic")
