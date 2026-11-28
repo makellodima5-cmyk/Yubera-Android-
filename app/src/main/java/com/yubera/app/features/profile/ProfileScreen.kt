@@ -66,6 +66,7 @@ fun ProfileScreen(
     val profile = response?.profile
     val context = androidx.compose.ui.platform.LocalContext.current
     var fullBio by remember { mutableStateOf(false) }
+    var bioNeedsExpand by remember { mutableStateOf(false) }
     var coverTick by remember { mutableIntStateOf(0) }
     val scroll = rememberScrollState()
 
@@ -141,8 +142,16 @@ fun ProfileScreen(
                         val bio = profile?.bio.orEmpty()
                         if (bio.isNotBlank()) {
                             val bioInteraction = rememberYuberaPressInteractionSource()
-                            Text(bio, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.yuberaPressScale(bioInteraction).clickable(interactionSource = bioInteraction, indication = androidx.compose.foundation.LocalIndication.current, enabled = bio.length > 100) { fullBio = true })
-                            if (bio.length > 100) { val readBioInteraction = rememberYuberaPressInteractionSource(); Text("Читать полностью", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.yuberaPressScale(readBioInteraction).clickable(interactionSource = readBioInteraction, indication = androidx.compose.foundation.LocalIndication.current) { fullBio = true }) }
+                            Text(
+                                bio,
+                                color = YuberaMuted,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                                onTextLayout = { bioNeedsExpand = it.hasVisualOverflow },
+                                modifier = Modifier.yuberaPressScale(bioInteraction).clickable(interactionSource = bioInteraction, indication = androidx.compose.foundation.LocalIndication.current, enabled = bioNeedsExpand) { fullBio = true }
+                            )
+                            if (bioNeedsExpand) { val readBioInteraction = rememberYuberaPressInteractionSource(); Text("Читать полностью", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.yuberaPressScale(readBioInteraction).clickable(interactionSource = readBioInteraction, indication = androidx.compose.foundation.LocalIndication.current) { fullBio = true }) }
                         }
                     }
                     val editInteraction = rememberYuberaPressInteractionSource()
@@ -275,7 +284,7 @@ private fun ProfileLevelSupportCard(xp: YuberaXpStatus?, supportTitle: String?, 
                 LinearProgressIndicator(progress = { animatedProgress }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = YuberaPrimary, trackColor = YuberaSurfaceElevated)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(if (xp != null && xp.nextThreshold != null) "${xp.total} / ${xp.nextThreshold} XP" else "${xp?.total ?: 0} XP", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
+                Text(if (xp != null && xp.nextThreshold != null) "${xp.total} / ${xp.nextThreshold} XP" else xp?.let { "${it.total} XP" } ?: "XP —", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
                 Text(if (xp?.nextLevel != null) "До ${xp.nextLevel} уровня: ${xp.remaining} XP" else if (xp != null) "Максимальный уровень" else "—", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
             }
         }
