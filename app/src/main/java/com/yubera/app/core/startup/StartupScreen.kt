@@ -39,7 +39,7 @@ import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import kotlinx.coroutines.delay
 
 @Composable
-fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayRemainingMillis:Long=3_000L,onReady:()->Unit) {
+fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayMillis:Long=3_000L,onReady:()->Unit) {
     val firstShownAtMillis = remember { android.os.SystemClock.elapsedRealtime() }
     LaunchedEffect(state) {
         if(state is StartupUiState.Ready) {
@@ -73,14 +73,17 @@ fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayRemainingM
             Spacer(Modifier.height(30.dp))
             when(state) {
                 StartupUiState.Initializing,is StartupUiState.Ready -> {
-                    if(reduceMotion) CircularProgressIndicator(Modifier.size(42.dp),color=YuberaPrimary,trackColor=YuberaMuted.copy(.3f),strokeWidth=2.8.dp)
-                    else {
-                        val spinnerTrackColor=YuberaMuted.copy(.34f)
-                        val spinnerAccentColor=YuberaPrimary
-                        Canvas(Modifier.size(42.dp)) {
-                            drawCircle(spinnerTrackColor,style=Stroke(width=2.8.dp.toPx()))
-                            drawArc(spinnerAccentColor,startAngle=spinner,sweepAngle=102f,useCenter=false,style=Stroke(width=2.8.dp.toPx(),cap=StrokeCap.Round))
-                        }
+                    val spinnerTrackColor=YuberaMuted.copy(.34f)
+                    val spinnerAccentColor=YuberaPrimary
+                    Canvas(Modifier.size(42.dp)) {
+                        drawCircle(spinnerTrackColor,style=Stroke(width=2.8.dp.toPx()))
+                        drawArc(
+                            spinnerAccentColor,
+                            startAngle=if (reduceMotion) -90f else spinner,
+                            sweepAngle=if (reduceMotion) 270f else 102f,
+                            useCenter=false,
+                            style=Stroke(width=2.8.dp.toPx(),cap=StrokeCap.Round)
+                        )
                     }
                 }
                 is StartupUiState.Failed -> {
