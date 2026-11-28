@@ -36,6 +36,7 @@ import com.yubera.app.core.ui.theme.YuberaWaveShadow
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import kotlinx.coroutines.delay
 
 @Composable
