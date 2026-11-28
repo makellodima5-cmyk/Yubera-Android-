@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RemoteNewsRepositoryTest {
@@ -41,8 +42,30 @@ class RemoteNewsRepositoryTest {
         assertEquals("Saved full article text", dao.article.value?.bodyText)
     }
 
+
+    @Test
+    fun feedRefreshDoesNotResetFullArticleCacheAge() = runBlocking {
+        val fetchedAt = System.currentTimeMillis() - RemoteNewsRepository.ARTICLE_TTL - 1_000L
+        val cached = NewsArticleEntity(
+            id = 9L, title = "Old title", summary = "Old summary", createdAt = "2026-11-28",
+            commentsCount = 1, authorName = "Author", linkedTitle = null, category = "ALL",
+            sourceUrl = "https://shikimori.one/forum/news/9", bodyText = "Previously fetched article body",
+            lastFetchedAtEpochMillis = fetchedAt, feedFetchedAtEpochMillis = fetchedAt
+        )
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(ShikimoriTopicDto(id = 9L, topicTitle = "Updated feed title", body = "Feed snippet", createdAt = "2026-11-28"))
+        }
+        val dao = FakeNewsDao(cached)
+        val repo = RemoteNewsRepository(api, dao, FakeBookmarkDao())
+        repo.refresh(force = true)
+        assertEquals("Previously fetched article body", dao.article.value?.bodyText)
+        assertEquals(fetchedAt, dao.article.value?.lastFetchedAtEpochMillis)
+        assertTrue(dao.article.value?.feedFetchedAtEpochMillis ?: 0L > fetchedAt)
+    }
+
     @Test
     fun feedRefreshKeepsFullArticleBodyOutOfFeedCache() = runBlocking {
+        val nowForTest = System.currentTimeMillis()
         val api = FakeNewsApi().apply {
             feedItems = listOf(
                 ShikimoriTopicDto(
@@ -60,6 +83,7 @@ class RemoteNewsRepositoryTest {
 
         assertEquals("Detailed article body that should not be stored in the feed cache.", dao.article.value?.summary)
         assertNull("Full body should be fetched and stored only when the user opens the article", dao.article.value?.bodyText)
+        assertEquals(nowForTest, dao.article.value?.feedFetchedAtEpochMillis)
     }
 }
 
@@ -79,7 +103,7 @@ private class FakeNewsDao(initial: NewsArticleEntity?) : NewsDao {
     override fun observeBookmarked(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
     override fun observeAll(): Flow<List<NewsArticleEntity>> = article.mapNullableList()
     override suspend fun getById(id: Long): NewsArticleEntity? = article.value?.takeIf { it.id == id }
-    override suspend fun getLastFetchTime(): Long? = article.value?.lastFetchedAtEpochMillis
+    override suspend fun getLastFetchTime(): Long? = article.value?.feedFetchedAtEpochMillis
     override suspend fun insertAll(items: List<NewsArticleEntity>) { article.value = items.firstOrNull() }
     override suspend fun upsert(item: NewsArticleEntity) { article.value = item }
     override suspend fun deleteUnbookmarkedOutsideFeed(currentFeedIds: List<Long>) { }
