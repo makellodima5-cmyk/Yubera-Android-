@@ -126,3 +126,5 @@ Run `46173435498` completed successfully on the initial audit-only Stage 2 commi
 27. **Home poster border (implemented)**: added a subtle orange-tinted outline to the Home vertical poster cards, as specified for Popular/New/Ongoing.
 
 28. **My favorites loading skeleton (implemented)**: the section now displays three neutral poster-shaped placeholders while catalog data loads, instead of an app-wide spinner that hides the rest of the screen. After load it transitions to real favorites or the proper empty state.
+
+29. **Home/Catalog card-title specification conflict documented**: Catalog TZ §15 describes Home Popular/New titles below posters, while Home TZ §§6–9 explicitly place Popular/New/Ongoing titles over the poster's lower gradient. Current Home implementation follows the screen-specific Home TZ (overlay); Catalog screen continues to follow its own title-below-poster rule. This is a source conflict, not an accidental inconsistency.
