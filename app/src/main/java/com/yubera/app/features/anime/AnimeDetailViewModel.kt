@@ -51,6 +51,7 @@ data class AnimeDetailUiState(
     val isFavorite: Boolean = false,
     val isInWatchLater: Boolean = false,
     val isSubscribed: Boolean = false,
+    val subscribedVoiceId: String? = null,
     val isLoading: Boolean = true,
     val progress: AnimeProgressEntity? = null,
     val social: AnimeSocialUiState = AnimeSocialUiState(),
@@ -109,6 +110,7 @@ class AnimeDetailViewModel @Inject constructor(
             isFavorite = library.favorites.any { it.animeId == animeId && it.isFavorite },
             isInWatchLater = library.watchLater.any { it.animeId == animeId && it.isInWatchLater },
             isSubscribed = isAnimeSubscribed(library.subscriptions, animeId),
+            subscribedVoiceId = library.subscriptions.firstOrNull { it.animeId == animeId && it.isSubscribed }?.voiceId,
             isLoading = false,
             progress = library.progress.firstOrNull { it.animeId == animeId },
             social = social,
@@ -169,10 +171,15 @@ class AnimeDetailViewModel @Inject constructor(
         viewModelScope.launch { libraryRepository.setWatchLater(animeId, enabled, System.currentTimeMillis()) }
     }
 
-    fun toggleSubscription(enabled: Boolean) {
+    fun toggleSubscription(enabled: Boolean, voiceId: String? = null) {
         viewModelScope.launch {
-            if (enabled) libraryRepository.subscribeToAnime(animeId, true, System.currentTimeMillis())
-            else libraryRepository.removeSubscription(animeId)
+            if (enabled) {
+                val selectedVoiceId = voiceId?.takeIf(String::isNotBlank) ?: return@launch
+                if (sourcesState.value.none { it.id == selectedVoiceId }) return@launch
+                libraryRepository.subscribeToAnime(animeId, true, System.currentTimeMillis(), selectedVoiceId)
+            } else {
+                libraryRepository.removeSubscription(animeId)
+            }
         }
     }
 

@@ -153,7 +153,7 @@ fun AnimeDetailScreen(
                 }
                 if (anime.status.contains("ongoing", true) || anime.status.contains("онгоинг", true) || anime.nextEpisodeAt != null) {
                     val subscribeInteraction = rememberYuberaPressInteractionSource()
-                    Button(onClick = { viewModel.loadSubscriptionSources(); showSubscribeDialog = true }, modifier = Modifier.fillMaxWidth().yuberaPressScale(subscribeInteraction), interactionSource = subscribeInteraction) {
+                    Button(onClick = { selectedVoiceId = state.subscribedVoiceId; viewModel.loadSubscriptionSources(); showSubscribeDialog = true }, modifier = Modifier.fillMaxWidth().yuberaPressScale(subscribeInteraction), interactionSource = subscribeInteraction) {
                         Text(if (state.isSubscribed) "Подписка включена" else "Подписаться на серии")
                     }
                 }
@@ -348,14 +348,21 @@ fun AnimeDetailScreen(
 
     if (selectedFrame >= 0) state.anime?.let { loadedAnime -> FrameViewer(loadedAnime.screenshots, selectedFrame) { selectedFrame = -1 } }
 
+    LaunchedEffect(showSubscribeDialog, state.availableSources, state.subscribedVoiceId) {
+        if (showSubscribeDialog && selectedVoiceId == null) {
+            selectedVoiceId = state.subscribedVoiceId?.takeIf { id -> state.availableSources.any { it.id == id } }
+                ?: state.availableSources.firstOrNull()?.id
+        }
+    }
+
     if (showSubscribeDialog) {
         AlertDialog(onDismissRequest = { showSubscribeDialog = false }, title = { Text("Подписка на серии") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.sourcesLoading) CircularProgressIndicator(color = YuberaPrimary)
-                    else if (state.availableSources.isEmpty()) Text("Озвучки не удалось получить. Можно включить общую подписку на новые серии.")
+                    else if (state.availableSources.isEmpty()) Text("Не удалось получить доступные озвучки. Подписку пока нельзя оформить.")
                     else {
-                        Text("Выберите озвучку. Сейчас подписка и уведомления работают по тайтлу в целом; выбранная озвучка не сохраняется и не влияет на уведомления.")
+                        Text("Выберите озвучку, за выходом серий которой нужно следить.")
                         state.availableSources.forEach { source ->
                             val voiceInteraction = rememberYuberaPressInteractionSource()
                             FilterChip(selected = selectedVoiceId == source.id, onClick = { selectedVoiceId = source.id }, modifier = Modifier.yuberaPressScale(voiceInteraction), interactionSource = voiceInteraction, label = { Text(source.title) })
@@ -363,8 +370,27 @@ fun AnimeDetailScreen(
                     }
                 }
             },
-            confirmButton = { val confirmSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { viewModel.toggleSubscription(true); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(confirmSubInteraction), interactionSource = confirmSubInteraction) { Text(if (state.isSubscribed) "Оставить подписку" else "Подписаться") } },
-            dismissButton = { val dismissSubInteraction = rememberYuberaPressInteractionSource(); TextButton(onClick = { if (state.isSubscribed) viewModel.toggleSubscription(false); showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(dismissSubInteraction), interactionSource = dismissSubInteraction) { Text(if (state.isSubscribed) "Отписаться" else "Отмена") } }
+            confirmButton = {
+                val confirmSubInteraction = rememberYuberaPressInteractionSource()
+                TextButton(
+                    enabled = !state.sourcesLoading && selectedVoiceId != null && state.availableSources.any { it.id == selectedVoiceId },
+                    onClick = { viewModel.toggleSubscription(true, selectedVoiceId); showSubscribeDialog = false },
+                    modifier = Modifier.yuberaPressScale(confirmSubInteraction), interactionSource = confirmSubInteraction
+                ) { Text(if (state.isSubscribed) "Сохранить" else "Подписаться") }
+            },
+            dismissButton = {
+                Row {
+                    if (state.isSubscribed) {
+                        val unsubscribeInteraction = rememberYuberaPressInteractionSource()
+                        TextButton(
+                            onClick = { viewModel.toggleSubscription(false); showSubscribeDialog = false },
+                            modifier = Modifier.yuberaPressScale(unsubscribeInteraction), interactionSource = unsubscribeInteraction
+                        ) { Text("Отписаться") }
+                    }
+                    val dismissSubInteraction = rememberYuberaPressInteractionSource()
+                    TextButton(onClick = { showSubscribeDialog = false }, modifier = Modifier.yuberaPressScale(dismissSubInteraction), interactionSource = dismissSubInteraction) { Text("Отмена") }
+                }
+            }
         )
     }
 

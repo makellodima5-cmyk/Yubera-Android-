@@ -95,18 +95,21 @@ class RoomPersonalLibraryRepository @Inject constructor(
             syncTrigger.enqueue()
         }
 
-    override suspend fun subscribeToAnime(animeId: String, notificationsEnabled: Boolean, updatedAtEpochMillis: Long) =
+    override suspend fun subscribeToAnime(animeId: String, notificationsEnabled: Boolean, updatedAtEpochMillis: Long, voiceId: String) =
         mutationMutex.withLock {
             val accountId = requireAccountId()
+            require(voiceId.isNotBlank()) { "Выберите озвучку для подписки." }
             val current = animeSubscriptionDao.getByAnimeId(accountId, animeId)
             val timestamp = maxOf(updatedAtEpochMillis, (current?.updatedAtEpochMillis ?: 0L) + 1L)
+            val sameVoice = current?.voiceId == voiceId
             animeSubscriptionDao.upsert(AnimeSubscriptionEntity(
                 animeId = animeId,
                 notificationsEnabled = notificationsEnabled,
                 updatedAtEpochMillis = timestamp,
-                lastKnownEpisodesAired = current?.lastKnownEpisodesAired,
+                lastKnownEpisodesAired = current?.lastKnownEpisodesAired.takeIf { sameVoice },
                 isSubscribed = true,
-                accountId = accountId
+                accountId = accountId,
+                voiceId = voiceId
             ))
             syncTrigger.enqueue()
         }
