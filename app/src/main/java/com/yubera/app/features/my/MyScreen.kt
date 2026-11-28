@@ -1,6 +1,5 @@
 package com.yubera.app.features.my
 
-import android.provider.Settings
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -31,7 +30,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +39,7 @@ import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import com.yubera.app.core.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -106,8 +105,7 @@ fun MyScreen(
 
 @Composable
 private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> Unit, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
-    val context = LocalContext.current
-    val motionAllowed = remember { runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f }.getOrDefault(true) }
+    val motionAllowed = rememberSystemAnimationsEnabled()
     val duration = if (motionAllowed) 260 else 0
     val scope = rememberCoroutineScope()
     var center by rememberSaveable { mutableIntStateOf(initial) }
