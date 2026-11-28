@@ -54,8 +54,17 @@ internal fun cleanNewsHtmlText(raw: String): String {
         .replace(Regex("(?is)<script\\b[^>]*>.*?</script\\s*>"), " ")
         .replace(Regex("(?is)<style\\b[^>]*>.*?</style\\s*>"), " ")
 
+    // Preserve safe HTTPS anchor destinations as text before stripping markup.
+    // Scripts, styles, non-HTTPS schemes and malformed URLs never become links.
+    val withLinks = withoutActiveContent.replace(
+        Regex("""(?is)<a\\b[^>]*href\\s*=\\s*["'](https://[^"'<>]+)["'][^>]*>(.*?)</a\\s*>""")
+    ) { match ->
+        val url = decodeNewsHtmlEntities(match.groupValues[1]).trim()
+        if (isSafeNewsLink(url)) "${match.groupValues[2]} ($url)" else match.groupValues[2]
+    }
+
     // Preserve word boundaries between block elements before removing the markup.
-    val withBoundaries = withoutActiveContent
+    val withBoundaries = withLinks
         .replace(Regex("(?i)<br\\s*/?>"), " ")
         .replace(Regex("(?i)</(?:p|div|li|h[1-6]|blockquote|tr)\\s*>"), " ")
         .replace(Regex("(?i)<li\\b[^>]*>"), "• ")
@@ -66,6 +75,24 @@ internal fun cleanNewsHtmlText(raw: String): String {
         .replace('\u00a0', ' ')
         .replace(Regex("\\s+"), " ")
         .trim()
+}
+
+private val NEWS_LINK_REGEX = Regex("""https://[^\\s<>()\\[\\]{}"']+""")
+
+/** Returns distinct, syntactically valid HTTPS links preserved from publication text. */
+internal fun extractNewsLinks(text: String): List<String> = NEWS_LINK_REGEX.findAll(text)
+    .map { it.value.trimEnd('.', ',', ';', ':', ')', ']', '!') }
+    .filter(::isSafeNewsLink)
+    .distinct()
+    .toList()
+
+/** Rejects script schemes, credentials, host-less URLs and non-standard HTTP ports. */
+internal fun isSafeNewsLink(value: String): Boolean {
+    val uri = runCatching { java.net.URI(value.trim()) }.getOrNull() ?: return false
+    return uri.scheme.equals("https", ignoreCase = true) &&
+        !uri.host.isNullOrBlank() &&
+        uri.rawUserInfo == null &&
+        (uri.port == -1 || uri.port == 443)
 }
 
 private fun decodeNewsHtmlEntities(value: String): String {
