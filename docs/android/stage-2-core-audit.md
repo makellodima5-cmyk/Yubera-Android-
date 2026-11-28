@@ -63,3 +63,8 @@ These features already exist on the Stage 1 branch. Stage 2 must not blindly rew
 - Keep Stage 1 PR #10 open and Draft. Stage 2 is a separate branch and PR.
 - Preserve established design system and behavior. Make focused changes only when a spec gap or defect is demonstrated.
 - Automated CI does not replace physical-device QA, Telegram auth, notification, WebView/player or offline tests.
+
+
+## CI validation checkpoint
+
+Temporary validation branch includes the current Stage 2 head and catalogue regression tests; this marker commit is only to trigger a fresh pull-request workflow run. It will not be cherry-picked into the implementation branch.
