@@ -522,7 +522,7 @@ private fun CommentsSection(
         comments.forEach { root ->
             Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(14.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CommentHeader(root.authorName, root.createdAt, root.authorId != null && root.authorId == viewerId) { onDelete(root.id) }
+                    CommentHeader(root.authorName, root.createdAt, root.avatarUrl, root.authorId != null && root.authorId == viewerId) { onDelete(root.id) }
                     Text(if (root.deleted) "Комментарий удалён" else root.body, color = if (root.deleted) YuberaMuted else YuberaOnBackground, style = MaterialTheme.typography.bodyMedium)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         val rootLikeInteraction = rememberYuberaPressInteractionSource()
@@ -537,7 +537,7 @@ private fun CommentsSection(
                         Row(Modifier.fillMaxWidth().padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(Modifier.width(2.dp).height(58.dp).background(YuberaMuted.copy(alpha = 0.35f), RoundedCornerShape(2.dp)))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                CommentHeader(reply.authorName, reply.createdAt, reply.authorId != null && reply.authorId == viewerId) { onDelete(reply.id) }
+                                CommentHeader(reply.authorName, reply.createdAt, reply.avatarUrl, reply.authorId != null && reply.authorId == viewerId) { onDelete(reply.id) }
                                 if (!reply.replyToName.isNullOrBlank()) Text("Ответ для ${reply.replyToName}", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall)
                                 Text(if (reply.deleted) "Комментарий удалён" else reply.body, color = if (reply.deleted) YuberaMuted else YuberaOnBackground, style = MaterialTheme.typography.bodySmall)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -592,10 +592,15 @@ private fun CommentsSection(
 }
 
 @Composable
-private fun CommentHeader(author: String, createdAt: String, isOwn: Boolean, onDelete: () -> Unit) {
+private fun CommentHeader(author: String, createdAt: String, avatarUrl: String?, isOwn: Boolean, onDelete: () -> Unit) {
     var actionsExpanded by remember { mutableStateOf(false) }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(author.ifBlank { "Пользователь YUBERA" }, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!avatarUrl.isNullOrBlank() && avatarUrl.startsWith("https://")) {
+            AsyncImage(model = avatarUrl, contentDescription = "Аватар ${author.ifBlank { "пользователя" }}", modifier = Modifier.size(32.dp).clip(RoundedCornerShape(50)), contentScale = ContentScale.Crop)
+        } else {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(50)).background(YuberaSurface), contentAlignment = Alignment.Center) { Text(author.take(1).ifBlank { "?" }, color = YuberaMuted) }
+        }
+        Text(author.ifBlank { "Пользователь YUBERA" }, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(formatCommentDate(createdAt), color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
         if (isOwn) {
             IconButton(
