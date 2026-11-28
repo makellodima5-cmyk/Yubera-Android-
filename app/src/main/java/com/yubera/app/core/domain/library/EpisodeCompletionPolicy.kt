@@ -22,7 +22,9 @@ object EpisodeCompletionPolicy {
         }
         return progress.copy(
             completedEpisodeNumber = markerEpisode,
-            completedAtEpochMillis = markerTimestamp
+            completedAtEpochMillis = markerTimestamp,
+            preferredSourceId = progress.preferredSourceId ?: previous?.preferredSourceId,
+            preferredSourceName = progress.preferredSourceName ?: previous?.preferredSourceName
         )
     }
 
