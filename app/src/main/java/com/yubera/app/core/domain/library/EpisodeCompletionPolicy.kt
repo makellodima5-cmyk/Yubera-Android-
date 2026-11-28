@@ -36,7 +36,12 @@ object EpisodeCompletionPolicy {
             openedEpisodeNumber == it + 1
         }
         val marker = maxOf(previousProgress?.completedEpisodeNumber ?: 0, previousCompletedEpisode ?: 0).takeIf { it > 0 }
-        val markerTime = previousProgress?.completedAtEpochMillis ?: previousCompletedEpisode?.let { completedAtEpochMillis }
+        val markerTime = when {
+            previousCompletedEpisode != null && previousCompletedEpisode > (previousProgress?.completedEpisodeNumber ?: 0) -> completedAtEpochMillis
+            previousProgress?.completedEpisodeNumber != null -> previousProgress.completedAtEpochMillis
+            previousCompletedEpisode != null -> completedAtEpochMillis
+            else -> null
+        }
         return nextProgress.copy(completedEpisodeNumber = marker, completedAtEpochMillis = markerTime)
     }
 
