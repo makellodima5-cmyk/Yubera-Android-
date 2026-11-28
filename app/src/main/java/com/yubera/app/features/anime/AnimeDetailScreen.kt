@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Send
@@ -591,13 +592,23 @@ private fun CommentsSection(
 
 @Composable
 private fun CommentHeader(author: String, createdAt: String, isOwn: Boolean, onDelete: () -> Unit) {
+    var actionsExpanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(author.ifBlank { "Пользователь YUBERA" }, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         Text(formatCommentDate(createdAt), color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
         if (isOwn) {
-            val deleteCommentInteraction = rememberYuberaPressInteractionSource()
-            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp).yuberaPressScale(deleteCommentInteraction), interactionSource = deleteCommentInteraction) {
-                Icon(Icons.Default.Delete, contentDescription = "Удалить комментарий", tint = YuberaMuted, modifier = Modifier.size(18.dp))
+            IconButton(
+                onClick = { actionsExpanded = true },
+                modifier = Modifier.size(32.dp)
+            ) {
+                Icon(Icons.Default.MoreVert, contentDescription = "Действия комментария", tint = YuberaMuted, modifier = Modifier.size(18.dp))
+            }
+            DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
+                DropdownMenuItem(
+                    text = { Text("Удалить комментарий") },
+                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                    onClick = { actionsExpanded = false; onDelete() }
+                )
             }
         }
     }
