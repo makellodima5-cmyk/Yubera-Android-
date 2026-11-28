@@ -143,7 +143,7 @@ class AnimeDetailViewModel @Inject constructor(
         if (!KodikLinkPolicy.isTrustedHttpsUrl(episode.link)) return
         viewModelScope.launch {
             val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
-            if (previous?.episodeNumber == episodeNumber) return@launch
+            if (previous?.episodeNumber == episodeNumber && previous.preferredSourceId == sourceId) return@launch
             val now = System.currentTimeMillis()
             val opened = AnimeProgressEntity(
                 animeId = animeId,
@@ -152,6 +152,8 @@ class AnimeDetailViewModel @Inject constructor(
                 positionMillis = 0L,
                 durationMillis = 0L,
                 updatedAtEpochMillis = now,
+                preferredSourceId = source.id,
+                preferredSourceName = source.title,
                 completedEpisodeNumber = previous?.completedEpisodeNumber,
                 completedAtEpochMillis = previous?.completedAtEpochMillis
             )
