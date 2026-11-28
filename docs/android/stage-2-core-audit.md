@@ -67,7 +67,7 @@ These features already exist on the Stage 1 branch. Stage 2 must not blindly rew
 
 ## Initial concrete findings and fixes
 
-1. **Catalog filter overlay closure**: the prior implementation closed when tapping the dimmed outside area, while the filter-panel specification describes closing through the X or the filter button. The outside dim layer is now non-interactive, so draft state is not discarded by an accidental tap.
+1. **Catalog filter overlay closure**: the prior implementation closed when tapping the dimmed outside area, while the filter-panel specification describes closing through the X or the filter button. The dim layer no longer dismisses the panel and consumes outside taps, so draft state is retained and underlying cards are not activated.
 2. **Catalog reset semantics**: the prior Reset action immediately cleared applied filters as well as draft state. It now resets the draft only; the user can apply the reset explicitly. This preserves the currently applied catalog results until Apply, matching the specification's recommended behavior.
 3. **Regression coverage added**: combined filter criteria, keyboard-layout search, multi-genre matching, deterministic sorting, and year validation tests were added in `CatalogFilterSortTest.kt`.
 
