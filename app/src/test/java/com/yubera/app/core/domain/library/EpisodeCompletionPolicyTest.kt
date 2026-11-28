@@ -65,6 +65,19 @@ class EpisodeCompletionPolicyTest {
     }
 
     @Test
+    fun sequentialAdvanceMovesCompletionMarkerForward() {
+        val previous = AnimeProgressEntity(
+            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
+            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L,
+            completedEpisodeNumber = 2, completedAtEpochMillis = 100L
+        )
+        val next = previous.copy(episodeNumber = 4, updatedAtEpochMillis = 200L, completedEpisodeNumber = null, completedAtEpochMillis = null)
+        val result = EpisodeCompletionPolicy.markSequentialAdvance(next, previous, 4, 200L)
+        assertEquals(3, result.completedEpisodeNumber)
+        assertEquals(200L, result.completedAtEpochMillis)
+    }
+
+    @Test
     fun doesNotInferCompletionWhenSkippingAnEpisode() {
         val previous = AnimeProgressEntity(
             animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
