@@ -137,6 +137,7 @@ jobs:
 
       - name: Run navigation instrumentation tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 15
         with:
           api-level: ${{ matrix.api-level }}
           target: default
