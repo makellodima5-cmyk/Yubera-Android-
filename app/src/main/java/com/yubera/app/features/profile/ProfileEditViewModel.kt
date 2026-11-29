@@ -39,6 +39,22 @@ data class ProfileEditState(
     val saved: Boolean = false
 )
 
+internal const val MAX_AVATAR_INPUT_BYTES = 2 * 1024 * 1024
+
+internal fun readAvatarInputBounded(input: InputStream): ByteArray? {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    var total = 0
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        if (total > MAX_AVATAR_INPUT_BYTES) return null
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray().takeIf { it.isNotEmpty() }
+}
+
 @HiltViewModel
 class ProfileEditViewModel @Inject constructor(
     private val api: YuberaProfileApi,
@@ -97,22 +113,6 @@ class ProfileEditViewModel @Inject constructor(
 
     private fun initialFrameCategory(profile: YuberaCommunityProfile): String = profileFrameCategory(profile.avatarFrame, profile.isAdmin)
 
-
-internal const val MAX_AVATAR_INPUT_BYTES = 2 * 1024 * 1024
-
-internal fun readAvatarInputBounded(input: InputStream): ByteArray? {
-    val output = ByteArrayOutputStream()
-    val buffer = ByteArray(8 * 1024)
-    var total = 0
-    while (true) {
-        val count = input.read(buffer)
-        if (count < 0) break
-        total += count
-        if (total > MAX_AVATAR_INPUT_BYTES) return null
-        output.write(buffer, 0, count)
-    }
-    return output.toByteArray().takeIf { it.isNotEmpty() }
-}
 
 private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.IO) {
         var source: Bitmap? = null
