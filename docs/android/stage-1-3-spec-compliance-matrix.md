@@ -383,6 +383,11 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Feed refresh preserves cached full article bodies and does not prefetch full articles/media | `RemoteNewsRepository`, tests | PASS | Feed rows retain previous body and fetch detail on demand. |
 | Feed replacement removes stale unbookmarked cache rows while preserving bookmarks | `NewsDao.replaceFeed` | PASS | Transaction, feed membership and bookmark-aware delete. |
 | Removing bookmark deletes bookmark-only article cache but retains shared feed cache | `NewsDao`, migration 15→16, repository, tests | PASS | Added explicit `isInFeed` membership and orphan cleanup. |
+| News feed query excludes bookmark-only cache rows | `NewsDao.observeFeed`, `isInFeed` | PASS | Feed Flow now filters `isInFeed=1`; bookmark-only rows remain only in bookmark/detail flows. |
+| Feed TTL uses only current feed cache rows | `NewsDao.getLastFetchTime` | PASS | MAX timestamp filters `isInFeed=1`. |
+| Concurrent feed refreshes are serialized and TTL rechecked inside lock | `RemoteNewsRepository.feedRefreshMutex` | PASS | Prevents manual/worker duplicate page requests. |
+| Concurrent article detail refreshes are serialized and cache freshness rechecked | `RemoteNewsRepository.articleRefreshMutex`, test | PASS | Added concurrent refresh test; full article fetch is deduplicated. |
+| Room migration 15→16 adds feed membership and backfills existing feed rows | `MIGRATION_15_16`, migration test | PASS | Existing feed-fetched rows are marked; detail-only rows remain false. |
 | Bookmark-only cache remains offline-readable with full text | `setBookmarked`, `refreshArticle`, tests | PASS | Full text required before bookmark is stored. |
 | Search covers title, summary/body, author, linked title, category keywords | `NewsSearch.kt`, tests | PASS | Local, case-insensitive search. |
 | Search is combined with selected category and works offline | `filterNews`, tests | PASS | Category filtering before local search; saved mode remains independent. |
