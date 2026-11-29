@@ -34,7 +34,7 @@ object EpisodeNotificationPolicy {
         val source = sources.firstOrNull { it.id == selectedId } ?: return emptyList()
         return source.episodes.asSequence()
             .map { it.number }
-            .filter { it > previous }
+            .filter { it > 0 && it > previous }
             .distinct()
             .sorted()
             .toList()
