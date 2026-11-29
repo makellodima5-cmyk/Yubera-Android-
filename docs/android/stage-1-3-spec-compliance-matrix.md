@@ -200,14 +200,14 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Requirement | Evidence | Status | Notes |
 |---|---|---|---|
 | Overlay opens from filter button without shifting grid/search | `CatalogScreen.kt` | PASS | Uses overlay visibility over existing content. |
-| Open/close animation transforms button/panel | `CatalogScreen.kt`, `CatalogFilterToggle` | PASS | Animated icon morph, primary halo/border, scale/fade panel expansion; reduced-motion path disables transitions. |
+| Open/close animation transforms button/panel | `CatalogScreen.kt`, `CatalogFilterToggle` | PARTIAL | Button icon/halo and panel independently animate scale/fade. The specified shared contour morph from button into panel is approximated, not a true shared-geometry transform. |
 | Close via X or repeated filter button | `CatalogScreen` | PASS | Explicit handlers. |
 | Panel remains open on backdrop click if specified | `CatalogScreen` | PASS | Detailed TЗ says close via X/repeated button. |
 | Status/type/genre/age controls | Filter panel controls | PASS | Dropdown menus; multi-genre behavior to verify against data enums. |
 | Year from/to validation | `CatalogFilters`, `CatalogFilterSortTest` | PASS | Range ordering, invalid input and boundary behavior covered by unit tests. |
 | Minimum rating slider | Filter panel | PASS | Slider is implemented. |
 | Dropdown dismisses outside / after selection | Material3 DropdownMenu | PASS | onDismissRequest and item handlers. |
-| Reset draft stays in panel, does not auto apply | `resetDraft` | PASS | Automated unit scenario added. |
+| Reset behavior contradiction (draft only vs applied too) | Filter Overlay spec §7 | PASS (clarified) | Explicit bullet requires clearing draft and applied filters; recommendation later says reset then Apply. Implemented explicit bullet: both states clear locally, panel stays open, no network search. Matrix/test follow explicit requirement. |
 | Apply sets applied filter and closes | `applyFilters` and panel callback | PASS | Source verified. |
 | Accessibility/keyboard/input robustness | Catalog filter semantics, numeric keyboard and validation | PASS | Accessible button labels, numeric input and explicit error state verified in source; device QA deferred. |
 
@@ -249,7 +249,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 2. **True playback progress/completion — PASS (code-level):** verified the live Kodik player bundle's time, duration, seek, pause, start and ended message keys; the WebView wrapper validates iframe source and HTTPS origin, saves seek/pause snapshots locally, throttles remote sync and uses explicit end/90% completion. Device playback QA is deferred.
 3. **Shikimori news payload — PASS (bounded):** three pages sampled; responses total 571,164 UTF-8 bytes uncompressed. `fields=` projection was ignored; list endpoint includes body. Each response is hard-limited to 250,000 bytes, summaries are 600 characters, full detail is fetched on demand, and media is not prefetched. This upstream body field remains an external bandwidth limitation.
 4. **Logo transparency — PASS:** horizontal and vertical WebP VP8L alpha-used bits verified; see `assets-alpha-verification.md`.
-5. **Visual screenshot acceptance / physical-phone QA — DEFERRED by user:** code-level layouts and animation paths are audited; screenshot/reference comparison and phone QA remain intentionally deferred until the remaining future app specifications are complete.
+5. **Visual screenshot acceptance / physical-phone QA — DEFERRED by user:** code-level layouts and animation paths are audited; screenshot/reference comparison and physical-phone QA remain intentionally deferred until the remaining future app specifications are complete. The filter overlay button-to-panel shared contour morph is only approximated with separate button glow and panel scale/fade, so that requirement remains PARTIAL.
 ## Validation evidence
 
 - Original main baseline Run #671 on SHA `1450c7717d0d324eab39fec2a7c7d560eb85541c`: 3/3 jobs passed.
