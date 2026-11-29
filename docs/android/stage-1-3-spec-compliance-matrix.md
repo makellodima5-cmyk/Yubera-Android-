@@ -1459,3 +1459,32 @@ Original `YUBERA_TelegramLoginScreen_TZ.txt` was read directly from `Архив 
 - Telegram sign-in: 30 criteria; PASS 27; NOT VERIFIED 3.
 - Existing Telegram auth flow is reused; no new authentication endpoints or server logic are added.
 - Physical/screenshot acceptance is deferred.
+
+
+## Source-line traceability — phase 1 inventory (all 14 originals)
+
+The original TXT archive is the authoritative source. Local line counting identified **1,533 lines with conventional bullet/numbered markers plus one arrow-marked Registration navigation line = 1,534 source bullet/numbered/action lines**. The original matrix reported 1,534. The table below records each original document's full source line range, bullet/action-line count and the supplemental atomized criterion ID group. It is a traceability index, not yet a one-row-per-source-bullet status mapping: compound source bullets and requirement-bearing paragraphs still need exact line-to-criterion mapping in phase 2.
+
+| Document # | Original source | Source lines | Bullet/numbered/action lines | Supplemental criterion IDs |
+|---:|---|---|---:|---|
+| 1 | `YUBERA_Android_Profile_TZ.txt` | 11–521 | 314 | PROF-01–60 |
+| 2 | `YUBERA_Profile_Edit_TZ.txt` | 4–74 | 57 | EDIT-01–49 |
+| 3 | `YUBERA_logo_header_spec.txt` | 3–46 | 28 | HLOGO-01–20 |
+| 4 | `YUBERA_ТЗ_Экран_тайтла.txt` | 3–255 | 101 | TITLE-01–58 |
+| 5 | `ТЗ_Каталог_Yubera.txt` | 4–229 | 132 | CAT-01–40 |
+| 6 | `YUBERA_HomeScreen_TZ.txt` | 4–143 | 100 | HOME-01–66 |
+| 7 | `YUBERA_RegistrationScreen_TZ.txt` | 3–174 | 82 | REGISTER-01–27 |
+| 8 | `YUBERA_Logo_Vertical_TZ.txt` | 3–103 | 47 | VLOGO-01–16 |
+| 9 | `YUBERA_TelegramLoginScreen_TZ.txt` | 3–183 | 82 | TGLOGIN-01–30 |
+| 10 | `YUBERA_LoginScreen_TZ.txt` | 3–195 | 78 | WELCOME-01–28; SIGNIN-01–24 |
+| 11 | `YUBERA_Android_News_TZ.txt` | 4–332 | 218 | NEWS-01–72 |
+| 12 | `YUBERA_ТЗ_Панель_фильтров.txt` | 3–191 | 66 | FLT-01–46 |
+| 13 | `YUBERA_SplashScreen_TZ.txt` | 3–166 | 62 | SPLASH-01–22 |
+| 14 | `YUBERA_MySection_and_GlobalColor_TZ.txt` | 4–206 | 166 | MY-01–50; COLOR-01–25 |
+
+### Coverage summary
+
+- All 14 source documents were re-read from the uploaded archive.
+- Supplemental criteria currently created: **633** (557? — recalculated below; see exact status counts).
+- These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
+- Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
