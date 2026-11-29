@@ -36,7 +36,7 @@ Website repository `makellodima5-cmyk/-YUME-Website` on `main`, inspected read-o
 7. **Persistence and synchronization — PASS (code-level).** Playback snapshots are persisted locally and synced remotely with throttling and explicit completion handling. End-to-end runtime delivery and cross-client verification remain deferred.
 8. **Fullscreen — PASS (code-level).** WebChromeClient custom view handling, fullscreen dialog, sensor-landscape request, orientation restoration and Back handling are implemented. Physical-device validation is deferred.
 9. **WebView security — PASS (code-level).** File/content access, mixed content and multiple windows are disabled; navigation is limited by the trusted HTTPS Kodik host policy.
-10. **Season metadata — PARTIAL / NOT VERIFIED.** The mobile catalogue contract currently has no `seasonNumber` field in the website `Anime` type or `/api/mobile/catalog` projection, and the Android `AnimeCatalogDto` / `AnimeCatalogItem` likewise have no season metadata. The title TЗ says to show season only when available and explicitly excludes a season selector in the player, so no season is fabricated. The cross-device library-sync contract does support `seasonNumber`: Android serializes/restores it, and the website validates/stores it and projects it into viewing history. A player bug that cleared an already-known season when changing episode has been fixed by retaining a previously stored positive value. However, Android's Kodik DTO still models only the top-level first-season `episodes` projection; the website's `/api/kodik` route may additionally return a `seasons[]` array for WorldArt-backed sources. Full multi-season/part-to-catalog-card mapping remains NOT VERIFIED until the source data model and server import contract are reconciled.
+10. **Season UI — OUT OF SCOPE BY USER DECISION.** The user explicitly said not to show season metadata on the anime information screen and not to add a season selector in the player. No ordinal season is inferred. Any positive `seasonNumber` already present in library/progress sync is preserved for continuity, but it is not surfaced as new UI. Additional Kodik `seasons[]` data from the provider archive does not change this decision.
 
 ## Website boundary
 
@@ -44,7 +44,7 @@ Inspection was read-only. No website code, database migration, design, deploymen
 
 ## Deferred acceptance
 
-All physical-phone and playback QA remains deferred per user instruction. Code-level PASS does not mean playback has been physically validated. Resume remains PARTIAL until a reliable contract or authorized playback validation confirms it.
+Physical-phone QA and real Kodik playback/resume remain reserved for the user's final device acceptance. Android-to-website player handoff, WebView embedding, source-level resume parameter construction, and event protocol are verified at source level; these checks do not claim provider playback success on a physical phone.
 
 
 ## Cross-repository contract follow-up — 2026-11-29
