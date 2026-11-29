@@ -139,26 +139,6 @@ fun CatalogScreen(
                 modifier = Modifier.padding(start = 6.dp)
             )
         }
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            CatalogSortOrder.entries.chunked(2).forEach { rowOrders ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    rowOrders.forEach { order ->
-                        val sortInteraction = rememberYuberaPressInteractionSource()
-                        FilterChip(
-                            selected = state.sortOrder == order,
-                            onClick = { viewModel.onSortOrderSelected(order); page = 0; pendingScrollToTop = true },
-                            modifier = Modifier.weight(1f).yuberaPressScale(sortInteraction),
-                            interactionSource = sortInteraction,
-                            label = { Text(order.title, maxLines = 1) }
-                        )
-                    }
-                    if (rowOrders.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.items.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
