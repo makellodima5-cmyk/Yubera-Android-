@@ -131,8 +131,8 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
             "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
         } catch (_: Exception) { null }
         finally {
-            if (resized != null && resized !== cropped && resized !== source) resized.recycle()
-            if (cropped != null && cropped !== source && cropped !== resized) cropped.recycle()
+            if (resized != null) resized.recycle()
+            if (cropped != null && cropped !== resized) cropped.recycle()
             if (source != null && source !== cropped && source !== resized) source.recycle()
         }
     }
