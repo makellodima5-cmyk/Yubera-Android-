@@ -207,7 +207,7 @@ private class FakeNewsApi : ShikimoriNewsApi {
     override suspend fun getTopic(id: Long): ShikimoriTopicDto {
         articleCalls++
         delay(10)
-        check(!failArticle { "Simulated offline failure" }
+        check(!failArticle) { "Simulated offline failure" }
         return ShikimoriTopicDto(id = id, topicTitle = "Remote topic", body = "<p>Full saved article $id</p>")
     }
 }
