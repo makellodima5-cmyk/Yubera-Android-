@@ -1547,3 +1547,29 @@ This mapping is grounded in the exact UTF-8 source files from `Архив 2.zip`
 | 172–180 | Touch size, Reduce Motion, system insets, resize, visual states | FLT-13, FLT-44–FLT-46 |
 | 185–191 | Out-of-scope boundaries: cards, search, bottom navigation and catalog structure | FLT-01–FLT-05; scope guard |
 
+
+
+## Source-line mapping — Home screen (document 6)
+
+Mapping is based on exact source lines in `YUBERA_HomeScreen_TZ.txt` (143 lines). Criteria are grouped where they cover the same source clause; compound clauses are still subject to further splitting.
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 5, 8 | Main mobile page, vertical scroll, theme, shared background, padding and performance | HOME-01–HOME-07 |
+| 11–15 | Header logo, notifications bell, unread indicator, navigation, compact header | HOME-08–HOME-10 |
+| 17–26 | Recommendation carousel visual behavior, frame image, card content, play, dots and gestures | HOME-11–HOME-19 |
+| 27–35 | Recommendation source from watch history/genres, exclusion of completed titles, fallback, 24h local stable rotation and detail navigation | HOME-20–HOME-28 |
+| 37–47 | Continue Watching section, card layout, source/season/episode, progress and stop time display | HOME-29–HOME-38 |
+| 48–54 | Eligibility, resume source/episode, completion exclusion and See All route | HOME-39–HOME-41 |
+| 56–66 | Popular order, up to 20, strict rating > 8.5, poster layout and See All | HOME-42–HOME-46 |
+| 68–73 | New Releases order, 365-day criterion, shared card and See All | HOME-47–HOME-50 |
+| 75–81 | Announcements horizontal special card, image/title/badge, optional metadata and See All | HOME-51–HOME-54 |
+| 83–88 | Ongoing order, standard portrait card, ongoing policy and See All | HOME-55–HOME-57 |
+| 90–99 | Random Anime and Collections buttons, labels, random selection and destination | HOME-58–HOME-60 |
+| 101–109 | Five-item fixed bottom navigation, active/inactive colors, gesture area and My section boundary | HOME-61 |
+| 111–112 | See All destinations and reuse of category criteria; exclusions for internal pages | HOME-30, HOME-40, HOME-46, HOME-50, HOME-54, HOME-57 |
+| 114–123 | Touch targets, overlap, ellipsis, caching/placeholders, gestures, lazy loading, scroll restore, motion, empty/error states | HOME-63–HOME-66 |
+| 125–126 | Phone adaptation, card sizes, narrow screens, tablet exception | HOME-64–HOME-66 |
+| 128–137 | Exact section order | HOME-11, HOME-29, HOME-42, HOME-47, HOME-51, HOME-55, HOME-58, HOME-61 |
+| 139–143 | Scope boundaries and final acceptance priorities | HOME-01–HOME-66 (scope guard) |
+
