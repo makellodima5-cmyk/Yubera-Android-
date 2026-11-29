@@ -1451,7 +1451,7 @@ Original `YUBERA_TelegramLoginScreen_TZ.txt` was read directly from `Архив 
 
 ## Source-line traceability — phase 1 inventory (all 14 originals)
 
-The original TXT archive is the authoritative source. A repeatable line count using conventional bullet and numbered-list markers identified **1,534 source bullet/numbered lines**. Counts below are computed directly from the UTF-8 source files with the same regex across all 14 documents. The table below records source line ranges, bullet/action-line counts and supplemental criterion groups. **Grouped source-line mappings are now present for all 14 documents.** Phase 2 remains incomplete: compound source clauses still need to be split into atomic requirements and individually status/evidence-mapped.
+The original TXT archive is the authoritative source. The source-line inventory classifies **1,534 explicit list-item lines** (the count used in this document's source mapping table). The separate ledger's conventional bullet/numbered-prefix regex yields 1,592 because it counts additional prefix forms; these are different counting rules, not different source files. The table below records source line ranges, explicit list-item counts and criterion groups. **Grouped source-line mappings are now present for all 14 documents.** Phase 2 remains incomplete: compound source clauses still need to be split into atomic requirements and individually status/evidence-mapped.
 
 | Document # | Original source | Total source lines | Bullet/numbered/action lines (regex-counted) | Supplemental criterion IDs |
 |---:|---|---:|---:|---|
@@ -1473,7 +1473,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Supplemental criterion rows currently recorded: **639** — **591 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (633 applicable criteria; source/code and available automated-test evidence only).
+- Definitive ID-keyed criteria register: **639 unique IDs** — **592 PASS, 6 PARTIAL, 40 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (638 applicable criteria; source/code and available automated-test evidence only).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
