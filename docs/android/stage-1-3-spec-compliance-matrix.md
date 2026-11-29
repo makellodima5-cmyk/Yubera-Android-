@@ -122,7 +122,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Required section ordering and fixed bottom navigation | `HomeScreen.kt`, `AppNavHost.kt` | PASS | Sections/routes present. |
 | Recommendation uses anime screenshot frame when available | `HomeComponents.kt` | PASS | Uses first screenshot original URL; banner/poster fallback. |
 | Popular threshold and new release window | `HomeRecommendationPolicy.kt`, tests | PASS | Rating >8.5; release window 365 days. |
-| Continue watching, ongoing, announcements, random and collections | `HomeViewModel`, `HomeContinueWatchingPolicyTest`, `HomeScreen` | PASS | Finished non-ongoing titles and nearly-finished current episodes in finished titles are excluded; ongoing titles remain eligible despite all currently known episodes completed. Empty/error states and categories are implemented. |
+| Continue watching, ongoing, announcements, random and collections | `HomeViewModel`, `HomeContinueWatchingPolicyTest`, `HomeScreen` | PASS | Continue Watching includes only unfinished saved episodes/continuation points and excludes completed episodes regardless of title status; ongoing titles are surfaced in their separate category. Empty/error states and categories are implemented. |
 | Refresh/cache/runtime behavior | `HomeViewModel.refresh`, `CatalogRepository` | PASS | Refresh is stale-cache aware; cached catalog remains visible with explicit offline error when refresh fails. |
 | Reduce Motion | `rememberSystemAnimationsEnabled` | PASS | Home uses shared observer. |
 | Visual adaptation and no clipping | Compose code only | NOT VERIFIED | No visual/device evidence. |
