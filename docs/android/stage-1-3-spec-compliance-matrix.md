@@ -611,3 +611,28 @@ This distribution is a **progress indicator only**. It does not imply each origi
 - Run #822 on SHA `541215dfca5f4d39269196b5f53a49c918a9a794` passed all 3 jobs: build/resources/lint/unit tests, navigation runtime tests API 28 and API 36. It includes multi-video storage/selection, Room migration 16→17, deduplication and stale-link clearing. The matrix update itself is documentation-only and requires a final CI run on the resulting head.
 - Passing CI alone is not proof of specification compliance; the matrix records source evidence and tests.
 - Physical phone QA and screenshot reference comparison are deferred as requested.
+
+## Player/WebView integration — re-audit after user clarification (2026-11-29)
+
+The user clarified the intended player architecture: Android embeds the existing website/Kodik player in a WebView. The website repository is read-only except for explicitly necessary Android synchronization work; no website design or user-facing feature changes are authorized. Physical-device QA remains deferred until all 14 specifications and additional user-provided specifications are complete.
+
+| Requirement | Android evidence | Website evidence (read-only inspection) | Status | Acceptance boundary |
+|---|---|---|---|---|
+| Embedded player is WebView using existing Kodik/site source; do not build a native player | `AnimeDetailScreen.kt` embeds `KodikEmbedWebView`; `PlayerScreen.kt` uses Android `WebView` and wraps the source in an iframe | `src/routes/anime.$animeId.tsx` creates an iframe for the returned Kodik episode URL | PASS | Code-level architecture verified; device playback deferred |
+| Voiceover selector is a dropdown and only available sources are listed | Title screen uses `OutlinedButton` + `DropdownMenu` from `state.availableSources` | `/api/kodik` returns source/translation list | PASS | Source code evidence; live interaction/device QA deferred |
+| Episode selector is a horizontal list of actual episode entries | `AnimeDetailScreen.kt` uses `LazyRow` with selected-source episodes | API returns sorted episode entries; current response includes season data only for WorldArt imports | PASS | Code-level; actual playback deferred |
+| Episode progress indicators and completed state | `EpisodeProgressPresentation.kt` + `EpisodeProgressCard`; tests cover completed/full bar, current progress, future zero progress | Website progress uses per-episode records and completion markers | PASS | Automated policy tests; device rendering deferred |
+| Resume time is passed to the WebView player | `buildKodikResumeUrl` adds/replaces `start_from` in seconds; title/player screens pass saved unfinished position | Website route also injects `start_from` when resume requested, but source comment explicitly says Kodik may ignore it | PARTIAL | Parameter construction and parity are verified; actual Kodik resume behavior is not confirmed and device playback is deferred |
+| Player progress telemetry is accepted only from iframe and trusted origin | Wrapper checks iframe source and HTTPS trusted host; parses time, duration, seek, pause, start and end events | Website route validates iframe source/origin and uses the same Kodik event protocol | PASS | Protocol/code evidence documented; playback integration not device-tested |
+| Local progress and remote sync are saved with throttling and completion handling | `AnimeDetailViewModel.recordPlaybackSnapshot`; 5-second local delta threshold, remote sync throttle, completion on explicit end event; existing repository persistence | Website has its own playback-progress local-storage implementation and API progress sync | PASS | Code-level; end-to-end device and cross-client synchronization deferred |
+| Fullscreen and orientation/back handling | `KodikEmbedWebView` uses `WebChromeClient`, custom fullscreen dialog, sensor landscape, restores previous orientation and handles Back | Existing web iframe supports fullscreen | PASS | Code-level; physical device QA deferred |
+| Player navigation is constrained to trusted HTTPS hosts; no unsafe file/content access | WebView settings disable file/content access, mixed content, multi-window and JS auto-window; URL policy checks trusted hosts | Website `/api/kodik` validates player URL host/protocol | PASS | Security/code evidence; device QA deferred |
+
+### Resume contract clarification
+
+The original title-screen specification explicitly requires the existing embedded WebView player; no native player replacement is needed. Android currently uses the same `start_from` parameter as the website. The website implementation itself includes the comment “Kodik may ignore start_from on some player versions”, so the parameter's existence is not sufficient to claim reliable resume. This remains PARTIAL until behavior is confirmed through an authorized playback test or a reliable upstream contract; no website changes were made during this inspection.
+
+### Related unresolved integration items
+
+- Season/season-number metadata and season selector support: mobile catalog/API contract is still not verified. The website Kodik API currently exposes season arrays only for its WorldArt-import path; the Android DTO currently consumes flat source episode lists. This must be assessed against original requirements and actual catalog records before adding an Android season UI or changing backend behavior.
+- This inspection was read-only in the website repository. No website files, migrations, deployment, user-facing behavior, or design were changed.
