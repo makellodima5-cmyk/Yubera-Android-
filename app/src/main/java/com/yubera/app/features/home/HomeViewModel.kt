@@ -115,16 +115,8 @@ class HomeViewModel @Inject constructor(
             val release = anime.airedOn?.toReleaseDate()
             release != null && !release.isBefore(earliestReleaseDate) && !release.isAfter(today)
         }.sortedWith(compareByDescending<AnimeCatalogItem> { it.airedOn }.thenByDescending { it.rating ?: 0.0 }).take(20)
-        val announcements = catalog.filter { anime ->
-            val status = anime.status.lowercase(Locale.ROOT)
-            status.contains("анонс") || status.contains("upcoming") || status.contains("not yet aired") ||
-                (anime.airedOn?.toReleaseDate()?.isAfter(today) == true)
-        }.take(12)
-        val ongoing = catalog.filter { anime ->
-            val status = anime.status.lowercase(Locale.ROOT)
-            status.contains("ongoing") || status.contains("онгоинг") || status.contains("выходит") ||
-                (anime.nextEpisodeAt?.isNotBlank() == true && (anime.episodesAired ?: 0) < anime.episodes)
-        }.take(20)
+        val announcements = catalog.filter { isHomeAnnouncement(it, today) }.take(12)
+        val ongoing = catalog.filter(::isHomeOngoing).take(20)
         HomeUiState(
             continueWatching = continueList,
             recommended = selectedRecommendations,
@@ -167,6 +159,18 @@ class HomeViewModel @Inject constructor(
     }
 }
 
+
+internal fun isHomeAnnouncement(anime: AnimeCatalogItem, today: LocalDate): Boolean {
+    val status = anime.status.lowercase(Locale.ROOT)
+    return listOf("анонс", "upcoming", "planned", "not yet aired").any(status::contains) ||
+        (anime.airedOn?.toReleaseDate()?.isAfter(today) == true)
+}
+
+internal fun isHomeOngoing(anime: AnimeCatalogItem): Boolean {
+    val status = anime.status.lowercase(Locale.ROOT)
+    return listOf("ongoing", "airing", "онгоинг", "выходит", "currently airing").any(status::contains) ||
+        (anime.nextEpisodeAt?.isNotBlank() == true && (anime.episodesAired ?: 0) < anime.episodes)
+}
 
 internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: AnimeProgressEntity): Boolean {
     val episodeNumber = progress.episodeNumber ?: return false
