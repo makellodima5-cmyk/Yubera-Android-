@@ -191,6 +191,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Full article detail if already cached | `observeNewsArticle`, `refreshArticle`, Room | PASS | Cached body renders immediately; detail refresh is on demand, not in feed list. |
 | External URLs from HTML safe and accessible | PR changes in `RemoteNewsRepository.kt`, `NewsDetailScreen.kt`, tests | PASS | Preserves validated HTTPS links, explicit chooser action. |
 | Shikimori feed payload size bounded/validated | `ShikimoriNewsPayloadLimitInterceptor.kt`, live sample `shikimori-news-payload-sample.md` | PASS (bounded) | Three-page sample measured 571,164 UTF-8 bytes; 250,000/page cap (750,003 max incl. probe). API includes bodies; field projection ignored; summaries persisted and media not prefetched. |
+| Article-detail bookmark failure is reported without an uncaught ViewModel coroutine exception | `NewsDetailViewModel.toggleBookmark`, `NewsDetailViewModelTest` | PASS | Save/delete failures are caught and surfaced through the existing detail error state; tests cover failure and successful save. |
 | Bookmarks update local list and persist offline | Room bookmark DAO, NewsScreen | PASS | Separate table and Flow. |
 | Back navigation restores feed context | Shared NewsViewModel scoped to News back stack | PASS | Feed state remains on original nav stack. |
 | Visual reference matching | Compose code only | NOT VERIFIED | No screenshot comparison. |
