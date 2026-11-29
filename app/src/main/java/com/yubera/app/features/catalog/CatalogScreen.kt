@@ -214,7 +214,7 @@ private fun CatalogFilterToggle(
 ) {
     val shape = RoundedCornerShape(12.dp)
     val background by animateColorAsState(
-        targetValue = if (opened) YuberaPrimary.copy(alpha = 0.18f) else YuberaSurface,
+        targetValue = if (opened) YuberaPrimary.copy(alpha = 0.18f) else YuberaSurfaceSecondary,
         animationSpec = if (motionAllowed) tween(180) else snap(),
         label = "filter-toggle-background"
     )
