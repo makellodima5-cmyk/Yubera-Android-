@@ -81,7 +81,7 @@ class CatalogFilterSortTest {
     @Test
     fun catalogCardMetadataOmitsUnavailableFieldsAndSeparators() {
         assertEquals("TV · 2002 · 12 сер.", catalogCardMetadata(titles.first()))
-        val missing = anime("missing", "No metadata", "", 0, 0.0, emptyList(), "", "", "")
+        val missing = anime("missing", "No metadata", "", 0, 0.0, emptyList(), "", "", "").copy(episodes = 0)
         assertEquals("", catalogCardMetadata(missing))
     }
 
