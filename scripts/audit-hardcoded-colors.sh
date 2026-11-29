@@ -3,8 +3,7 @@ set -euo pipefail
 
 OUTPUT="${RUNNER_TEMP:-/tmp}/yubera-hardcoded-colors.txt"
 ROOT="app/src/main"
-
-PATTERN='Color[[:space:]]*\([[:space:]]*0x[[:xdigit:]]{6,8}[[:space:]]*\)|Color\.(White|Black|Red|Green|Blue|Yellow|Gray|LightGray|DarkGray|Cyan|Magenta)\b|#[[:xdigit:]]{6,8}\b'
+PATTERN='Color[[:space:]]*\([[:space:]]*0x[[:xdigit:]]{6,8}[[:space:]]*\)|Color\.(White|Black|Red|Green|Blue|Yellow|Gray|LightGray|DarkGray|Cyan|Magenta|Transparent|Unspecified|WHITE|BLACK|RED|GREEN|BLUE|YELLOW|GRAY|LTGRAY|DKGRAY|CYAN|MAGENTA)\b|#[[:xdigit:]]{6,8}\b|android\.graphics\.Color\.[A-Z_]+' 
 
 : > "$OUTPUT"
 while IFS= read -r -d '' file; do
