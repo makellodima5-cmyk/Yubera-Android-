@@ -1,6 +1,6 @@
 # Stage 1–3: atomic specification compliance matrix
 
-Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 443 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
+Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 451 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -56,7 +56,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 4 | Title | 106 | 51 | 46 | 5 |
 | 5 | Catalog | 136 | 34 | 32 | 2 |
 | 6 | Home | 108 | 41 | 39 | 2 |
-| 7 | Registration | 81 | 7 | 7 | 0 |
+| 7 | Registration | 81 | 15 | 14 | 1 |
 | 8 | Vertical Logo | 47 | 10 | 6 | 4 |
 | 9 | Telegram Login | 81 | 10 | 9 | 1 |
 | 10 | Welcome/Login | 75 | 26 | 24 | 2 |
@@ -64,7 +64,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 12 | Filter Overlay | 61 | 29 | 28 | 1 |
 | 13 | Splash | 62 | 18 | 16 | 2 |
 | 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **443** | **412** | **31** |
+| **Total** | **14 original documents** | **1,534** | **451** | **419** | **32** |
 
 This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
 
@@ -347,6 +347,14 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | No email/password or extra auth inputs | Auth screen code | PASS | No additional inputs. |
 | Existing Telegram flow used, no new endpoint | `AuthViewModel.createAuthorizationUrl("register")` | PASS | Reuses existing auth URL. |
 | Low-height registration content remains accessible by scrolling | `RegistrationScreen.kt`, `BoxWithConstraints`, `verticalScroll` | PASS | Content can exceed compact viewport without being clipped. |
+| Registration background is the shared static login asset with adaptive crop | `RegistrationScreen` | PASS | Same `yubera_login_background`; `ContentScale.Crop`; no animation attached to background. |
+| Vertical logo uses existing brand asset with sign above wordmark | `RegistrationScreen` | PASS | Existing vertical logo resource; Fit scaling. |
+| Registration heading has no explanatory subtitle | `RegistrationScreen` | PASS | Only heading text shown in the CTA column. |
+| Primary CTA has exact label, Telegram-blue styling, white plane icon, and 58dp height | `TelegramActionButton` | PASS | Icon/label are centered as one Row; no “via Telegram” label. |
+| Rapid registration taps are guarded while external auth is launching | `RegistrationScreen.launching` | PASS | CTA disabled while launching; state resets on lifecycle resume or launch failure. |
+| “Или войти” link has a 48dp minimum touch height and routes to Telegram sign-in | `RegistrationLink`, `AuthNavHost` | PASS | Registration route points directly to SignIn; not Welcome. |
+| Auth navigation Back/pop behavior returns to prior flow destination | `AuthNavHost` | PASS | Navigation stack uses popBackStack and launchSingleTop. |
+| Registration visual reference match across compact phone sizes | Source only | NOT VERIFIED | Render/screenshot QA deferred per user instruction.
 
 ## 8. Vertical logo
 
