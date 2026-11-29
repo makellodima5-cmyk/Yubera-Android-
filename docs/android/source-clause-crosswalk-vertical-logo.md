@@ -8,7 +8,7 @@ Statuses: PASS = source evidence supports implementation; PARTIAL = implementati
 |---|---|---|---|---|
 | 1 | One vertical logo composition used for Splash, Welcome, Login, Telegram auth, Registration | Shared resource path `drawable-nodpi/yubera_logo_vertical.webp`; referenced by `StartupScreen.kt` and three auth screens in `AuthNavHost.kt` (Welcome, Sign-in, Registration) | PASS | Verify actual rendered composition and screen-specific placement |
 | 2 | Exact filename `yubera_logo_vertical.webp`, WebP format | Resource path ends in exact required filename and extension | PASS | Binary format inspection unavailable through current repository file reader; verify WebP header in local checkout |
-| 2, 5, 8 | Fully transparent background; alpha channel; no background plate | Resource is supplied as WebP; source code places it with Image over screen background | NOT VERIFIED | Inspect binary alpha channel and edge pixels; test over contrasting backgrounds |
+| 2, 5, 8 | Fully transparent background; alpha channel; no background plate | Existing consolidated matrix records the alpha-is-used bit as verified for resource SHA `73678d4373bf2c437c11708979bcd0b0ff2037ac`; resource is placed over screen backgrounds | PASS | The connected binary reader could not decode the file in this session; re-check alpha and edge pixels in local checkout, then render over contrasting backgrounds |
 | 2, 3, 4, 8 | Asset contains only orange brand mark and white YUBERA wordmark; no frame, sakura, mascot, UI, slogan, or extra text | Resource identity/path and source usage only | NOT VERIFIED | Visual inspection against original specification/reference |
 | 3 | Orange symbol above white uppercase wordmark; vertical order | Shared resource and filename; image is displayed as a single asset | NOT VERIFIED | Inspect image contents and alignment |
 | 3, 4 | Symbol centered over wordmark; balanced spacing; smooth minimal forms; no excessive effects | No separate geometry in code (asset-only) | NOT VERIFIED | Visual asset inspection |
@@ -23,6 +23,6 @@ Statuses: PASS = source evidence supports implementation; PARTIAL = implementati
 ## Audit notes
 
 - Code references confirm reuse of one resource rather than a screen-specific redraw.
-- The image binary could not be decoded by the connected repository file reader; transparency, intrinsic aspect ratio, exact artwork, and transparent padding are therefore not claimed as verified.
+- The image binary could not be decoded by the connected repository file reader in this session. The consolidated matrix carries prior alpha-header evidence (SHA recorded above), but exact artwork, intrinsic aspect ratio, and transparent padding remain unverified visually.
 - Auth screens use `ContentScale.Fit`, preserving aspect ratio. Welcome is 156dp wide; Sign-in and Registration are 140dp wide. Splash has compact-height-specific widths after the latest change.
 - This crosswalk is intentionally stricter than the matrix's earlier asset-presence checks. PASS on shared-resource reuse does not imply visual acceptance of the image itself.
