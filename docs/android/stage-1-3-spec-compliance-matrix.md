@@ -1463,24 +1463,24 @@ Original `YUBERA_TelegramLoginScreen_TZ.txt` was read directly from `Архив 
 
 ## Source-line traceability — phase 1 inventory (all 14 originals)
 
-The original TXT archive is the authoritative source. Local line counting identified **1,533 lines with conventional bullet/numbered markers plus one arrow-marked Registration navigation line = 1,534 source bullet/numbered/action lines**. The original matrix reported 1,534. The table below records each original document's full source line range, bullet/action-line count and the supplemental atomized criterion ID group. It is a traceability index, not yet a one-row-per-source-bullet status mapping: compound source bullets and requirement-bearing paragraphs still need exact line-to-criterion mapping in phase 2.
+The original TXT archive is the authoritative source. A repeatable line count using conventional bullet and numbered-list markers identified **1,534 source bullet/numbered lines**. Counts below are computed directly from the UTF-8 source files with the same regex across all 14 documents. The table below records each original document's full source line range, bullet/action-line count and the supplemental atomized criterion ID group. It is a traceability index, not yet a one-row-per-source-bullet status mapping: compound source bullets and requirement-bearing paragraphs still need exact line-to-criterion mapping in phase 2.
 
-| Document # | Original source | Source lines | Bullet/numbered/action lines | Supplemental criterion IDs |
-|---:|---|---|---:|---|
-| 1 | `YUBERA_Android_Profile_TZ.txt` | 11–521 | 314 | PROF-01–60 |
-| 2 | `YUBERA_Profile_Edit_TZ.txt` | 4–74 | 57 | EDIT-01–49 |
-| 3 | `YUBERA_logo_header_spec.txt` | 3–46 | 28 | HLOGO-01–20 |
-| 4 | `YUBERA_ТЗ_Экран_тайтла.txt` | 3–255 | 101 | TITLE-01–58 |
-| 5 | `ТЗ_Каталог_Yubera.txt` | 4–229 | 132 | CAT-01–40 |
-| 6 | `YUBERA_HomeScreen_TZ.txt` | 4–143 | 100 | HOME-01–66 |
-| 7 | `YUBERA_RegistrationScreen_TZ.txt` | 3–174 | 82 | REGISTER-01–27 |
-| 8 | `YUBERA_Logo_Vertical_TZ.txt` | 3–103 | 47 | VLOGO-01–16 |
-| 9 | `YUBERA_TelegramLoginScreen_TZ.txt` | 3–183 | 82 | TGLOGIN-01–30 |
-| 10 | `YUBERA_LoginScreen_TZ.txt` | 3–195 | 78 | WELCOME-01–28; SIGNIN-01–24 |
-| 11 | `YUBERA_Android_News_TZ.txt` | 4–332 | 218 | NEWS-01–72 |
-| 12 | `YUBERA_ТЗ_Панель_фильтров.txt` | 3–191 | 66 | FLT-01–46 |
-| 13 | `YUBERA_SplashScreen_TZ.txt` | 3–166 | 62 | SPLASH-01–22 |
-| 14 | `YUBERA_MySection_and_GlobalColor_TZ.txt` | 4–206 | 166 | MY-01–50; COLOR-01–25 |
+| Document # | Original source | Total source lines | Bullet/numbered/action lines (regex-counted) | Supplemental criterion IDs |
+|---:|---|---:|---:|---|
+| 1 | `YUBERA_Android_Profile_TZ.txt` | 521 | 314 | PROF-01–60 |
+| 2 | `YUBERA_Profile_Edit_TZ.txt` | 74 | 58 | EDIT-01–49 |
+| 3 | `YUBERA_logo_header_spec.txt` | 46 | 28 | HLOGO-01–20 |
+| 4 | `YUBERA_ТЗ_Экран_тайтла.txt` | 255 | 106 | TITLE-01–58 |
+| 5 | `ТЗ_Каталог_Yubera.txt` | 229 | 136 | CAT-01–40 |
+| 6 | `YUBERA_HomeScreen_TZ.txt` | 143 | 108 | HOME-01–66 |
+| 7 | `YUBERA_RegistrationScreen_TZ.txt` | 174 | 81 | REGISTER-01–27 |
+| 8 | `YUBERA_Logo_Vertical_TZ.txt` | 103 | 47 | VLOGO-01–16 |
+| 9 | `YUBERA_TelegramLoginScreen_TZ.txt` | 183 | 81 | TGLOGIN-01–30 |
+| 10 | `YUBERA_LoginScreen_TZ.txt` | 195 | 75 | WELCOME-01–28; SIGNIN-01–24 |
+| 11 | `YUBERA_Android_News_TZ.txt` | 332 | 223 | NEWS-01–72 |
+| 12 | `YUBERA_ТЗ_Панель_фильтров.txt` | 191 | 61 | FLT-01–46 |
+| 13 | `YUBERA_SplashScreen_TZ.txt` | 166 | 62 | SPLASH-01–22 |
+| 14 | `YUBERA_MySection_and_GlobalColor_TZ.txt` | 206 | 154 | MY-01–50; COLOR-01–25 |
 
 ### Coverage summary
 
@@ -1498,3 +1498,8 @@ A programmatic row count of the matrix found that the earlier summary table was 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
 
 Source review found the screen exposed the error state but did not offer a visible retry action, despite the ViewModel already having `refresh()`. Added a compact `Повторить` button in the empty-catalog error state. It disables while refresh is running and changes its label to `Загрузка…`. This is isolated to the error state; cached catalog content and normal screen layout are unchanged. CI is required to validate the change.
+
+
+## Source-inventory correction — per-document counts (2026-11-29)
+
+The earlier supplemental trace table had several incorrect per-document counts despite the total remaining 1,534. It has been replaced with exact source line counts and marker counts: Profile Edit 58; Title 106; Catalog 136; Home 108; Registration 81; Telegram Login 81; Welcome/Login 75; News 223; Filter Overlay 61; My/Global Color 154. The corrected total remains 1,534. This is inventory accounting only and does not claim complete line-to-criterion mapping.
