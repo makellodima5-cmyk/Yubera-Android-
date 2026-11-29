@@ -54,7 +54,10 @@ class AnimeEpisodeNotificationDaoTest {
             assertEquals(0, dao.observeUnreadDeliveredCount("account-a").first())
 
             // Reading or delivering one account's notification must not mutate another account's row.
-            assertNull(dao.getByEpisode("account-b", "anime-42", 13))
+            val otherAccount = dao.getByEpisode("account-b", "anime-42", 12)
+            assertNotNull(otherAccount)
+            assertNull(otherAccount?.deliveredAtEpochMillis)
+            assertNull(otherAccount?.readAtEpochMillis)
             assertEquals(0, dao.observeUnreadDeliveredCount("account-b").first())
         } finally {
             database.close()
