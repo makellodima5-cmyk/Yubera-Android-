@@ -156,8 +156,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
                                         }
                                     )
                                     when (delivery) {
-                                        EpisodeNotificationDeliveryResult.DELIVERED,
-                                        EpisodeNotificationDeliveryResult.NOT_ELIGIBLE -> Unit
+                                        EpisodeNotificationDeliveryResult.DELIVERED -> Unit
                                         EpisodeNotificationDeliveryResult.SESSION_CHANGED ->
                                             throw ActiveAccountChangedException()
                                         EpisodeNotificationDeliveryResult.SYSTEM_UNAVAILABLE ->
