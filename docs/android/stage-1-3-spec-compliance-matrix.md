@@ -70,6 +70,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | App version shown from BuildConfig | `ProfileScreen.kt` | PASS | Uses `BuildConfig.VERSION_NAME`. |
 | Re-select Profile tab resets scroll | `AppNavHost.kt` profile reset nonce, `ProfileScreen.kt:75` | PASS | Code-level route/reset evidence. |
 | Offline/error/loading/empty states | `ProfileScreen.kt`, `ProfileViewModel.kt` | PASS | Cache-first state, retry and empty/error presentation implemented; runtime network matrix deferred. |
+| Cached community profile is isolated per account and cleared on account switch/logout | `SettingsViewModel`, `ProfileAccountScopePolicy`, `ProfileAccountScopePolicyTest` | PASS | Prevents stale previous-account profile data from remaining visible when the current account has no cache or refresh fails. |
 | No admin panel/links/buttons on profile page | `ProfileScreen.kt` and profile route | PASS | Profile itself has no admin panel; admin frame editing is separately entitlement-gated. |
 | Mobile no clipping/no whole-page horizontal scroll | Compose scroll/layout source | NOT VERIFIED | Requires visual tests across device widths; phone QA deferred. |
 
