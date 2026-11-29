@@ -216,6 +216,40 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Refresh/cache/runtime behavior | `HomeViewModel.refresh`, `CatalogRepository` | PASS | Refresh is stale-cache aware; cached catalog remains visible with explicit offline error when refresh fails. |
 | Reduce Motion | `rememberSystemAnimationsEnabled` | PASS | Home uses shared observer. |
 | Visual adaptation and no clipping | Compose code only | NOT VERIFIED | No visual/device evidence. |
+| Header logo is centered and notification bell is on right with unread indicator | `HomeScreen.kt` | PASS | Shared horizontal logo and unread red dot. |
+| Recommendation carousel contains up to five titles and stable daily selection | `HomeRecommendationPolicy`, `HomeViewModel`, settings snapshot | PASS | Selects 5 from ranked pool, stored locally for 24 hours. |
+| Recommendation center card is active/larger, side cards smaller/tilted | `HomeScreen.kt` | PASS | Center determined by viewport; scale/rotation/alpha/offset animate. |
+| Recommendation carousel snaps to center and has position dots | `HomeScreen.kt` | PASS | Center snap fling and active orange dot. |
+| Recommended card uses anime screenshot/still when available | `HomeComponents.kt` | PASS | First screenshot original URL, then banner/poster fallback. |
+| Recommended card shows label, title, genres, and Play action | `RecommendedCard` | PASS | Source inspected. |
+| Recommendations infer genre preferences only from completed episodes | `HomeRecommendationPolicy.kt` | PASS | Completion policy is used to derive watched genres. |
+| Recommendations exclude fully completed titles but retain ongoing titles | `HomeRecommendationPolicy`, tests | PASS | Completed non-ongoing titles excluded; ongoing/upcoming not falsely completed. |
+| New user receives general starter recommendations | `HomeRecommendationPolicy` | PASS | Empty genre history falls back to highest-rated available titles. |
+| Recommendation rotation is local and no more frequent than 24 hours | `HomeViewModel`, `UserSettings` | PASS | Cached IDs and timestamp; no server request for rotation. |
+| Continue Watching section has title and See All action | `HomeScreen.kt` | PASS | Opens category route. |
+| Continue Watching cards are horizontal with poster and centered Play overlay | `HomeProgressCard` | PASS | Poster area and center play glyph. |
+| Continue Watching cards show title, season/episode, voice, progress, and time when available | `HomeProgressCard` | PASS | Optional season/voice/time; progress bar. |
+| Continue Watching contains only unfinished episodes/titles and excludes completed items | `isContinueWatchingEligible`, tests | PASS | Handles episode-completion threshold and fully completed title. |
+| Continue Watching restores saved episode and preferred voice where available | `HomeScreen`, `PlayerViewModel` | PASS | Opens saved episode; player reads persisted preferred source. |
+| Popular section has themed icon and See All | `HomeSectionHeader`, `HomeScreen` | PASS | Header icon and category route. |
+| Popular section is limited to 20 and rating strictly greater than 8.5 | `HomeViewModel` | PASS | Filter `>8.5`, sorted rating/title, take 20. |
+| Popular cards show rating/age badges and title on bottom gradient | `HomeAnimeTile` | PASS | Optional rating/age; title over gradient. |
+| New releases section has themed icon, See All, and cards | `HomeScreen`, `HomeSectionHeader` | PASS | Category route. |
+| New releases use 365-day date window | `HomeViewModel` | PASS | Date window anchored to current date. |
+| Announcements section has themed icon and See All | `HomeScreen` | PASS | Category route. |
+| Announcement cards are wider and show poster/banner, title, and announcement badge | `HomeAnnouncementTile` | PASS | 320dp horizontal card with `Анонс` pill. |
+| Announcement cards show rating and age only when values exist | `HomeAnnouncementTile` | PASS | Added optional badges; no fabricated placeholders. |
+| Ongoing section has themed icon and See All | `HomeScreen`, `HomeSectionHeader` | PASS | Category route. |
+| Ongoing includes ongoing/airing status and next-episode metadata | `isHomeOngoing`, `HomeCategoryPolicyTest` | PASS | Added `airing/currently airing` status matching and metadata fallback. |
+| Ongoing cards use standard poster, rating/age, and title format | `HomeAnimeTile` | PASS | Shared tile. |
+| Random title selects only available Kodik titles and opens detail | `HomeScreen` | PASS | Filters `kodikAvailable == true`; no selection animation. |
+| Random action displays cube/random accent and `Подобрать тайтл` label | `HomeScreen` | PASS | Casino/dice icon, title and subtitle. |
+| Collections button opens collections route with correct label/subtitle | `HomeScreen` | PASS | `Подборки` / `Тематические коллекции`. |
+| See All routes exist for Continue, Popular, New, Announcements, Ongoing | `HomeCategoryScreen`, `AppNavHost` | PASS | Category screens use appropriate lists and card type. |
+| Home preserves vertical scroll state when returning | `LazyColumn` default remembered state, navigation | PASS | Source-level state; runtime route behavior covered by navigation tests. |
+| Lazy lists defer image loading and keep card placeholders | `LazyColumn`, `LazyRow`, `AnimeImage` | PASS | Coil and lazy list source. |
+| Empty/error states are handled without removing cached catalog | `HomeViewModel`, `HomeScreen` | PASS | Empty recommendation/continue states and refresh error message. |
+| Home vertical layout and carousel/card clipping across phone sizes | Compose source only | NOT VERIFIED | No screenshot/layout test at multiple viewport sizes. |
 
 ## 7. Registration
 
