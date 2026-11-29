@@ -1,5 +1,7 @@
 package com.yubera.app.core.startup
 
+import android.content.res.Configuration
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,7 +26,7 @@ class StartupScreenCompactHeightTest {
     fun initializingSplashFits320And360DpViewports() {
         listOf(320, 360).forEach { heightDp ->
             composeRule.setContent {
-                val configuration = LocalConfiguration.current.copy(screenHeightDp = heightDp)
+                val configuration = Configuration(LocalConfiguration.current).apply { screenHeightDp = heightDp }
                 CompositionLocalProvider(LocalConfiguration provides configuration) {
                     Box(Modifier.fillMaxWidth().height(heightDp.dp).testTag("splash_viewport")) {
                         StartupScreen(
