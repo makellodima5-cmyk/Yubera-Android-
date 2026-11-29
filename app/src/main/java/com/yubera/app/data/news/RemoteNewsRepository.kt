@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.json.JSONArray
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi, private val newsDao: NewsDao, private val bookmarkDao: NewsBookmarkDao) : NewsRepository {
  private val feedRefreshMutex = Mutex()
@@ -92,12 +93,13 @@ internal fun extractNewsVideoUrls(raw: String): List<String> {
         .map { it.groupValues[1].replace("http://", "https://").trimEnd('.', ',', ')', ']', '"', '\'') }
         .mapNotNull { url -> newsYoutubeVideoId(url)?.let { id -> "https://www.youtube.com/watch?v=$id" } }
         .distinct()
+        .toList()
 }
 
 internal fun extractNewsVideoUrl(raw: String): String? = extractNewsVideoUrls(raw).firstOrNull()
 
 private fun encodeNewsVideoUrls(raw: String): String? =
-    extractNewsVideoUrls(raw).takeIf { it.isNotEmpty() }?.let { JSONArray(it).toString() }
+    extractNewsVideoUrls(raw).takeIf { it.isNotEmpty() }?.let { Json.encodeToString(it) }
 
 internal fun newsYoutubeVideoId(value: String): String? {
     val uri = runCatching { java.net.URI(value.trim()) }.getOrNull() ?: return null
