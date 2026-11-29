@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.test.boundsInRoot
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -47,7 +45,7 @@ class StartupScreenCompactHeightTest {
             val logo = composeRule.onNodeWithTag("splash_logo").fetchSemanticsNode().boundsInRoot
             val spinner = composeRule.onNodeWithTag("splash_loading_indicator").fetchSemanticsNode().boundsInRoot
 
-            assertTrue("Splash viewport should be $heightDp dp high", viewport.height >= heightDp * composeRule.density - 1f)
+            assertTrue("Splash viewport should be $heightDp dp high", viewport.height >= heightDp.toFloat() * composeRule.density.density - 1f)
             assertTrue("Logo is clipped on $heightDp dp viewport: $logo vs $viewport", logo.top >= viewport.top && logo.bottom <= viewport.bottom)
             assertTrue("Loading indicator is clipped on $heightDp dp viewport: $spinner vs $viewport", spinner.top >= viewport.top && spinner.bottom <= viewport.bottom)
         }
