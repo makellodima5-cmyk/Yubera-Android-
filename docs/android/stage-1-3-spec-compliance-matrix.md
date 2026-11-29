@@ -390,6 +390,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Sign-in screen has static background, vertical logo, and heading | `AuthSignInScreen` | PASS | Shared resources. |
 | Telegram sign-in button is full-width, blue, and contains white plane icon | `TelegramActionButton`, `TelegramPlane` | PASS | Button style and icon source. |
 | Registration link appears below CTA and routes to Register | `AuthSignInScreen`, `AuthNavHost` | PASS | Correct route. |
+| Registration “Or sign in” returns to existing sign-in route without stacking duplicate routes | `AuthNavHost` | PASS | Pops to Sign-in when present; otherwise navigates from Welcome. |
 | Back arrow returns to Welcome | `AuthNavHost` | PASS | Pop navigation. |
 | Registration screen has static background, vertical logo, and heading | `RegistrationScreen` | PASS | Shared resources. |
 | Registration CTA is full-width Telegram-blue and has white plane icon | `TelegramActionButton`, `TelegramPlane` | PASS | Shared CTA. |
