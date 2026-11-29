@@ -204,6 +204,27 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Filter open/close motion honours Reduce Motion | `rememberSystemAnimationsEnabled` | PASS | Enter/exit transitions disabled for reduced motion. |
 | Press-scale feedback updates live for system Reduce Motion and snaps when motion is disabled | `YuberaPressMotion.kt`, `rememberSystemAnimationsEnabled` | PASS | Replaced one-time scale read with reactive observer for animator/transition/window scales. |
 | Filter visual quality on multiple screen widths | No render evidence | NOT VERIFIED | Device QA deferred. |
+| Catalog header has centered horizontal logo and notification button | `CatalogScreen.kt` | PASS | Shared header component and notification route. |
+| Search field is in upper catalog area with filter button inside search block | `CatalogScreen.kt` | PASS | Search and filter toggle adjacent in same row. |
+| Grid has exactly two columns on phone and symmetric side margins | `LazyVerticalGrid`, `GridCells.Fixed(2)` | PASS | Fixed two columns; grid padding and spacing. |
+| Poster aspect ratio is vertical and image is not stretched | `PosterCard` | PASS | `.68` ratio and `ContentScale.Crop`. |
+| Title is below poster, not overlaid on image | `PosterCard` | PASS | Separate Text after poster Box. |
+| Metadata below title includes only available type/year/episode count | `catalogCardMetadata`, test | PASS | Added formatter and test for missing values. |
+| Rating badge is top-left and uses title data only | `PosterCard` | PASS | Optional value; no fabricated score. |
+| Age badge is top-right and hidden when blank or missing | `PosterCard` | PASS | Blank age strings are now omitted. |
+| Poster and title card width matches grid cell | `contentPadding`, `homeAnimeTileWidthDp` | PASS | Width formula matches 12dp grid padding and 12dp inter-column spacing. |
+| 50 titles per page and last page may contain fewer | `CatalogPaginationPolicy`, tests | PASS | 50-item policy tests. |
+| Pagination displays current/available pages compactly without nonexistent pages | `PaginationNumbers`, `CatalogPaginationPolicy` | PASS | Page count drives number list and ellipses. |
+| Previous/next and page-number selection work | `CatalogScreen` | PASS | Bounds checked and page scroll reset. |
+| Search is limited to catalog titles and uses existing local search policy | `CatalogViewModel`, `CatalogSortOrder` | PASS | No remote search call; title variants include Russian/English/original. |
+| Search supports keyboard-layout correction and deterministic priority | `searchVariants`, `searchPriority`, tests | PASS | Existing tests cover keyboard-layout correction and sort order. |
+| Filter toggle is integrated in search row | `CatalogScreen` | PASS | Filter button part of search row. |
+| Entire catalog card opens matching anime detail | `PosterCard`, `CatalogScreen` callback | PASS | Passes clicked `AnimeCatalogItem`. |
+| Returning from title preserves catalog page and grid scroll | `rememberSaveable page`, `rememberLazyGridState`, Nav back stack | PASS | Code-level state retention. |
+| Catalog tab reselect resets to page 1 and list top | `AppNavHost resetKey`, `CatalogScreen` | PASS | Reset callback clears query/sort/filter and scroll. |
+| Loading, empty catalog, empty search, and refresh error are distinct | `CatalogScreen`, `CatalogViewModel` | PASS | Added loading indicator and separate empty/error messages. |
+| Catalog posters are lazily loaded with placeholder and error fallback | `PosterCard`, Coil | PASS | Placeholder initial, poster image if available. |
+| Adaptive width/font-scale visual clipping across supported devices | Source only | NOT VERIFIED | No screenshot/layout tests across viewport and font-scale matrix. |
 
 ## 6. Home
 
