@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
 
 class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi, private val newsDao: NewsDao, private val bookmarkDao: NewsBookmarkDao) : NewsRepository {
  private val feedRefreshMutex = Mutex()
@@ -65,7 +66,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
    if (found.isEmpty()) return@withLock
    val rows = found.values.map { topic ->
     val text = cleanText(topic.body.orEmpty()); val previous = newsDao.getById(topic.id)
-    NewsArticleEntity(topic.id, topic.topicTitle.trim(), text.take(MAX_SUMMARY), topic.createdAt, topic.commentsCount?.coerceAtLeast(0) ?: 0, topic.user?.nickname.orEmpty(), topic.linked?.russian?.takeIf(String::isNotBlank) ?: topic.linked?.name, NewsCategory.classify(topic.topicTitle, text).name, sourceUrl(topic.id), imageFrom(topic.body.orEmpty()) ?: previous?.imageUrl, extractNewsVideoUrl(topic.body.orEmpty()) ?: previous?.videoUrl, previous?.bodyText, topic.linkedId ?: topic.linked?.id ?: previous?.linkedAnimeId, previous?.lastFetchedAtEpochMillis, now, isInFeed = true)
+    NewsArticleEntity(topic.id, topic.topicTitle.trim(), text.take(MAX_SUMMARY), topic.createdAt, topic.commentsCount?.coerceAtLeast(0) ?: 0, topic.user?.nickname.orEmpty(), topic.linked?.russian?.takeIf(String::isNotBlank) ?: topic.linked?.name, NewsCategory.classify(topic.topicTitle, text).name, sourceUrl(topic.id), imageFrom(topic.body.orEmpty()) ?: previous?.imageUrl, extractNewsVideoUrl(topic.body.orEmpty()) ?: previous?.videoUrl, previous?.bodyText, topic.linkedId ?: topic.linked?.id ?: previous?.linkedAnimeId, previous?.lastFetchedAtEpochMillis, now, isInFeed = true, videoUrlsJson = encodeNewsVideoUrls(topic.body.orEmpty()) ?: previous?.videoUrlsJson)
    }
    newsDao.replaceFeed(rows)
   }
@@ -75,7 +76,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
    val cached = newsDao.getById(articleId); val now = System.currentTimeMillis()
    if (cached?.bodyText?.isNotBlank() == true && cached.lastFetchedAtEpochMillis?.let { now - it < ARTICLE_TTL } == true) return@withLock
    val remote = api.getTopic(articleId); val text = cleanText(remote.body.orEmpty()).take(MAX_BODY); val raw = remote.body.orEmpty()
-   newsDao.upsert(NewsArticleEntity(remote.id, remote.topicTitle.ifBlank { cached?.title.orEmpty() }, text.take(MAX_SUMMARY).ifBlank { cached?.summary.orEmpty() }, remote.createdAt.ifBlank { cached?.createdAt.orEmpty() }, remote.commentsCount?.coerceAtLeast(0) ?: cached?.commentsCount ?: 0, remote.user?.nickname?.takeIf(String::isNotBlank) ?: cached?.authorName.orEmpty(), remote.linked?.russian?.takeIf(String::isNotBlank) ?: remote.linked?.name ?: cached?.linkedTitle, NewsCategory.classify(remote.topicTitle, text).name, sourceUrl(remote.id), imageFrom(raw) ?: cached?.imageUrl, extractNewsVideoUrl(raw) ?: cached?.videoUrl, text.ifBlank { cached?.bodyText }, remote.linkedId ?: remote.linked?.id ?: cached?.linkedAnimeId, now, cached?.feedFetchedAtEpochMillis, cached?.isInFeed ?: false))
+   newsDao.upsert(NewsArticleEntity(remote.id, remote.topicTitle.ifBlank { cached?.title.orEmpty() }, text.take(MAX_SUMMARY).ifBlank { cached?.summary.orEmpty() }, remote.createdAt.ifBlank { cached?.createdAt.orEmpty() }, remote.commentsCount?.coerceAtLeast(0) ?: cached?.commentsCount ?: 0, remote.user?.nickname?.takeIf(String::isNotBlank) ?: cached?.authorName.orEmpty(), remote.linked?.russian?.takeIf(String::isNotBlank) ?: remote.linked?.name ?: cached?.linkedTitle, NewsCategory.classify(remote.topicTitle, text).name, sourceUrl(remote.id), imageFrom(raw) ?: cached?.imageUrl, extractNewsVideoUrl(raw) ?: cached?.videoUrl, text.ifBlank { cached?.bodyText }, remote.linkedId ?: remote.linked?.id ?: cached?.linkedAnimeId, now, cached?.feedFetchedAtEpochMillis, cached?.isInFeed ?: false, encodeNewsVideoUrls(raw) ?: cached?.videoUrlsJson))
   }
  }
  private fun sourceUrl(id: Long) = "https://shikimori.one/forum/news/" + id
@@ -85,8 +86,38 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
  companion object { const val PAGE_SIZE = 30; const val MAX_PAGES = 3; const val MAX_SUMMARY = 600; const val MAX_BODY = 40000; const val FEED_TTL = 30 * 60 * 1000L; const val ARTICLE_TTL = 24 * 60 * 60 * 1000L }
 }
 
-internal fun extractNewsVideoUrl(raw: String): String? = Regex("""(?i)(https?://(?:www\.)?(?:youtube\.com/(?:watch\?v=[^\s&<>]+|embed/[^\s?<>]+)|youtu\.be/[^\s?<>]+))""").find(raw)?.groupValues?.getOrNull(1)?.replace("http://", "https://")?.trimEnd('.', ',', ')', ']')
+internal fun extractNewsVideoUrls(raw: String): List<String> {
+    val regex = Regex("""(?i)(https?://(?:www\\.)?(?:youtube\\.com/(?:watch\\?v=[^\\s&<>]+|embed/[^\\s?<>]+|shorts/[^\\s?<>]+)|youtu\\.be/[^\\s?<>]+))""")
+    return regex.findAll(raw)
+        .map { it.groupValues[1].replace("http://", "https://").trimEnd('.', ',', ')', ']') }
+        .mapNotNull { url -> newsYoutubeVideoId(url)?.let { id -> "https://www.youtube.com/watch?v=$id" } }
+        .distinct()
+}
 
+internal fun extractNewsVideoUrl(raw: String): String? = extractNewsVideoUrls(raw).firstOrNull()
+
+private fun encodeNewsVideoUrls(raw: String): String? =
+    extractNewsVideoUrls(raw).takeIf { it.isNotEmpty() }?.let { JSONArray(it).toString() }
+
+internal fun newsYoutubeVideoId(value: String): String? {
+    val uri = runCatching { java.net.URI(value.trim()) }.getOrNull() ?: return null
+    if (!uri.scheme.equals("https", true) && !uri.scheme.equals("http", true)) return null
+    if (uri.rawUserInfo != null || (uri.port != -1 && uri.port != 80 && uri.port != 443)) return null
+    val host = uri.host?.lowercase() ?: return null
+    val id = when (host) {
+        "youtu.be" -> uri.path?.trim('/')?.split('/')?.firstOrNull()
+        "youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com" -> {
+            val segments = uri.path?.trim('/')?.split('/').orEmpty()
+            when (segments.firstOrNull()) {
+                "watch" -> uri.rawQuery?.split('&')?.firstOrNull { it.startsWith("v=") }?.substringAfter("v=")
+                "embed", "shorts" -> segments.getOrNull(1)
+                else -> null
+            }
+        }
+        else -> null
+    }
+    return id?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
+}
 
 /**
  * Converts Shikimori HTML snippets into compact plain text without Android APIs.
