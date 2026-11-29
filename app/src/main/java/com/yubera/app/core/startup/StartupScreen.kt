@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -49,6 +50,26 @@ fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayMillis:Lon
             onReady()
         }
     }
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val compact = screenHeightDp <= 360
+    val logoWidth = when {
+        screenHeightDp <= 320 -> 125.dp
+        screenHeightDp <= 360 -> 145.dp
+        else -> 190.dp
+    }
+    val logoMaxHeight = when {
+        screenHeightDp <= 320 -> 147.dp
+        screenHeightDp <= 360 -> 172.dp
+        else -> 270.dp
+    }
+    val topOffset = when {
+        screenHeightDp <= 320 -> heightFraction(.18f)
+        screenHeightDp <= 360 -> heightFraction(.22f)
+        else -> heightFraction(.36f)
+    }
+    val logoSpacer = if (compact) 12.dp else 30.dp
+    val indicatorSize = if (compact) 36.dp else 42.dp
+
     val reduceMotion = !rememberSystemAnimationsEnabled()
     val transition = if (reduceMotion) null else rememberInfiniteTransition(label = "splash")
     val wave = transition?.animateFloat(
@@ -63,21 +84,26 @@ fun StartupScreen(state:StartupUiState,onRetry:()->Unit,minimumDisplayMillis:Lon
         animationSpec = infiniteRepeatable(tween(1_050, easing = LinearEasing)),
         label = "spinner"
     )?.value ?: 0f
-    Box(Modifier.fillMaxSize().background(YuberaBackground)) {
+    Box(Modifier.fillMaxSize().background(YuberaBackground).testTag("splash_content")) {
         Image(painterResource(R.drawable.yubera_splash_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color.Transparent,YuberaBackground.copy(.12f),YuberaBackground.copy(.28f),Color.Transparent))))
         if(!reduceMotion) SplashWaves(wave)
         Column(
-            Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(top=heightFraction(.36f)),
+            Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(top=topOffset),
             horizontalAlignment=Alignment.CenterHorizontally
         ) {
-            Image(painterResource(R.drawable.yubera_logo_vertical),"YUBERA",Modifier.width(190.dp),contentScale=ContentScale.Fit)
-            Spacer(Modifier.height(30.dp))
+            Image(
+                painterResource(R.drawable.yubera_logo_vertical),
+                "YUBERA",
+                Modifier.width(logoWidth).heightIn(max=logoMaxHeight).testTag("splash_logo"),
+                contentScale=ContentScale.Fit
+            )
+            Spacer(Modifier.height(logoSpacer))
             when(state) {
                 StartupUiState.Initializing,is StartupUiState.Ready -> {
                     val spinnerTrackColor=YuberaMuted.copy(.34f)
                     val spinnerAccentColor=YuberaPrimary
-                    Canvas(Modifier.size(42.dp)) {
+                    Canvas(Modifier.size(indicatorSize).testTag("splash_loading_indicator")) {
                         drawCircle(spinnerTrackColor,style=Stroke(width=2.8.dp.toPx()))
                         drawArc(
                             spinnerAccentColor,
