@@ -200,13 +200,13 @@ This distribution is a **progress indicator only**. It does not imply each origi
 |---|---|---|---|
 | Header back action and YUBERA logo | `AnimeDetailScreen.kt` | PASS | Shared logo component. |
 | Main poster/title/status/year/episode/genres and action controls | `TitleHero`, `AnimeDetailScreen` | PASS | Data-bound to catalog model. |
-| Season/season-number metadata, when available from the source | `AnimeCatalogItem`, `AnimeCatalogDto`, mobile catalog contract | NOT VERIFIED | The Yubera mobile DTO omits season metadata. Shikimori's upstream model has a season label, but it is not an ordinal season number; backend/mobile-contract availability and semantics must be confirmed before mapping. See upstream model: https://github.com/shikimori/shikimori/blob/master/app/models/anime.rb. |
+| Season/season-number display on anime detail | User scope decision (2026-11-29) | OUT OF SCOPE BY USER DECISION | Do not show a season label/badge and do not add a player season chooser. Preserve existing seasonNumber only in sync records. |
 | Favorite and Watch Later actions | `AnimeDetailViewModel` and local library repo | PASS | Local library state. |
 | Subscription for ongoing titles | `AnimeDetailScreen`, `AnimeDetailViewModel`, local library repository | PASS | Subscription is limited to ongoing title controls. |
 | Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity.voiceId`, Room migration 14→15, `AnimeDetailViewModel`, `EpisodeNotificationWorker` | PASS | The selected Kodik source ID is persisted locally; the worker uses only that source's episode list and never falls back to another voice. Tests cover exact voice selection and watermark reset on voice change. |
 | Episode notifications use only actual episode numbers from selected Kodik voice (no fabricated gaps) | `EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes`, `EpisodeNotificationWorker`, `EpisodeNotificationPolicyTest` | PASS | Added gap-safe selection; missing/duplicate numbers are not synthesized, and baseline/source selection are tested. |
 | Non-positive episode numbers are ignored by notification selection | `EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes`; `EpisodeNotificationPolicyTest.releasedEpisodePolicyIgnoresNonPositiveNumbersAndDeduplicates` | PASS | Positive-number guard added; regression test covers negative/zero, duplicates, and sorted actual episodes. |
-| Worker end-to-end delivery/retry/permission/account-switch scenarios are covered by integration tests | `EpisodeNotificationWorker` code, policy tests | NOT VERIFIED | Policy tests exist, but full worker delivery/retry integration scenarios are not automated yet. |
+| Worker orchestration for notification delivery/retry/permission/account-switch has automated test coverage | `EpisodeNotificationDelivery.kt`, `EpisodeNotificationDeliveryTest.kt`, `EpisodeNotificationWorker.kt`, DAO instrumentation | PARTIAL | Added deterministic tests for delivery ordering, permission loss, account change during the permission gate, and send failure/retry before marking delivered. The full CoroutineWorker/WorkManager + Android NotificationManager end-to-end path is still not exercised. |
 | Community and personal rating controls | `RatingSection`, `AnimeDetailViewModel` | PASS | API-backed rating state. |
 | Description expands based on actual visual overflow | `onTextLayout.hasVisualOverflow` | PASS | Replaced fixed character-count heuristic. |
 | Screenshots horizontal and open larger viewer | `FrameViewer` in `AnimeDetailScreen` | PASS | Up to 10 screenshots. |
@@ -631,11 +631,11 @@ The user clarified the intended player architecture: Android embeds the existing
 
 ### Resume contract clarification
 
-The original title-screen specification explicitly requires the existing embedded WebView player; no native player replacement is needed. Android currently uses the same `start_from` parameter as the website. The website implementation itself includes the comment “Kodik may ignore start_from on some player versions”, so the parameter's existence is not sufficient to claim reliable resume. This remains PARTIAL until behavior is confirmed through an authorized playback test or a reliable upstream contract; no website changes were made during this inspection.
+The original title-screen specification explicitly requires the existing embedded WebView player; no native player replacement is needed. Android restores saved progress and passes it through `start_from` seconds, matching the existing website route. This is PASS at source/integration level. The website notes that Kodik may ignore `start_from` on some player versions; the user will verify real playback/resume on a physical phone during final acceptance. No website changes were made during this inspection.
 
 ### Related unresolved integration items
 
-- Season/season-number metadata and season selector support: mobile catalog/API contract is still not verified. The website Kodik API currently exposes season arrays only for its WorldArt-import path; the Android DTO currently consumes flat source episode lists. This must be assessed against original requirements and actual catalog records before adding an Android season UI or changing backend behavior.
+- Season UI is explicitly out of scope by user decision. Do not add an anime-detail season badge or a player season selector; do not infer ordinals. Preserve existing progress/library sync seasonNumber fields only.
 - This inspection was read-only in the website repository. No website files, migrations, deployment, user-facing behavior, or design were changed.
 
 
@@ -1494,7 +1494,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
-A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **634 unique IDs: 586 PASS, 4 PARTIAL, 43 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 633 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
+A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **634 unique IDs: 586 PASS, 5 PARTIAL, 42 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 633 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
 
 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
@@ -1797,14 +1797,14 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 634 unique criterion IDs (586 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 634 unique criterion IDs (586 PASS, 5 PARTIAL, 42 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
 
 ### Reconciled atomic criteria count
 
-The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **634 unique IDs: 586 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 633 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **634 unique IDs: 586 PASS, 5 PARTIAL, 42 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 633 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
 
 ### Targeted re-audit and remediations
 
@@ -1825,7 +1825,7 @@ The previous document mixed summary tables, supplemental checklists and repeated
 ### Remaining non-code proof boundaries
 
 1. **Season UI:** out of scope by explicit user decision. No season label/badge on the anime information screen and no season selector in the player. Do not infer ordinals. Preserve existing positive `seasonNumber` values only in progress/library synchronization.
-2. **Kodik resume:** Android passes saved unfinished position through `buildKodikResumeUrl(...)`, generating `start_from` seconds in the iframe URL. Unit tests verify URL construction and preservation/replacement of parameters. This proves parameter construction, not that every deployed Kodik player version honors the parameter. Keep actual playback resume acceptance unverified until playback can be checked.
+2. **Kodik resume:** source-level behavior is PASS: Android passes saved unfinished position through `buildKodikResumeUrl(...)` using `start_from` seconds, and the connected website route uses the same parameter. Real provider playback/resume remains the user's final physical-phone acceptance check.
 3. **Notifications:** the worker itself has account/token change guards, subscription and global setting checks, Android notification permission/channel checks, source-specific episode polling, retry behavior, insert-if-new delivery bookkeeping, and only advances the watermark after notification delivery. Current automated tests cover policy functions (permission gate, baseline, watermark, stale responses, voice-specific actual episode numbers, invalid numbers/deduplication), but do not execute WorkManager/NotificationManager end-to-end. The integration-test gap remains NOT VERIFIED.
 4. **Visual assets:** horizontal/vertical WebP alpha flags and file format are source/binary verified. The logo/background content's visual comparison, crops, rendered contrast and actual on-device positioning remain unverified pending image rendering/screenshot QA.
 5. **Physical phone acceptance:** intentionally left for the user, as instructed. CI emulators are not physical-device QA and do not replace it.
