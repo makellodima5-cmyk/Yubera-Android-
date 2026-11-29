@@ -59,6 +59,8 @@ import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.data.auth.YuberaCommunityPerson
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 
 private enum class FriendsTab(val label: String, val direction: String?) {
     FOLLOWING("Подписки", null),
@@ -83,6 +85,7 @@ fun FriendsScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var mutationUserId by remember { mutableStateOf<String?>(null) }
     var requestNonce by remember { mutableStateOf(0) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val people = remember { mutableStateListOf<YuberaCommunityPerson>() }
 
     suspend fun fetchFirstPage(search: String) {
@@ -257,13 +260,13 @@ fun FriendsScreen(
                         canToggle = searchMode || tab == FriendsTab.FOLLOWERS,
                         busy = mutationUserId == person.id,
                         onClick = { onProfileClick(person.id) },
-                        onFollow = { onClickSuspend { toggleFollow(person) } }
+                        onFollow = { scope.launch { toggleFollow(person) } }
                     )
                 }
                 if (hasMore) {
                     item {
                         OutlinedButton(
-                            onClick = { onClickSuspend { loadMore() } },
+                            onClick = { scope.launch { loadMore() } },
                             enabled = !loadingMore,
                             modifier = Modifier.fillMaxWidth(),
                             border = BorderStroke(1.dp, YuberaPrimary)
@@ -336,10 +339,3 @@ private fun FriendPersonCard(
     }
 }
 
-@Composable
-private fun onClickSuspend(block: suspend () -> Unit) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    // Button callbacks can be invoked from the row action without leaking a coroutine.
-    val action = remember(block) { { scope.launch { block() } } }
-    action()
-}
