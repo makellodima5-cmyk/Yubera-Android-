@@ -137,7 +137,9 @@ data class YuberaProfileUpdateRequest(
 @Serializable
 data class YuberaProfileUpdateResponse(
     val ok: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val id: String? = null,
+    val following: Boolean? = null
 )
 
 
@@ -158,7 +160,7 @@ data class YuberaCommunityPerson(
     val telegram_photo_url: String? = null,
     val bio: String? = null,
     val avatar_frame: String? = null,
-    val is_following: Int = 0,
+    val is_following: Boolean = false,
     val created_at: String? = null
 ) {
     val displayName: String
@@ -170,7 +172,8 @@ data class YuberaCommunityPerson(
 data class YuberaPublicProfileResponse(
     val profile: YuberaCommunityProfile? = null,
     val collections: List<YuberaCollectionSummary> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
+    val isFollowing: Boolean = false
 )
 
 @Serializable
