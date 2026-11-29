@@ -16,6 +16,7 @@ val YuberaBorder:Color @Composable get()=LocalYuberaPalette.current.border
 val YuberaDivider:Color @Composable get()=LocalYuberaPalette.current.divider
 val YuberaCaption:Color @Composable get()=LocalYuberaPalette.current.caption
 val YuberaDisabled:Color @Composable get()=LocalYuberaPalette.current.disabled
+val YuberaPressed=Color(0xFFD85D16)
 val YuberaRed=Color(0xFFFF3B45)
 val YuberaGold=Color(0xFFFFB547)
 val YuberaTelegramBlue=Color(0xFF229ED9)

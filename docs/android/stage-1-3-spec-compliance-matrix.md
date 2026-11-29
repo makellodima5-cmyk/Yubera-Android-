@@ -1327,7 +1327,7 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 
 | ID | Criterion | Evidence | Status |
 |---|---|---|---|
-| MY-01 | Shared horizontal logo centered in header | MyScreen/YuberaLogo | PASS |
+| MY-01 | Shared horizontal logo centered in header | MyScreen header Box: logo aligned Center; notification action aligned CenterEnd | PASS |
 | MY-02 | Notification bell right; unread indicator only when count > 0 | MyScreen | PASS |
 | MY-03 | Title “Моё” large white and left aligned | MyScreen | PASS |
 | MY-04 | Favorites immediately below title and before section tiles | MyScreen order | PASS |
@@ -1388,7 +1388,7 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 | COLOR-04 | Secondary inner surface token #27282E exists and is centralized | YuberaSurfaceSecondary added | PASS |
 | COLOR-05 | Primary orange token #F47724 | DarkPalette | PASS |
 | COLOR-06 | Light accent token #FF9A3D | DarkPalette | PASS |
-| COLOR-07 | Dark pressed orange #D85D16 has a centralized token | Not currently a dark-mode pressed-state token | NOT VERIFIED |
+| COLOR-07 | Dark pressed orange #D85D16 has a centralized token | `YuberaPressed` in Color.kt | PASS |
 | COLOR-08 | Primary text token #F2F2F3 | DarkPalette | PASS |
 | COLOR-09 | Secondary text token #A7A7AD | DarkPalette | PASS |
 | COLOR-10 | Caption/metadata token #8E8E96 | DarkPalette | PASS |
@@ -1405,16 +1405,16 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 | COLOR-21 | No permanent neon/bright purple/blue outlines are part of global palette | DarkPalette | PASS |
 | COLOR-22 | Secondary surface token is applied to an inner catalog control | CatalogFilterToggle | PASS |
 | COLOR-23 | All screen-level hardcoded colors are fully inventoried against tokens | Partial source audit only | NOT VERIFIED |
-| COLOR-24 | Pressed-state orange color behavior is implemented consistently across controls | Scale/ripple currently varies; pressed color token absent | NOT VERIFIED |
+| COLOR-24 | Pressed-state orange color behavior is implemented consistently across controls | `YuberaPressed` is used by Welcome primary CTA and auth links; other screen controls are not yet fully audited | PARTIAL |
 | COLOR-25 | Visual contrast and color appearance validated on physical devices | Source only | NOT VERIFIED |
 
 ### Atomization results
 
 - My: 50 criteria; PASS 46; PARTIAL 1; NOT VERIFIED 3.
-- Color system: 25 criteria; PASS 21; NOT VERIFIED 4.
+- Color system: 25 criteria; PASS 22; PARTIAL 1; NOT VERIFIED 2.
 - **Confirmed extras corrected:** removed unrequested numeric counts from “Watch Later/Subscriptions/History” tiles and removed unrequested type/year metadata from the central favorite card.
 - **Token gap corrected:** added shared secondary surface `#27282E` to Dark/Light palettes and exposed `YuberaSurfaceSecondary`; Catalog filter button now uses this token.
-- Global dark palette base values match the source targets. A complete hardcoded-color inventory, pressed-state color behavior, and physical visual acceptance remain NOT VERIFIED.
+- Global dark palette base values match the source targets. A complete hardcoded-color inventory and physical visual acceptance remain NOT VERIFIED; pressed-state color is implemented for Welcome primary CTA and auth links but consistency across all controls remains PARTIAL.
 
 
 ## Atomic re-check — Telegram sign-in screen specification (document 9)
@@ -1463,7 +1463,7 @@ Original `YUBERA_TelegramLoginScreen_TZ.txt` was read directly from `Архив 
 
 ## Source-line traceability — phase 1 inventory (all 14 originals)
 
-The original TXT archive is the authoritative source. A repeatable line count using conventional bullet and numbered-list markers identified **1,534 source bullet/numbered lines**. Counts below are computed directly from the UTF-8 source files with the same regex across all 14 documents. The table below records each original document's full source line range, bullet/action-line count and the supplemental atomized criterion ID group. It is a traceability index, not yet a one-row-per-source-bullet status mapping: compound source bullets and requirement-bearing paragraphs still need exact line-to-criterion mapping in phase 2.
+The original TXT archive is the authoritative source. A repeatable line count using conventional bullet and numbered-list markers identified **1,534 source bullet/numbered lines**. Counts below are computed directly from the UTF-8 source files with the same regex across all 14 documents. The table below records source line ranges, bullet/action-line counts and supplemental criterion groups. **Grouped source-line mappings are now present for all 14 documents.** Phase 2 remains incomplete: compound source clauses still need to be split into atomic requirements and individually status/evidence-mapped.
 
 | Document # | Original source | Total source lines | Bullet/numbered/action lines (regex-counted) | Supplemental criterion IDs |
 |---:|---|---:|---:|---|
@@ -1485,7 +1485,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Supplemental criteria currently created: **633** — **583 PASS, 4 PARTIAL, 46 NOT VERIFIED** (source-code evidence only; visual/device checks are deferred).
+- Supplemental criteria currently created: **633** — **584 PASS, 5 PARTIAL, 44 NOT VERIFIED** (source-code evidence only; visual/device checks are deferred).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
@@ -1654,29 +1654,29 @@ The following grouped mappings were added from the exact original UTF-8 TXT sour
 
 | Source lines | Source section / requirement group | Criteria |
 |---:|---|---|
-| 3–12 | Purpose and list of app sections using the shared horizontal logo | HLOGO-01–HLOGO-04 |
-| 14–21 | Placement in shared header, horizontal center alignment, sign left and wordmark right, balance with edge controls | HLOGO-05–HLOGO-10 |
-| 23–30 | No overlap with controls; bell may be present on Home; logo remains centered when bell is absent | HLOGO-05–HLOGO-12 |
-| 32–38 | Responsive dimensions, readable mobile size, preserve aspect ratio, no cropping, maximum-width handling | HLOGO-13–HLOGO-17 |
-| 40–46 | Orange sign, white wordmark, transparent background, one shared asset and placement rule | HLOGO-18–HLOGO-20 |
+| 3–12 | Asset identity, WebP/alpha, horizontal sign/wordmark composition, no background, no distortion | HLOGO-01–HLOGO-07 |
+| 14–21 | Main-section usage and dedicated-logo exception | HLOGO-09–HLOGO-15 |
+| 23–30 | Header placement, horizontal center and balance with side controls | HLOGO-08, HLOGO-14 |
+| 32–38 | Adaptive size, readable mobile scale, aspect ratio, no crop, max-width | HLOGO-05, HLOGO-06, HLOGO-16, HLOGO-17, HLOGO-19 |
+| 40–46 | Brand colors, transparency, shared asset, scope boundary | HLOGO-18, HLOGO-20 |
 
 ### Document 4 — Title detail / embedded player
 
 | Source lines | Source section / requirement group | Criteria |
 |---:|---|---|
-| 3–10 | Scope: open selected title from any section; data is tied to the selected title; no unrelated page design | TITLE-01–TITLE-04 |
-| 11–24 | Dark theme, no decorative background, neutral surfaces, orange accents, restrained styling | TITLE-05–TITLE-10 |
-| 26–33 | Top panel, Back and shared logo, header behavior | TITLE-11–TITLE-14 |
-| 34–83 | Main title block: poster, title text, badges, metadata and layout | TITLE-15–TITLE-25 |
-| 84–99 | Aggregate and user rating display and missing-value handling | TITLE-26–TITLE-30 |
-| 100–110 | Description, collapsed/expanded behavior and text handling | TITLE-31–TITLE-35 |
-| 111–121 | Anime screenshots strip and enlarged viewing | TITLE-36–TITLE-40 |
-| 122–156 | Embedded player, anime/trailer modes, episode/voice selection and playback UI constraints | TITLE-41–TITLE-50 |
-| 157–173 | Similar titles and navigation | TITLE-51–TITLE-54 |
-| 174–197 | Comments, input, list, likes and deleting own comments | TITLE-55–TITLE-58 |
-| 198–215 | Acceptance-summary order and section composition | TITLE-11–TITLE-58 (summary trace) |
-| 216–230 | Missing data and error states | TITLE-31–TITLE-50 |
-| 231–244 | Responsive behavior and scrolling | TITLE-05–TITLE-58 (layout trace) |
+| 3–10 | Scope: selected-title route and title-specific data; no unrelated page design | TITLE-01 |
+| 11–24 | Dark theme, no decorative background, neutral surfaces, orange accents, restrained styling | TITLE-02–TITLE-04 |
+| 26–33 | Top panel, Back, shared logo, return navigation | TITLE-05–TITLE-07 |
+| 34–83 | Hero block, poster/title/badges/metadata, available status data and actions | TITLE-08–TITLE-20 |
+| 84–99 | Aggregate/user rating, ten-star scale, saving and error/loading states | TITLE-21–TITLE-24 |
+| 100–110 | Description presence, preview and expand/collapse | TITLE-25–TITLE-27 |
+| 111–121 | Title-specific screenshots strip and enlarged viewer | TITLE-28–TITLE-30 |
+| 122–156 | Video visibility/modes, voice/episode selection, playback/progress/resume and player contract | TITLE-31–TITLE-42 |
+| 157–173 | Similar titles, policy and navigation | TITLE-43–TITLE-46 |
+| 174–197 | Comments, input/list, likes, owner actions, loading and paging | TITLE-47–TITLE-54 |
+| 198–215 | Acceptance-summary order and section composition | TITLE-01–TITLE-54 (summary trace) |
+| 216–230 | Missing-data and loading/error states | TITLE-55–TITLE-56 |
+| 231–244 | Responsive behavior and scrolling | TITLE-57–TITLE-58 |
 | 245–255 | Explicit out-of-scope boundaries | TITLE-01–TITLE-58 (scope guard) |
 
 Player contract note: Android intentionally embeds the website player through WebView. Website-side resume/telemetry contract is still NOT VERIFIED because the website source repository is not currently available in the connected GitHub access.
@@ -1685,32 +1685,32 @@ Player contract note: Android intentionally embeds the website player through We
 
 | Source lines | Source section / requirement group | Criteria |
 |---:|---|---|
-| 3–9 | Purpose, entry routes and reuse of existing registration/auth logic | REGISTER-01–REGISTER-03 |
-| 10–22 | Existing background asset, no replacement/redesign, responsive crop, UI separate from background | REGISTER-04–REGISTER-06 |
-| 23–34 | Smartphone-only composition, dark palette, Telegram-blue primary action, no extra login fields/providers | REGISTER-07–REGISTER-10 |
-| 35–44 | Vertical brand sign and logo asset usage | REGISTER-11–REGISTER-13 |
-| 45–52 | White uppercase wordmark, centered, readable scale | REGISTER-14–REGISTER-16 |
-| 53–59 | Exact heading «Регистрация», centered, no extra subtitle | REGISTER-17–REGISTER-19 |
-| 60–76 | Single CTA, exact label, Telegram-blue, white text/icon, group alignment, rounded shape, adaptive height | REGISTER-20–REGISTER-23 |
-| 77–85 | Compact «Или войти» link, muted prefix, orange underlined action, navigation | REGISTER-24–REGISTER-26 |
-| 87–103 | Welcome/Login and Telegram sign-in route behavior, existing auth logic, Back | REGISTER-01–REGISTER-03, REGISTER-24–REGISTER-27 |
-| 104–117 | Static background, subtle press/transition feedback, reduced-motion behavior | REGISTER-08–REGISTER-10, REGISTER-25–REGISTER-27 |
-| 118–130 | Safe areas, compact-screen adaptation, touch target and accessibility labels | REGISTER-09–REGISTER-10, REGISTER-26–REGISTER-27 |
-| 131–142 | Existing loading/error states only; no new auth state or backend logic | REGISTER-02–REGISTER-03, REGISTER-27 |
-| 143–166 | Acceptance checklist | REGISTER-01–REGISTER-27 |
+| 3–9 | Purpose, entry routes and reuse of existing registration/auth logic | REGISTER-13–REGISTER-15, REGISTER-24 |
+| 10–22 | Existing background asset, no replacement/redesign, responsive crop, UI separate from background | REGISTER-01, REGISTER-02, REGISTER-19, REGISTER-25, REGISTER-27 |
+| 23–34 | Smartphone-only composition, dark palette, Telegram-blue primary action, no extra login fields/providers | REGISTER-06, REGISTER-07, REGISTER-22 |
+| 35–44 | Vertical brand sign and logo asset usage | REGISTER-03, REGISTER-26 |
+| 45–52 | White uppercase wordmark, centered, readable scale | REGISTER-03, REGISTER-26 |
+| 53–59 | Exact heading «Регистрация», centered, no extra subtitle | REGISTER-04, REGISTER-05 |
+| 60–76 | Single CTA, exact label, Telegram-blue, white text/icon, group alignment, rounded shape, adaptive height | REGISTER-07–REGISTER-10, REGISTER-15–REGISTER-18 |
+| 77–85 | Compact «Или войти» link, muted prefix, orange underlined action, navigation | REGISTER-11–REGISTER-12 |
+| 87–103 | Welcome/Login and Telegram sign-in route behavior, existing auth logic, Back | REGISTER-12–REGISTER-15, REGISTER-24 |
+| 104–117 | Static background, subtle press/transition feedback, reduced-motion behavior | REGISTER-19–REGISTER-20 |
+| 118–130 | Safe areas, compact-screen adaptation, touch target and accessibility labels | REGISTER-21, REGISTER-27 |
+| 131–142 | Existing loading/error states only; no new auth state or backend logic | REGISTER-16–REGISTER-18, REGISTER-23 |
+| 143–166 | Acceptance checklist | REGISTER-01–REGISTER-24 |
 | 167–174 | Implementation boundary and no extra fields/actions | REGISTER-01–REGISTER-27 (scope guard) |
 
 ### Document 8 — Vertical logo
 
 | Source lines | Source section / requirement group | Criteria |
 |---:|---|---|
-| 3–14 | Purpose, intended Android screens and second-logo-version boundary | VLOGO-01–VLOGO-03 |
-| 15–24 | Exact asset name, WebP format, alpha transparency, no background/frame/decor/UI/slogan | VLOGO-04–VLOGO-07 |
-| 25–35 | Orange sign above white wordmark; centered geometry, spacing and composition | VLOGO-08–VLOGO-10 |
-| 36–46 | Brand colors, clean minimal style, smooth geometry and legibility on dark surfaces | VLOGO-11–VLOGO-13 |
-| 47–59 | Transparency, dark-background validation, proportional scaling and no crop/distortion | VLOGO-14–VLOGO-16 |
-| 60–73 | Responsive sizing and screen-specific logo size guidance | VLOGO-14–VLOGO-16 |
-| 74–81 | Variant rules and reuse boundary | VLOGO-01–VLOGO-16 |
+| 3–14 | Purpose, intended Android screens and second-logo-version boundary | VLOGO-09–VLOGO-14 |
+| 15–24 | Exact asset name, WebP format, alpha transparency, no background/frame/decor/UI/slogan | VLOGO-01–VLOGO-05 |
+| 25–35 | Orange sign above white wordmark; centered geometry, spacing and composition | VLOGO-06–VLOGO-08 |
+| 36–46 | Brand colors, clean minimal style, smooth geometry and legibility on dark surfaces | VLOGO-06, VLOGO-07, VLOGO-16 |
+| 47–59 | Transparency, dark-background validation, proportional scaling and no crop/distortion | VLOGO-03–VLOGO-05, VLOGO-15–VLOGO-16 |
+| 60–73 | Responsive sizing and screen-specific logo size guidance | VLOGO-15–VLOGO-16 |
+| 74–81 | Variant rules and reuse boundary | VLOGO-09–VLOGO-14 |
 | 82–103 | Acceptance criteria and implementation principle | VLOGO-01–VLOGO-16 (summary trace) |
 
 ### Document 9 — Telegram Login
@@ -1736,18 +1736,18 @@ Player contract note: Android intentionally embeds the website player through We
 | Source lines | Source section / requirement group | Criteria |
 |---:|---|---|
 | 3–11 | Purpose, UI-over-background asset contract, no duplicated background decorations | WELCOME-01–WELCOME-04 |
-| 12–27 | Background asset, static/crop behavior and composition boundary | WELCOME-05–WELCOME-08 |
-| 28–40 | Dark palette, restrained style, smartphone composition | WELCOME-09–WELCOME-12 |
-| 41–52 | Logo/sign placement and shared asset | WELCOME-13–WELCOME-16 |
-| 53–61 | White centered YUBERA wordmark | WELCOME-17–WELCOME-19 |
-| 62–71 | Slogan/subtitle content, placement and style | WELCOME-20–WELCOME-22 |
-| 72–86 | Primary «Войти» CTA visual, icon, label and responsive dimensions | WELCOME-23–WELCOME-25 |
-| 87–100 | Secondary «Регистрация» CTA, visual hierarchy and route | WELCOME-26–WELCOME-28 |
-| 101–125 | Smartphone layout, positioning, safe areas and responsive constraints | WELCOME-09–WELCOME-28 |
-| 126–143 | Press feedback and reduced-motion behavior | WELCOME-23–WELCOME-28 |
-| 144–154 | CTA navigation and existing auth flow boundary | WELCOME-23–WELCOME-28 |
-| 155–165 | Accessibility, touch and performance requirements | WELCOME-09–WELCOME-28 |
-| 166–189 | Acceptance checklist | WELCOME-01–WELCOME-28 (summary trace) |
+| 12–27 | Background asset, static/crop behavior and composition boundary | WELCOME-01–WELCOME-03, WELCOME-22, WELCOME-26–WELCOME-27 |
+| 28–40 | Dark palette, restrained style, smartphone composition | WELCOME-04, WELCOME-15–WELCOME-18 |
+| 41–52 | Logo/sign placement and shared asset | WELCOME-05–WELCOME-07 |
+| 53–61 | White centered YUBERA wordmark | WELCOME-05–WELCOME-07 |
+| 62–71 | Slogan/subtitle content, placement and style | WELCOME-08–WELCOME-09 |
+| 72–86 | Primary «Войти» CTA visual, icon, label and responsive dimensions | WELCOME-10–WELCOME-12, WELCOME-15, WELCOME-23–WELCOME-24 |
+| 87–100 | Secondary «Регистрация» CTA, visual hierarchy and route | WELCOME-13–WELCOME-15, WELCOME-20 |
+| 101–125 | Smartphone layout, positioning, safe areas and responsive constraints | WELCOME-16–WELCOME-18, WELCOME-26–WELCOME-28 |
+| 126–143 | Press feedback and reduced-motion behavior | WELCOME-23–WELCOME-24 |
+| 144–154 | CTA navigation and existing auth flow boundary | WELCOME-19–WELCOME-21 |
+| 155–165 | Accessibility, touch and performance requirements | WELCOME-17–WELCOME-18, WELCOME-25 |
+| 166–189 | Acceptance checklist | WELCOME-01–WELCOME-25 (summary trace) |
 | 190–195 | Implementation boundary | WELCOME-01–WELCOME-28 (scope guard) |
 
 ### Document 13 — Splash Screen
@@ -1755,14 +1755,14 @@ Player contract note: Android intentionally embeds the website player through We
 | Source lines | Source section / requirement group | Criteria |
 |---:|---|---|
 | 3–10 | Splash purpose, reference-based composition and phone adaptation | SPLASH-01–SPLASH-03 |
-| 11–22 | Full-screen portrait composition, dark palette, anime/sakura atmosphere and no extra UI | SPLASH-04–SPLASH-06 |
-| 23–41 | Background characters, background crop, contrast layer and composition | SPLASH-07–SPLASH-09 |
-| 42–54 | Orange logo, centered white wordmark, separate UI elements and hierarchy | SPLASH-10–SPLASH-12 |
-| 55–65 | Circular spinner, smooth continuous rotation, no numeric percentage | SPLASH-13–SPLASH-15 |
-| 66–85 | Minimum 3-second display, readiness condition, no artificial delay beyond minimum, smooth exit and timing origin | SPLASH-16–SPLASH-18 |
-| 87–112 | Animated lower orange curves, moving light highlight, restrained base line, smooth frame-rate-independent animation | SPLASH-19–SPLASH-21 |
-| 114–129 | Performance, reduced motion, flicker, system bars and cutouts | SPLASH-04–SPLASH-22 |
-| 130–140 | Responsive portrait layout, proportional positions, safe margins and no clipping | SPLASH-04–SPLASH-22 |
+| 11–22 | Full-screen portrait composition, dark palette, anime/sakura atmosphere and no extra UI | SPLASH-01–SPLASH-04 |
+| 23–41 | Background characters, background crop, contrast layer and composition | SPLASH-05, SPLASH-20 |
+| 42–54 | Orange logo, centered white wordmark, separate UI elements and hierarchy | SPLASH-06–SPLASH-07 |
+| 55–65 | Circular spinner, smooth continuous rotation, no numeric percentage | SPLASH-08–SPLASH-09 |
+| 66–85 | Minimum 3-second display, readiness condition, no artificial delay beyond minimum, smooth exit and timing origin | SPLASH-10–SPLASH-14 |
+| 87–112 | Animated lower orange curves, moving light highlight, restrained base line, smooth frame-rate-independent animation | SPLASH-15–SPLASH-17 |
+| 114–129 | Performance, reduced motion, flicker, system bars and cutouts | SPLASH-18, SPLASH-20–SPLASH-21 |
+| 130–140 | Responsive portrait layout, proportional positions, safe margins and no clipping | SPLASH-20–SPLASH-21 |
 | 141–166 | Acceptance checklist and important boundary notes | SPLASH-01–SPLASH-22 (summary trace) |
 
 ### Document 14 — My section and Global Color
@@ -1771,18 +1771,23 @@ Player contract note: Android intentionally embeds the website player through We
 |---:|---|---|
 | 4–8 | Purpose, shared visual principles and scope | MY-01–MY-50, COLOR-01–COLOR-25 (scope trace) |
 | 9–45 | Global color tokens: background, accent, text, borders, application-wide use | COLOR-01–COLOR-25 |
-| 46–57 | My screen structure, header, title and spacing | MY-01–MY-08 |
-| 58–69 | Favorite carousel placement, central 3D composition, nearby cards and restrained depth | MY-09–MY-16 |
-| 70–77 | Circular navigation and wraparound behavior | MY-17–MY-21 |
-| 78–86 | Animation, rapid gestures and Reduce Motion | MY-22–MY-27 |
-| 87–92 | Title click/navigation and stable ID contract | MY-28–MY-31 |
-| 93–106 | Card geometry, badges, title overlay, heart/remove action, side-card perspective | MY-32–MY-40 |
-| 107–112 | Position indicator behavior and limits | MY-41–MY-43 |
-| 113–139 | Watch Later, Subscriptions and History destination tiles and their content/actions | MY-44–MY-48 |
-| 140–149 | Shared tile surface, hierarchy, tap feedback | MY-44–MY-48 |
-| 150–157 | Shared bottom navigation, active My, reselect reset | MY-49–MY-50 |
-| 158–165 | Smartphone adaptation, safe areas, no clipping and scroll | MY-01–MY-50 |
-| 166–172 | Loading, error, empty, deletion-last-item and poster fallback states | MY-09–MY-48 |
-| 173–182 | Stable IDs, circular calculations, gesture priority, performance and animation completion | MY-17–MY-43 |
-| 183–192 | Explicit exclusions and design guardrails | MY-01–MY-50 (scope guard) |
+| 46–57 | My screen structure, header, title and spacing | MY-01–MY-03 |
+| 58–69 | Favorite carousel placement, central 3D composition, nearby cards and restrained depth | MY-04–MY-11 |
+| 70–77 | Circular navigation and wraparound behavior | MY-12–MY-14 |
+| 78–86 | Animation, rapid gestures and Reduce Motion | MY-09–MY-10, MY-13–MY-14, MY-45–MY-47 |
+| 87–92 | Title click/navigation and stable ID contract | MY-15–MY-16 |
+| 93–106 | Card geometry, badges, title overlay, heart/remove action, side-card perspective | MY-17–MY-30 |
+| 107–112 | Position indicator behavior and limits | MY-31–MY-32 |
+| 113–139 | Watch Later, Subscriptions and History destination tiles and their content/actions | MY-33–MY-40 |
+| 140–149 | Shared tile surface, hierarchy, tap feedback | MY-34–MY-40 |
+| 150–157 | Shared bottom navigation, active My, reselect reset | MY-41–MY-42 |
+| 158–165 | Smartphone adaptation, safe areas, no clipping and scroll | MY-43, MY-49–MY-50 |
+| 166–172 | Loading, error, empty, deletion-last-item and poster fallback states | MY-20–MY-21, MY-24, MY-44 |
+| 173–182 | Stable IDs, circular calculations, gesture priority, performance and animation completion | MY-12–MY-14, MY-45–MY-50 |
+| 183–192 | Explicit exclusions and design guardrails | MY-06, MY-29–MY-31, MY-48 (scope guard) |
 | 193–206 | Acceptance summary and shared color-system requirement | MY-01–MY-50, COLOR-01–COLOR-25 (summary trace) |
+
+
+## My section header correction (2026-11-29)
+
+Code review found the My header logo was positioned in a weighted Row beside the notification control, so it was not horizontally centered as required. Replaced that header with a Box: the horizontal logo is aligned Center and the notification action is aligned CenterEnd. The unread indicator remains conditional. CI is required to validate this change.
