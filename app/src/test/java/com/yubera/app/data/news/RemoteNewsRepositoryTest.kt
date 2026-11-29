@@ -106,6 +106,28 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
+    fun removingBookmarkDeletesBookmarkOnlyCacheButKeepsFeedArticle() = runBlocking {
+        val bookmarkOnly = NewsArticleEntity(
+            id = 301L, title = "Saved only", summary = "Summary", createdAt = "2026-11-28",
+            commentsCount = 0, authorName = "Author", linkedTitle = null, category = "ALL",
+            sourceUrl = "https://shikimori.one/forum/news/301", bodyText = "Offline body", isInFeed = false
+        )
+        val feedArticle = bookmarkOnly.copy(id = 302L, title = "Feed item", sourceUrl = "https://shikimori.one/forum/news/302", isInFeed = true)
+        val api = FakeNewsApi()
+        val bookmarkOnlyDao = FakeNewsDao(bookmarkOnly)
+        val feedDao = FakeNewsDao(feedArticle)
+        val bookmarkOnlyRepository = RemoteNewsRepository(api, bookmarkOnlyDao, RecordingBookmarkDao())
+        val feedRepository = RemoteNewsRepository(api, feedDao, RecordingBookmarkDao())
+
+        bookmarkOnlyRepository.setBookmarked(301L, false)
+        feedRepository.setBookmarked(302L, false)
+
+        assertNull(bookmarkOnlyDao.article.value)
+        assertEquals(302L, feedDao.article.value?.id)
+        assertTrue(feedDao.article.value?.isInFeed == true)
+    }
+
+    @Test
     fun freshCachedFullArticleDoesNotFetchAgain() = runBlocking {
         val now = System.currentTimeMillis()
         val cached = NewsArticleEntity(
@@ -181,7 +203,15 @@ private class FakeNewsDao(initial: NewsArticleEntity?) : NewsDao {
     override suspend fun getLastFetchTime(): Long? = article.value?.feedFetchedAtEpochMillis
     override suspend fun insertAll(items: List<NewsArticleEntity>) { article.value = items.firstOrNull() }
     override suspend fun upsert(item: NewsArticleEntity) { article.value = item }
-    override suspend fun deleteUnbookmarkedOutsideFeed(currentFeedIds: List<Long>) { }
+    override suspend fun markOutsideFeed(currentFeedIds: List<Long>) {
+        article.value = article.value?.let { row -> if (row.id !in currentFeedIds) row.copy(isInFeed = false) else row }
+    }
+    override suspend fun deleteUnbookmarkedOutsideFeed(currentFeedIds: List<Long>) {
+        if (article.value?.id !in currentFeedIds) article.value = null
+    }
+    override suspend fun deleteIfNotInFeedOrBookmarked(articleId: Long) {
+        article.value = article.value?.takeIf { it.id != articleId || it.isInFeed }
+    }
 }
 
 private class FakeBookmarkDao : NewsBookmarkDao {
