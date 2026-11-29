@@ -418,7 +418,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Local search and categories | `NewsViewModel`, `filterNews`/category classifier | PASS | No remote search call. |
 | Manual refresh and background update | `NewsViewModel`, `NewsUpdateWorker` | PASS | Refresh and local worker present. |
 | Offline feed fallback | Room Flow and error state | PASS | Cached feed remains displayed. |
-| Article content fully offline for any bookmarked feed item | `RemoteNewsRepository.setBookmarked`, `refreshArticle`, `NewsViewModel`, `RemoteNewsRepositoryTest` | PASS | Adding a bookmark now fetches and persists the bounded full article first. On fetch failure no offline bookmark is created; UI reports the error. |
+| Bookmark remains available offline when full article fetch fails | `RemoteNewsRepository.setBookmarked`, `NewsDetailScreen`, `RemoteNewsRepositoryTest` | PASS | Local bookmark is persisted from cached feed metadata/summary first; full article fetch is best-effort. Detail falls back to saved summary if body is unavailable. |
 | Full article detail if already cached | `observeNewsArticle`, `refreshArticle`, Room | PASS | Cached body renders immediately; detail refresh is on demand, not in feed list. |
 | External URLs from HTML safe and accessible | PR changes in `RemoteNewsRepository.kt`, `NewsDetailScreen.kt`, tests | PASS | Preserves validated HTTPS links, explicit chooser action. |
 | Shikimori feed payload size bounded/validated | `ShikimoriNewsPayloadLimitInterceptor.kt`, live sample `shikimori-news-payload-sample.md` | PASS (bounded) | Three-page sample measured 571,164 UTF-8 bytes; 250,000/page cap (750,003 max incl. probe). API includes bodies; field projection ignored; summaries persisted and media not prefetched. |
@@ -453,7 +453,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Concurrent feed refreshes are serialized and TTL rechecked inside lock | `RemoteNewsRepository.feedRefreshMutex` | PASS | Prevents manual/worker duplicate page requests. |
 | Concurrent article detail refreshes are serialized and cache freshness rechecked | `RemoteNewsRepository.articleRefreshMutex`, test | PASS | Added concurrent refresh test; full article fetch is deduplicated. |
 | Room migration 15→16 adds feed membership and backfills existing feed rows | `MIGRATION_15_16`, migration test | PASS | Existing feed-fetched rows are marked; detail-only rows remain false. |
-| Bookmark-only cache remains offline-readable with full text | `setBookmarked`, `refreshArticle`, tests | PASS | Full text required before bookmark is stored. |
+| Bookmark-only cache remains offline-readable with saved article text when available | `setBookmarked`, `refreshArticle`, tests | PASS | Full body is saved when fetch succeeds; cached summary/metadata are retained and readable when full-body fetch fails. |
 | Search covers title, summary/body, author, linked title, category keywords | `NewsSearch.kt`, tests | PASS | Local, case-insensitive search. |
 | Search is combined with selected category and works offline | `filterNews`, tests | PASS | Category filtering before local search; saved mode remains independent. |
 | Classification covers announcements, new seasons, industry, events, interviews with confidence fallback | `NewsCategory`, tests | PASS | Weak body-only mentions return ALL. |
