@@ -24,20 +24,20 @@ class AuthEntryRuntimeTest {
     @Test
     fun authScreensScrollOnlyWhenCompactAndKeepActionsReachable() {
         resizeWindow(360, 700)
-        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(0)
+        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(0)
         composeRule.onNodeWithText("Регистрация").assertIsDisplayed()
 
         resizeWindow(360, 320)
-        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
+        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Регистрация").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Регистрация").performClick()
-        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
+        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Зарегистрироваться").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("войти").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("войти").performClick()
-        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
+        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Войти через Telegram").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("зарегистрироваться").performScrollTo().assertIsDisplayed()
     }
