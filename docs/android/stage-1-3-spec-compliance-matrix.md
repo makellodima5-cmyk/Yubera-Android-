@@ -50,9 +50,9 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 
 | Total tracked checks | PASS | PARTIAL | NOT VERIFIED | FAIL | BLOCKED |
 |---:|---:|---:|---:|---:|---:|
-| 1,096 | 1,024 | 6 | 66 | 0 | 0 |
+| 1,096 | 1,022 | 9 | 65 | 0 | 0 |
 
-The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 66 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 6 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, and responsive auth viewport evidence (Welcome, Sign-in, Registration): compact-height runtime behavior is exercised by CI, while large-font-scale and visual/reference acceptance remain incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 65 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 9 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp, but CI #956 is pending and visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
@@ -517,17 +517,17 @@ The 1,096 checks are a consolidated code/evidence checklist, not a complete atom
 | Decorative orange wave/light animation | `SplashWaves` | PASS | Canvas shader implementation present. |
 | Decorative motion disabled under Reduce Motion | Updated branch `StartupScreen.kt` | PASS | Infinite transition is not created when reduceMotion=true. |
 | No blank/black transition frame | `StartupScreen.kt`, `AppNavHost.kt`, emulator navigation tests | PASS | Source keeps the startup surface through ready/navigation; API28/API36 navigation tests; frame-level visual QA deferred. |
-| Visual mascot composition on all screen ratios | Resource and adaptive layout | NOT VERIFIED | No rendered screenshot QA. |
+| Visual mascot composition on all screen ratios | Resource and adaptive layout | PARTIAL | Adaptive compact-height rules and runtime tests for 320dp/360dp added; CI #956 pending. No rendered screenshot QA. |
 | Splash background fills screen with correct resource | `StartupScreen.kt` | PASS | Background resource used. |
-| Splash logo remains centered and sized proportionally | `StartupScreen.kt` | PASS | Vertical logo, fit scaling. |
+| Splash logo remains centered and sized proportionally | `StartupScreen.kt`, `StartupScreenCompactHeightTest` | PARTIAL | Compact sizing rules and runtime tests added; CI #956 pending. Visual confirmation still required. |
 | Splash minimum display duration is at least 3 seconds from first visible frame | `StartupScreen`, coordinator | PASS | Monotonic elapsed time. |
 | Splash waits for startup readiness and does not navigate early | `StartupCoordinator`, `StartupScreen` | PASS | Ready state controls navigation. |
 | Loading indicator remains visible while initialization runs | `StartupScreen` | PASS | Spinner/static reduced-motion indicator. |
 | Wave lines are orange, curved, and placed in lower background | `SplashWaves` | PASS | Canvas path and gradient. |
-| Wave highlight moves along the curve rather than a full-screen animation | `SplashWaves` | PASS | Phase changes horizontal gradient position. |
+| Wave highlight moves along the curve rather than a full-screen animation | `SplashWaves` | PARTIAL | Horizontal gradient phase moves over static Bézier paths; path-distance travel and visual quality not established. |
 | Wave motion is stopped when system Reduce Motion is enabled | `SplashWaves`, animation-scale observer | PASS | No infinite transition when disabled. |
 | Splash remains visible through readiness/navigation without blank frame | `StartupScreen`, `AppNavHost`, runtime tests | PASS | Source and API28/API36 runtime evidence. |
-| Splash wave/logo composition across viewport ratios | Source only | NOT VERIFIED | No screenshot/layout tests for aspect-ratio matrix. |
+| Splash wave/logo composition across viewport ratios | `StartupScreenCompactHeightTest`, source | PARTIAL | 320dp/360dp layout tests added; CI #956 pending. Full screenshot/aspect-ratio matrix remains unverified. |
 
 ## 14. My section and global color system
 
