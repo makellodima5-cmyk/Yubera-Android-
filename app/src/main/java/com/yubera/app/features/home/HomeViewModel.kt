@@ -175,7 +175,7 @@ internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: Anime
     val ongoing = listOf("ongoing", "airing", "онгоинг", "выходит", "анонс", "upcoming", "planned", "not yet aired")
         .any(status::contains)
     if (!ongoing && anime.episodes > 0 && (progress.completedEpisodeNumber ?: 0) >= anime.episodes) return false
-    return (progress.completedEpisodeNumber ?: 0) < episodeNumber
+    return ongoing || (progress.completedEpisodeNumber ?: 0) < episodeNumber
 }
 
 private fun String.toReleaseDate(): LocalDate? {
