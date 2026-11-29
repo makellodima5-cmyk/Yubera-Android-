@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.database.entity.AnimeProgressEntity
+import com.yubera.app.core.ui.theme.YuberaOnAccent
+import com.yubera.app.core.ui.theme.YuberaOverlayStrong
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
