@@ -1087,6 +1087,7 @@ Original `ТЗ_Каталог_Yubera.txt` and `YUBERA_ТЗ_Панель_филь
 | CAT-34 | Catalog tab reselect resets query, filters, page and scroll to start | resetKey + resetCatalog | PASS |
 | CAT-35 | Loading state is distinct from empty results | CatalogScreen | PASS |
 | CAT-36 | Empty search state says no results | CatalogScreen | PASS |
+| CAT-41 | Empty state distinguishes no results from an empty catalog when filters are active and provides a reset action | CatalogScreen `hasActiveFilters`; `CatalogFilterSortTest` | PASS |
 | CAT-37 | Catalog error state and refresh retry exist | CatalogScreen retry button invokes CatalogViewModel.refresh() | PASS |
 | CAT-38 | Posters lazy load with placeholder/error fallback | Coil PosterCard | PASS |
 | CAT-39 | Responsive clipping/font-scale at supported smartphone sizes validated | Source only | NOT VERIFIED |
@@ -1145,7 +1146,7 @@ Original `ТЗ_Каталог_Yubera.txt` and `YUBERA_ТЗ_Панель_филь
 
 ### Atomization results
 
-- Catalog: 40 criteria; PASS 38; NOT VERIFIED 2.
+- Catalog: 41 criteria; PASS 39; NOT VERIFIED 2.
 - Filter overlay: 46 criteria; PASS 42; PARTIAL 1; NOT VERIFIED 3.
 - **Confirmed mismatch corrected:** Catalog had visible sort chips for Rating, Year and Title, which are not requested in the original catalog or filter-overlay specifications. Removed those controls; default catalog order remains API/source order. Existing sort-policy tests remain, but no user-facing sort controls are present.
 - Filter panel expansion is now anchored to its top-right corner (the filter button side) instead of center-scaling. This improves origin alignment, but is still a fade/scale transition rather than the full button-to-panel morph requested by the filter specification; this remains PARTIAL.
@@ -1485,7 +1486,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Supplemental criteria currently created: **633** — **584 PASS, 5 PARTIAL, 44 NOT VERIFIED** (source-code evidence only; visual/device checks are deferred).
+- Supplemental criteria currently created: **634** — **585 PASS, 5 PARTIAL, 44 NOT VERIFIED** (source-code evidence only; visual/device checks are deferred).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
@@ -1795,4 +1796,4 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction note above contains stale supplemental totals. Recounting requirement-ID rows directly from this file gives **633 supplemental criteria: 584 PASS, 5 PARTIAL, 44 NOT VERIFIED, 0 FAIL, 0 BLOCKED**. The 451-check tracked summary table remains a distinct subset (**423 PASS, 28 NOT VERIFIED**) and must not be added to the 633 supplemental register. These counts are source/code audit evidence only; deferred visual, physical-device and external-contract checks remain open. This correction is accounting-only and does not increase implementation coverage.
+The older correction note above contains stale supplemental totals. Recounting requirement-ID rows directly from this file gives **634 supplemental criteria: 585 PASS, 5 PARTIAL, 44 NOT VERIFIED, 0 FAIL, 0 BLOCKED**. The 451-check tracked summary table remains a distinct subset (**423 PASS, 28 NOT VERIFIED**) and must not be added to the 633 supplemental register. These counts are source/code audit evidence only; deferred visual, physical-device and external-contract checks remain open. This correction is accounting-only and does not increase implementation coverage.
