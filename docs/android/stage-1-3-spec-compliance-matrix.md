@@ -242,25 +242,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Filter open/close motion honours Reduce Motion | `rememberSystemAnimationsEnabled` | PASS | Enter/exit transitions disabled for reduced motion. |
 | Press-scale feedback updates live for system Reduce Motion and snaps when motion is disabled | `YuberaPressMotion.kt`, `rememberSystemAnimationsEnabled` | PASS | Replaced one-time scale read with reactive observer for animator/transition/window scales. |
 | Filter visual quality on multiple screen widths | No render evidence | NOT VERIFIED | Device QA deferred. |
-| Filter panel is anchored top-right under catalog controls and overlays content | `CatalogScreen.kt` | PASS | Panel is in overlay Box; does not move search/grid. |
-| Filter panel has close button and toggle close path | `FilterPanel`, `CatalogFilterToggle` | PASS | Both close without clearing draft. |
-| Closing/reopening panel retains un-applied draft filters | `CatalogViewModel.draftFilters` | PASS | Draft remains in ViewModel. |
-| Status dropdown defaults to not selected and closes after selection | `SelectFilter` | PASS | Includes `Не выбрано`; selection closes menu. |
-| Type dropdown defaults to not selected and closes after selection | `SelectFilter` | PASS | Includes `Не выбрано`; selection closes menu. |
-| Age dropdown defaults to not selected and closes after selection | `SelectFilter` | PASS | Includes `Не выбрано`; selection closes menu. |
-| Genre dropdown supports multiple selected genres and Done | `GenreFilter` | PASS | Checkbox list; selections persist until apply/reset. |
-| Dropdown outside tap closes dropdown but not entire panel | `DropdownMenu.onDismissRequest` | PASS | Standard dropdown dismissal. |
-| Year range supports empty lower/upper bounds and numeric-only input | `FilterPanel` | PASS | Input strips non-digits and nulls empty bounds. |
-| Year range validates supported bounds and lower ≤ upper | `CatalogFilters.validate`, UI inline errors | PASS | Apply blocked with validation error. |
-| Minimum rating slider covers 0.0–10.0 | `FilterPanel` Slider | PASS | 19 steps. |
-| Reset clears every draft and applied filter to default | `CatalogViewModel.resetFilters`, tests | PASS | Local state only. |
-| Reset leaves overlay open and does not trigger network search | `CatalogScreen`, tests | PASS | Reset callback clears year inputs and keeps panel state. |
-| Apply persists selected draft, updates results, resets page/scroll, and closes panel | `CatalogScreen`, `CatalogViewModel.applyFilters` | PASS | Explicit callback sequence. |
-| Empty filter/search result shows a stable empty state | `CatalogScreen` | PASS | Empty state separate from loading/error. |
-| Opening/closing panel animates button and panel from common corner without layout shift | `CatalogFilterToggle`, `AnimatedContent` | PASS | Shared corner origin is approximated by coordinated halo/icon and panel scale/fade; no content shift. |
-| Reduce Motion disables panel transitions | `rememberSystemAnimationsEnabled` | PASS | Enter/exit none when motion disabled. |
-| Panel content scrolls within bounded height | `FilterPanel` | PASS | Max height 85% screen and scrollable controls. |
-| Filter panel layout/interaction across compact widths and large font scales | Source only | NOT VERIFIED | Visual QA/screenshots across viewports deferred. |
+
 | Catalog header has centered horizontal logo and notification button | `CatalogScreen.kt` | PASS | Shared header component and notification route. |
 | Search field is in upper catalog area with filter button inside search block | `CatalogScreen.kt` | PASS | Search and filter toggle adjacent in same row. |
 | Grid has exactly two columns on phone and symmetric side margins | `LazyVerticalGrid`, `GridCells.Fixed(2)` | PASS | Fixed two columns; grid padding and spacing. |
@@ -481,6 +463,25 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Dropdown dismisses outside / after selection | Material3 DropdownMenu | PASS | onDismissRequest and item handlers. |
 | Reset behavior contradiction (draft only vs applied too) | Filter Overlay spec §7 | PASS (clarified) | Explicit bullet requires clearing draft and applied filters; recommendation later says reset then Apply. Implemented explicit bullet: both states clear locally, panel stays open, no network search. Matrix/test follow explicit requirement. |
 | Apply sets applied filter and closes | `applyFilters` and panel callback | PASS | Source verified. |
+| Filter panel is anchored top-right under catalog controls and overlays content | `CatalogScreen.kt` | PASS | Panel is in overlay Box; does not move search/grid. |
+| Filter panel has close button and toggle close path | `FilterPanel`, `CatalogFilterToggle` | PASS | Both close without clearing draft. |
+| Closing/reopening panel retains un-applied draft filters | `CatalogViewModel.draftFilters` | PASS | Draft remains in ViewModel. |
+| Status dropdown defaults to not selected and closes after selection | `SelectFilter` | PASS | Includes `Не выбрано`; selection closes menu. |
+| Type dropdown defaults to not selected and closes after selection | `SelectFilter` | PASS | Includes `Не выбрано`; selection closes menu. |
+| Age dropdown defaults to not selected and closes after selection | `SelectFilter` | PASS | Includes `Не выбрано`; selection closes menu. |
+| Genre dropdown supports multiple selected genres and Done | `GenreFilter` | PASS | Checkbox list; selections persist until apply/reset. |
+| Dropdown outside tap closes dropdown but not entire panel | `DropdownMenu.onDismissRequest` | PASS | Standard dropdown dismissal. |
+| Year range supports empty lower/upper bounds and numeric-only input | `FilterPanel` | PASS | Input strips non-digits and nulls empty bounds. |
+| Year range validates supported bounds and lower ≤ upper | `CatalogFilters.validate`, UI inline errors | PASS | Apply blocked with validation error. |
+| Minimum rating slider covers 0.0–10.0 | `FilterPanel` Slider | PASS | 19 steps. |
+| Reset clears every draft and applied filter to default | `CatalogViewModel.resetFilters`, tests | PASS | Local state only. |
+| Reset leaves overlay open and does not trigger network search | `CatalogScreen`, tests | PASS | Reset callback clears year inputs and keeps panel state. |
+| Apply persists selected draft, updates results, resets page/scroll, and closes panel | `CatalogScreen`, `CatalogViewModel.applyFilters` | PASS | Explicit callback sequence. |
+| Empty filter/search result shows a stable empty state | `CatalogScreen` | PASS | Empty state separate from loading/error. |
+| Opening/closing panel animates button and panel from common corner without layout shift | `CatalogFilterToggle`, `AnimatedContent` | PASS | Shared corner origin is approximated by coordinated halo/icon and panel scale/fade; no content shift. |
+| Reduce Motion disables panel transitions | `rememberSystemAnimationsEnabled` | PASS | Enter/exit none when motion disabled. |
+| Panel content scrolls within bounded height | `FilterPanel` | PASS | Max height 85% screen and scrollable controls. |
+| Filter panel layout/interaction across compact widths and large font scales | Source only | NOT VERIFIED | Visual QA/screenshots across viewports deferred. |
 | Accessibility/keyboard/input robustness | Catalog filter semantics, numeric keyboard and validation | PASS | Accessible button labels, numeric input and explicit error state verified in source; device QA deferred. |
 
 ## 13. Splash
