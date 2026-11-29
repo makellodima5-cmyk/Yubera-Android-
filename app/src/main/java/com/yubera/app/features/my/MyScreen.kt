@@ -129,12 +129,15 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
     ) {
         cards.forEach { (index, offset, item) ->
             val visualOffset = offset + (drag / 120f).coerceIn(-0.9f, 0.9f)
-            val scale by animateFloatAsState((1f - abs(visualOffset) * .18f).coerceIn(.55f, 1f), tween(duration), label = "carousel-scale")
-            val rotationTarget = visualOffset * if (motionAllowed) -18f else -4f
-            val blurTarget = if (motionAllowed) (abs(visualOffset) - 1f).coerceAtLeast(0f) * 1.6f else 0f
+            val depth = abs(visualOffset)
+            val scaleTarget = (1f - depth * .20f).coerceIn(.48f, 1f)
+            val scale by animateFloatAsState(scaleTarget, tween(duration), label = "carousel-scale")
+            val rotationTarget = visualOffset * if (motionAllowed) -20f else -4f
+            val blurTarget = if (motionAllowed) (depth * 2.1f).coerceIn(0f, 5f) else 0f
             val rotation by animateFloatAsState(rotationTarget, tween(duration), label = "carousel-rotation")
             val blur by animateFloatAsState(blurTarget, tween(duration), label = "carousel-blur")
-            val alpha by animateFloatAsState((1f - abs(visualOffset) * .15f).coerceIn(.4f, 1f), tween(duration), label = "carousel-alpha")
+            val alphaTarget = (1f - depth * .18f).coerceIn(.28f, 1f)
+            val alpha by animateFloatAsState(alphaTarget, tween(duration), label = "carousel-alpha")
             val animatedTranslationX by animateFloatAsState(visualOffset * 120f, tween(duration), label = "carousel-translation")
             Poster(
                 item.anime,
