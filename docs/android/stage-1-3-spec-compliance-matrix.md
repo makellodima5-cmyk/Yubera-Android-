@@ -955,3 +955,89 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 - Registration: 27 criteria; PASS 24; NOT VERIFIED 3.
 - All visual/device acceptance is explicitly deferred. Code-level navigation, CTA labels, existing Telegram flow wiring, duplicate-launch prevention, safe areas, scrolling and reduced-motion behavior are verified.
 - Registration consent behavior in the internal test build remains the user-approved exception; legal documents and explicit consent UI are a future public-release requirement.
+
+
+## Atomic re-check — horizontal logo, vertical logo and Splash (documents 3, 8 and 13)
+
+Source documents `YUBERA_logo_header_spec.txt`, `YUBERA_Logo_Vertical_TZ.txt` and `YUBERA_SplashScreen_TZ.txt` were read directly from the original archive. Android implementation was inspected in `YuberaBranding.kt`, `MainActivity.kt`, `StartupScreen.kt`, `StartupViewModel.kt` and `AuthNavHost.kt`. Binary logo/splash artwork has not been independently rendered for visual-semantic acceptance; alpha/format evidence already exists in the repository verification document.
+
+### Horizontal header logo
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| HLOGO-01 | Use approved asset yubera_logo_transparent.webp | YuberaBranding.YuberaLogo | PASS |
+| HLOGO-02 | Asset is WebP | Asset metadata verification | PASS |
+| HLOGO-03 | Alpha transparency present | assets-alpha-verification.md | PASS |
+| HLOGO-04 | No background fill/panel/shadow added around logo | YuberaLogo Image | PASS |
+| HLOGO-05 | Logo keeps original aspect ratio | ContentScale.Fit and width/height ratio | PASS |
+| HLOGO-06 | No independent width/height stretching | YuberaLogo modifier | PASS |
+| HLOGO-07 | Horizontal mark-left, wordmark-right composition | Asset reference; not rendered in this audit | NOT VERIFIED |
+| HLOGO-08 | Logo centered in common app headers | YuberaBranding / header implementations | PASS |
+| HLOGO-09 | Logo is used on Home header | Home header reference | PASS |
+| HLOGO-10 | Logo is used on Catalog header | Catalog header reference | PASS |
+| HLOGO-11 | Logo is used on My header | My section header reference | PASS |
+| HLOGO-12 | Logo is used on News header | News header reference | PASS |
+| HLOGO-13 | Logo is used on Profile header | ProfileScreen header | PASS |
+| HLOGO-14 | Center position is balanced with side controls | Header layout source | PASS |
+| HLOGO-15 | Special screens keep their dedicated logo composition | Splash/Auth use vertical logo asset | PASS |
+| HLOGO-16 | Header logo width is adaptive/configurable in dp | YuberaLogo width parameter | PASS |
+| HLOGO-17 | Logo remains fully visible and not cropped | ContentScale.Fit | PASS |
+| HLOGO-18 | Asset has the expected orange mark and white wordmark | Binary visual semantics not independently rendered | NOT VERIFIED |
+| HLOGO-19 | Logo readability and exact header sizing validated on phones | Source only | NOT VERIFIED |
+| HLOGO-20 | One shared horizontal asset is reused, not redrawn per screen | YuberaLogo shared component | PASS |
+
+### Vertical logo
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| VLOGO-01 | Asset filename is yubera_logo_vertical.webp | Resource reference | PASS |
+| VLOGO-02 | Asset format is WebP | Asset metadata | PASS |
+| VLOGO-03 | Alpha transparency exists | assets-alpha-verification.md | PASS |
+| VLOGO-04 | No background panel/solid fill is added by UI | Image usage | PASS |
+| VLOGO-05 | No extra frame, sakura, petals, UI or slogan is added by UI | Shared asset usage | PASS |
+| VLOGO-06 | Composition is symbol above wordmark | Asset visual semantics not rendered | NOT VERIFIED |
+| VLOGO-07 | Symbol is orange and wordmark white | Asset visual semantics not rendered | NOT VERIFIED |
+| VLOGO-08 | Composition is centered and proportions preserved | ContentScale.Fit | PASS |
+| VLOGO-09 | Splash uses the same vertical asset | StartupScreen | PASS |
+| VLOGO-10 | Welcome uses the same vertical asset | AuthNavHost WelcomeScreen | PASS |
+| VLOGO-11 | Login uses the same vertical asset | AuthSignInScreen | PASS |
+| VLOGO-12 | Telegram auth uses same asset via sign-in screen | AuthSignInScreen | PASS |
+| VLOGO-13 | Registration uses the same vertical asset | RegistrationScreen | PASS |
+| VLOGO-14 | Asset is not replaced by a different composition | Shared resource usage | PASS |
+| VLOGO-15 | Sizes adapt by dp width and fit/contain | Auth/Startup Image sizing | PASS |
+| VLOGO-16 | Rendered logo content, spacing and readability match source reference | Source only | NOT VERIFIED |
+
+### Splash screen
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| SPLASH-01 | Full-screen vertical smartphone composition | StartupScreen fillMaxSize | PASS |
+| SPLASH-02 | Uses dedicated splash background asset | StartupScreen | PASS |
+| SPLASH-03 | Background is cover/crop without stretch | ContentScale.Crop | PASS |
+| SPLASH-04 | Dark palette and soft gradient readability layer | StartupScreen | PASS |
+| SPLASH-05 | Background characters, sakura and composition match supplied reference | Asset semantics not rendered | NOT VERIFIED |
+| SPLASH-06 | Vertical logo is centered in central area below character composition | StartupScreen layout at 36% height | PASS |
+| SPLASH-07 | Logo asset preserves proportion and is not distorted | ContentScale.Fit | PASS |
+| SPLASH-08 | Spinner below logo is thin ring with orange segment and neutral track | Canvas ring/arc | PASS |
+| SPLASH-09 | Spinner is indeterminate, no percentage or numeric progress | Canvas arc | PASS |
+| SPLASH-10 | Spinner continues until app readiness | StartupScreen Ready condition | PASS |
+| SPLASH-11 | Minimum 3-second display when startup completes earlier | elapsedRealtime + remaining delay | PASS |
+| SPLASH-12 | Long startup keeps splash visible beyond minimum until ready | StartupUiState gating | PASS |
+| SPLASH-13 | Minimum duration begins at actual first display/composition | remember elapsedRealtime | PASS |
+| SPLASH-14 | Transition to app is smooth and no empty screen | Crossfade 240ms | PASS |
+| SPLASH-15 | Bottom waves are separate UI canvas paths, not animated background | SplashWaves Canvas | PASS |
+| SPLASH-16 | Moving light wave is smooth and continuous along paths | Linear phase + moving gradient | PASS |
+| SPLASH-17 | Wave motion is frame-rate based, not frame-count dependent | Compose animation clock | PASS |
+| SPLASH-18 | Reduce animations disables decorative wave and makes spinner static/minimal | rememberSystemAnimationsEnabled | PASS |
+| SPLASH-19 | Startup failure has retry state and does not falsely navigate | StartupUiState.Failed | PASS |
+| SPLASH-20 | Safe areas/notches and adaptive screen dimensions are handled | Startup layout + heightFraction | PASS |
+| SPLASH-21 | Performance/lag, crop and exact visual composition are validated on devices | Source only | NOT VERIFIED |
+| SPLASH-22 | No unapproved extra text/buttons/progress percentage in normal loading state | StartupScreen | PASS |
+
+### Atomization results
+
+- Horizontal logo: 20 criteria; PASS 17; NOT VERIFIED 3.
+- Vertical logo: 16 criteria; PASS 13; NOT VERIFIED 3.
+- Splash: 22 criteria; PASS 20; NOT VERIFIED 2.
+- Code-level asset usage, sizing/contain behavior, minimum splash duration, readiness gating, transition, spinner, wave motion and reduced-motion behavior are verified.
+- Artwork content, exact visual composition, viewport crop and on-device performance remain deferred visual/device acceptance.
