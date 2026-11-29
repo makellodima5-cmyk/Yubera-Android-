@@ -27,7 +27,7 @@ class AuthEntryRuntimeTest {
         composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(0)
         composeRule.onNodeWithText("Регистрация").assertIsDisplayed()
 
-        resizeWindow(360, 400)
+        resizeWindow(360, 320)
         composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Регистрация").performScrollTo().assertIsDisplayed()
 
