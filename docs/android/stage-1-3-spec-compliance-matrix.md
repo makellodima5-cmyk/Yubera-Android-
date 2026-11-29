@@ -58,7 +58,8 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Edit entry is pencil-only icon | `ProfileScreen.kt:157-158` | PASS | IconButton with accessible label. |
 | Level and support share one card | `ProfileLevelSupportCard` | PASS | XP, title, support title displayed together. |
 | Support card omits donation amount | `ProfileLevelSupportCard` | PASS | Displays support title only. |
-| XP total, next threshold, remaining XP, maximum level | `ProfileLevelSupportCard` | PASS | Uses API-provided XP values. |
+| XP total, level/title, next threshold, remaining XP, maximum-level state | `ProfileLevelSupportCard`, `YuberaXpStatus` | PASS | Displays the corresponding API fields. |
+| Server XP progress percentage scale and meaning match the displayed bar | `ProfileLevelSupportCard` reads `xp.progress` as 0–100 | NOT VERIFIED | No authenticated API sample or backend contract is available in this audit to confirm units/semantics; code maps 0–100 to 0–1. |
 | Counters show collections, total entries, collection likes | `ProfileCounterPolicy.kt`, `ProfileCounterPolicyTest.kt`, `ProfileScreen.kt` | PASS | Locally derived collection/title counts and public likes; tested with private/public collections and missing title IDs. |
 | Collections render horizontally | `ProfileScreen.kt:196-236` | PASS | Card opens by collection ID. |
 | Cover comes only from a title inside the collection | `chooseCollectionCover` | PASS | Candidate IDs filtered against `collection.animeIds`. |
