@@ -52,6 +52,7 @@ class SettingsViewModel @Inject constructor(
     private val mutableAccountProfile = MutableStateFlow(AccountProfileUiState())
     val accountProfile = mutableAccountProfile.asStateFlow()
     private val mutableCommunityData = MutableStateFlow<YuberaCommunityResponse?>(null)
+    private var communityProfileAccountId: String? = null
     val communityData = mutableCommunityData.asStateFlow()
     val catalog = catalogRepository.observeCatalog().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val unreadNotificationCount = activeAccountStore.activeAccountId.flatMapLatest { accountId -> if (accountId.isNullOrBlank()) flowOf(0) else notificationDao.observeUnreadDeliveredCount(accountId) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -91,6 +92,10 @@ class SettingsViewModel @Inject constructor(
             mutableAccountProfile.value = AccountProfileUiState(isLoading = true)
             val authorization = authRepository.getSessionAuthorization()
             val storedAccountId = authRepository.getStoredAccountId()
+            if (profileCacheAccountChanged(communityProfileAccountId, storedAccountId)) {
+                mutableCommunityData.value = null
+            }
+            communityProfileAccountId = storedAccountId
             if (storedAccountId != null) {
                 profileCache.getString("community_${storedAccountId}", null)?.let { cached ->
                     runCatching { profileJson.decodeFromString<YuberaCommunityResponse>(cached) }
@@ -133,6 +138,7 @@ class SettingsViewModel @Inject constructor(
             finally {
                 mutableAccountProfile.value = AccountProfileUiState()
                 mutableCommunityData.value = null
+                communityProfileAccountId = null
                 onComplete()
             }
         }
