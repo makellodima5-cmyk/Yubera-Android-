@@ -21,5 +21,6 @@ data class NewsArticleEntity(
     val linkedAnimeId: Long? = null,
     val lastFetchedAtEpochMillis: Long? = null,
     val feedFetchedAtEpochMillis: Long? = null,
-    @ColumnInfo(defaultValue = "0") val isInFeed: Boolean = false
+    @ColumnInfo(defaultValue = "0") val isInFeed: Boolean = false,
+    val videoUrlsJson: String? = null
 )
