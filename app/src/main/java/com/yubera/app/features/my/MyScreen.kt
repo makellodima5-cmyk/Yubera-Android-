@@ -160,9 +160,11 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
                     }
                 },
                 remove = {
-                    if (item.anime.id == fav.getOrNull(center)?.anime?.id) {
-                        val next = if (center >= fav.lastIndex) 0 else center
-                        center = next; onCenter(next)
+                    val removedIndex = fav.indexOfFirst { it.anime.id == item.anime.id }
+                    if (removedIndex >= 0) {
+                        val next = centerIndexAfterFavoriteRemoval(center, removedIndex, fav.size)
+                        center = next
+                        onCenter(next)
                     }
                     onRemove(item.anime.id)
                 }
@@ -203,6 +205,16 @@ private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: S
             Icon(Icons.Default.ArrowForward, contentDescription = null, tint = YuberaMuted)
         }
     }
+}
+
+internal fun centerIndexAfterFavoriteRemoval(centerIndex: Int, removedIndex: Int, itemCount: Int): Int {
+    if (itemCount <= 1 || removedIndex !in 0 until itemCount) return 0
+    val center = centerIndex.coerceIn(0, itemCount - 1)
+    return when {
+        removedIndex == center -> if (center >= itemCount - 1) 0 else center
+        removedIndex < center -> center - 1
+        else -> center
+    }.coerceIn(0, itemCount - 2)
 }
 
 internal fun favoriteCarouselOffsets(itemCount: Int): List<Int> = when {
