@@ -89,7 +89,7 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
-    fun bookmarkingFailsWithoutCreatingOfflineBookmarkWhenFullTextCannotBeFetched() = runBlocking {
+    fun bookmarkIsSavedWithCachedTeaserWhenFullArticleCannotBeFetched() = runBlocking {
         val api = FakeNewsApi().apply {
             feedItems = listOf(ShikimoriTopicDto(92L, "Offline story", body = "Compact teaser"))
             failArticle = true
@@ -99,12 +99,12 @@ class RemoteNewsRepositoryTest {
         val repository = RemoteNewsRepository(api, dao, bookmarks)
         repository.refresh(force = true)
 
-        try {
-            repository.setBookmarked(92L, true)
-            throw AssertionError("Bookmark should require a full offline article")
-        } catch (_: IllegalStateException) {
-            assertEquals(null, bookmarks.savedId)
-        }
+        repository.setBookmarked(92L, true)
+
+        assertEquals(92L, bookmarks.savedId)
+        assertEquals("Compact teaser", dao.article.value?.summary)
+        assertNull(dao.article.value?.bodyText)
+        assertTrue(dao.article.value?.isInFeed == true)
     }
 
     @Test
