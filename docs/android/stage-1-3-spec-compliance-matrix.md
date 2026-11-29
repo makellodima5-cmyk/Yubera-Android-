@@ -1797,7 +1797,7 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction note above contains stale supplemental totals. Recounting requirement-ID rows directly from this file gives **635 supplemental criteria: 586 PASS, 5 PARTIAL, 44 NOT VERIFIED, 0 FAIL, 0 BLOCKED**. The 451-check tracked summary table remains a distinct subset (**423 PASS, 28 NOT VERIFIED**) and must not be added to the 634 supplemental register. These counts are source/code audit evidence only; deferred visual, physical-device and external-contract checks remain open. The latest register includes the catalog filter-only empty-state fix (CAT-41) and non-positive episode-number filtering (notification criterion); the counts do not imply visual/device acceptance.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the unique-criterion recount in “Audit correction and closure — 2026-11-29”: 388 unique criterion IDs (358 PASS, 3 PARTIAL, 27 NOT VERIFIED). This is still not proof of strict one-to-one source-clause traceability; grouped source clauses, repeated summary/check tables, and non-ID source prose remain outside that unique-ID count.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
