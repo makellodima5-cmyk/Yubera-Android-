@@ -204,8 +204,11 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
         Image(painterResource(R.drawable.yubera_login_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops=arrayOf(0f to Color.Transparent,.38f to Color.Transparent,.58f to YuberaBackground.copy(.22f),.78f to YuberaBackground.copy(.44f),1f to YuberaBackground.copy(.40f)))))
         BoxWithConstraints(Modifier.fillMaxSize()) {
+            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.25f) {
+                Modifier.verticalScroll(rememberScrollState())
+            } else Modifier
             Column(
-                Modifier.fillMaxWidth().heightIn(min = maxHeight).verticalScroll(rememberScrollState())
+                Modifier.fillMaxWidth().heightIn(min = maxHeight).then(scrollModifier)
                     .padding(WindowInsets.safeDrawing.asPaddingValues()).padding(horizontal=24.dp,vertical=20.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,
                 verticalArrangement=Arrangement.SpaceBetween
