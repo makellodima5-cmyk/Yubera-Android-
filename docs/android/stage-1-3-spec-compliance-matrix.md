@@ -162,6 +162,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Existing login authorization URL used | `createAuthorizationUrl("login")` | PASS | No new endpoint. |
 | Back routes to Welcome | NavController popBackStack | PASS | Source verified. |
 | Launch failure allows retry | `runCatching(...).onFailure { launching=false }` | PASS | Avoids stuck disabled CTA. |
+| Returning from external Telegram OAuth re-enables the login/registration CTA after cancellation or failure | `AuthNavHost.kt` lifecycle observers | PASS | `ON_RESUME` resets the in-flight launch state in both screens. |
 | Visual responsiveness and accessibility | `AuthSignInScreen.kt`, semantic labels and adaptive layout | PASS | Code-level responsive layout and semantics verified; visual device QA deferred. |
 
 ## 10. Welcome/Login
