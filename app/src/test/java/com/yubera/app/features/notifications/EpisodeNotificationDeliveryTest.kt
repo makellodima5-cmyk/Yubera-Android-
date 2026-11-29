@@ -41,34 +41,33 @@ class EpisodeNotificationDeliveryTest {
     }
 
     @Test
-    fun accountChangeBeforeDeliveryAbortsWithoutSending() = runTest {
-        var checks = 0
-        var sent = false
+    fun staleSessionAtStartAbortsBeforePermissionOrDelivery() = runTest {
         var markedDelivered = false
         val result = deliverEpisodeNotification(
-            sessionIsCurrent = { ++checks == 1 },
-            notificationsAllowed = { true },
-            sendNotification = { sent = true; true },
+            sessionIsCurrent = { false },
+            notificationsAllowed = { assertTrue(false); true },
+            sendNotification = { assertTrue(false); true },
             markDelivered = { markedDelivered = true }
         )
 
         assertEquals(EpisodeNotificationDeliveryResult.SESSION_CHANGED, result)
-        assertFalse(sent)
         assertFalse(markedDelivered)
     }
 
     @Test
     fun accountChangeDuringPermissionCheckAbortsBeforeSending() = runTest {
-        var checks = 0
+        var sessionCurrent = true
+        var sessionChecks = 0
         var sent = false
         var markedDelivered = false
         val result = deliverEpisodeNotification(
-            sessionIsCurrent = { ++checks == 1 },
-            notificationsAllowed = { true },
+            sessionIsCurrent = { sessionChecks++; sessionCurrent },
+            notificationsAllowed = { sessionCurrent = false; true },
             sendNotification = { sent = true; true },
             markDelivered = { markedDelivered = true }
         )
 
+        assertEquals(2, sessionChecks)
         assertEquals(EpisodeNotificationDeliveryResult.SESSION_CHANGED, result)
         assertFalse(sent)
         assertFalse(markedDelivered)
@@ -85,20 +84,6 @@ class EpisodeNotificationDeliveryTest {
         )
 
         assertEquals(EpisodeNotificationDeliveryResult.RETRY, result)
-        assertFalse(markedDelivered)
-    }
-
-    @Test
-    fun deliveredStateIsNotWrittenWhenSessionWasAlreadyChanged() = runTest {
-        var markedDelivered = false
-        val result = deliverEpisodeNotification(
-            sessionIsCurrent = { false },
-            notificationsAllowed = { assertTrue(false); true },
-            sendNotification = { assertTrue(false); true },
-            markDelivered = { markedDelivered = true }
-        )
-
-        assertEquals(EpisodeNotificationDeliveryResult.SESSION_CHANGED, result)
         assertFalse(markedDelivered)
     }
 }
