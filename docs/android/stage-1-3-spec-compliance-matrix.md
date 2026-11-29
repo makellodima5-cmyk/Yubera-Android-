@@ -227,7 +227,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Link “Или войти” routes to Telegram sign-in | Auth NavHost | PASS | Existing authorization URL with registration/sign-in route. |
 | No email/password or extra auth inputs | Auth screen code | PASS | No additional inputs. |
 | Existing Telegram flow used, no new endpoint | `AuthViewModel.createAuthorizationUrl("register")` | PASS | Reuses existing auth URL. |
-| Low-height responsive layout | `RegistrationScreen.kt`, adaptive layout | PASS | Scroll/safe-area/weighted layout code handles constrained height; screenshot/device QA deferred. |
+| Low-height registration content remains accessible by scrolling | `RegistrationScreen.kt`, `BoxWithConstraints`, `verticalScroll` | PASS | Content can exceed compact viewport without being clipped. |
 
 ## 8. Vertical logo
 
@@ -252,7 +252,8 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Back routes to Welcome | NavController popBackStack | PASS | Source verified. |
 | Launch failure allows retry | `runCatching(...).onFailure { launching=false }` | PASS | Avoids stuck disabled CTA. |
 | Returning from external Telegram OAuth re-enables the login/registration CTA after cancellation or failure | `AuthNavHost.kt` lifecycle observers | PASS | `ON_RESUME` resets the in-flight launch state in both screens. |
-| Visual responsiveness and accessibility | `AuthSignInScreen.kt`, semantic labels and adaptive layout | PASS | Code-level responsive layout and semantics verified; visual device QA deferred. |
+| Compact-height Telegram sign-in content remains accessible by scrolling | `AuthSignInScreen.kt`, `BoxWithConstraints`, `verticalScroll` | PASS | Content can exceed compact viewport without being clipped. |
+| Visual spacing, contrast, and touch-target appearance across screen sizes | `AuthSignInScreen.kt` source | NOT VERIFIED | Code supports scrolling and semantics; screenshot comparison across viewports is deferred. |
 
 ## 10. Welcome/Login
 
