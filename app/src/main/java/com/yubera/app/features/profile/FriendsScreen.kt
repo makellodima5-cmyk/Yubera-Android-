@@ -60,7 +60,6 @@ import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.data.auth.YuberaCommunityPerson
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CoroutineScope
 
 private enum class FriendsTab(val label: String, val direction: String?) {
     FOLLOWING("Подписки", null),
@@ -151,7 +150,7 @@ fun FriendsScreen(
         mutationUserId = person.id
         error = null
         try {
-            val isFollowing = person.is_following != 0 || tab == FriendsTab.FOLLOWING && query.isBlank()
+            val isFollowing = person.is_following || tab == FriendsTab.FOLLOWING && query.isBlank()
             viewModel.followPerson(person.id, !isFollowing)
             fetchFirstPage(query.trim())
             viewModel.refreshCommunityProfile()
@@ -329,7 +328,7 @@ private fun FriendPersonCard(
                 ) {
                     if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     else {
-                        val following = person.is_following != 0
+                        val following = person.is_following
                         Icon(if (following) Icons.Default.PersonRemove else Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text(if (following) "Отписаться" else "Подписаться", modifier = Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelSmall)
                     }
