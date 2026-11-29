@@ -52,6 +52,10 @@ import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
+import com.yubera.app.core.ui.theme.YuberaBackground
+import com.yubera.app.core.ui.theme.YuberaOnAccent
+import com.yubera.app.core.ui.theme.YuberaOverlayScrim
+import com.yubera.app.core.ui.theme.YuberaOverlayStrong
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
