@@ -698,14 +698,14 @@ private fun formatCommentDate(value: String): String =
 private fun FrameViewer(frames: List<AnimeScreenshot>, initialIndex: Int, onClose: () -> Unit) {
     var index by remember(frames, initialIndex) { mutableIntStateOf(initialIndex.coerceIn(frames.indices)) }
     Dialog(onDismissRequest = onClose) {
-        Surface(color = YuberaBackground, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Surface(color = YuberaBackground, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
+            Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Кадр ${index + 1} из ${frames.size}", color = YuberaOnBackground, modifier = Modifier.weight(1f))
                     val closeFrameInteraction = rememberYuberaPressInteractionSource()
                     IconButton(onClick = onClose, modifier = Modifier.yuberaPressScale(closeFrameInteraction), interactionSource = closeFrameInteraction) { Icon(Icons.Default.Close, contentDescription = "Закрыть", tint = YuberaOnBackground) }
                 }
-                AsyncImage(model = frames[index].originalUrl.ifBlank { frames[index].previewUrl }, contentDescription = null, modifier = Modifier.fillMaxWidth().height(240.dp), contentScale = ContentScale.Fit)
+                AsyncImage(model = frames[index].originalUrl.ifBlank { frames[index].previewUrl }, contentDescription = null, modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 4.dp).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Fit)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     val prevFrameInteraction = rememberYuberaPressInteractionSource()
                     TextButton(onClick = { index = (index - 1).coerceAtLeast(0) }, enabled = index > 0, modifier = Modifier.yuberaPressScale(prevFrameInteraction), interactionSource = prevFrameInteraction) { Text("←") }
