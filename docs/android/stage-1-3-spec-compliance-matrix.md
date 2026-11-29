@@ -1835,3 +1835,10 @@ The previous document mixed summary tables, supplemental checklists and repeated
 
 - Target remains Draft PR #18 against `main`.
 - No merge was performed and `main` was not modified.
+
+
+## Notification persistence instrumentation test — 2026-11-29
+
+Added `app/src/androidTest/java/com/yubera/app/core/database/AnimeEpisodeNotificationDaoTest.kt`. The in-memory Room instrumentation test covers composite-key deduplication within an account, the same episode being independently stored for another account, delivered timestamp bookkeeping, unread delivered count, mark-as-read behavior, and account isolation after delivery/read transitions.
+
+This is **database integration coverage only**. It does not run `EpisodeNotificationWorker`, execute the network polling sequence, call Android `NotificationManager`, verify notification permission/channel behavior, or prove notification tap navigation. Those worker/system-notification end-to-end checks remain NOT VERIFIED. The new instrumentation test requires a fresh Android CI result before it is marked verified.
