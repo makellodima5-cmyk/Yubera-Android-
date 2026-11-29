@@ -129,21 +129,17 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
     ) {
         cards.forEach { (index, offset, item) ->
             val visualOffset = offset + (drag / 120f).coerceIn(-0.9f, 0.9f)
-            val depth = abs(visualOffset)
-            val scaleTarget = (1f - depth * .20f).coerceIn(.48f, 1f)
-            val scale by animateFloatAsState(scaleTarget, tween(duration), label = "carousel-scale")
-            val rotationTarget = visualOffset * if (motionAllowed) -20f else -4f
-            val blurTarget = if (motionAllowed) (depth * 2.1f).coerceIn(0f, 5f) else 0f
-            val rotation by animateFloatAsState(rotationTarget, tween(duration), label = "carousel-rotation")
-            val blur by animateFloatAsState(blurTarget, tween(duration), label = "carousel-blur")
-            val alphaTarget = (1f - depth * .18f).coerceIn(.28f, 1f)
-            val alpha by animateFloatAsState(alphaTarget, tween(duration), label = "carousel-alpha")
-            val animatedTranslationX by animateFloatAsState(visualOffset * 120f, tween(duration), label = "carousel-translation")
+            val visual = favoriteCarouselVisual(visualOffset, motionAllowed)
+            val scale by animateFloatAsState(visual.scale, tween(duration), label = "carousel-scale")
+            val rotation by animateFloatAsState(visual.rotation, tween(duration), label = "carousel-rotation")
+            val blur by animateFloatAsState(visual.blur, tween(duration), label = "carousel-blur")
+            val alpha by animateFloatAsState(visual.alpha, tween(duration), label = "carousel-alpha")
+            val animatedTranslationX by animateFloatAsState(visual.translationXdp, tween(duration), label = "carousel-translation")
             Poster(
                 item.anime,
                 Modifier.width(214.dp).height(318.dp).graphicsLayer {
                     this.translationX = animatedTranslationX.dp.toPx()
-                    translationY = (1f - kotlin.math.cos(visualOffset * .58f)) * 16.dp.toPx()
+                    translationY = visual.translationYdp.dp.toPx()
                     
                     scaleX = scale; scaleY = scale; rotationY = rotation; cameraDistance = 18 * density; this.alpha = alpha
                 }.blur(blur.dp).zIndex(-abs(visualOffset).toFloat()),
@@ -208,6 +204,27 @@ private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: S
             Icon(Icons.Default.ArrowForward, contentDescription = null, tint = YuberaMuted)
         }
     }
+}
+
+internal data class FavoriteCarouselVisual(
+    val scale: Float,
+    val rotation: Float,
+    val blur: Float,
+    val alpha: Float,
+    val translationXdp: Float,
+    val translationYdp: Float
+)
+
+internal fun favoriteCarouselVisual(visualOffset: Float, motionAllowed: Boolean): FavoriteCarouselVisual {
+    val depth = abs(visualOffset)
+    return FavoriteCarouselVisual(
+        scale = (1f - depth * .20f).coerceIn(.48f, 1f),
+        rotation = visualOffset * if (motionAllowed) -20f else -4f,
+        blur = if (motionAllowed) (depth * 2.1f).coerceIn(0f, 5f) else 0f,
+        alpha = (1f - depth * .18f).coerceIn(.28f, 1f),
+        translationXdp = visualOffset * 120f,
+        translationYdp = (1f - kotlin.math.cos(visualOffset * .58f)) * 16f
+    )
 }
 
 internal fun centerIndexAfterFavoriteRemoval(centerIndex: Int, removedIndex: Int, itemCount: Int): Int {
