@@ -50,9 +50,9 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 
 | Total tracked checks | PASS | PARTIAL | NOT VERIFIED | FAIL | BLOCKED |
 |---:|---:|---:|---:|---:|---:|
-| 1,096 | 1,024 | 3 | 69 | 0 | 0 |
+| 1,096 | 1,024 | 6 | 66 | 0 | 0 |
 
-The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 69 NOT VERIFIED checks include visual, viewport/font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 3 PARTIAL checks identify implementation or proof gaps still actionable without physical-phone QA. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 66 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 6 PARTIAL checks include title-screen loading/layout stability, filter-button-to-overlay morph, notification-worker end-to-end coverage, and responsive auth viewport evidence (Welcome, Sign-in, Registration) now exercised by CI runtime tests but still lacking visual/reference and large-font-scale acceptance. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
@@ -872,7 +872,7 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 | WELCOME-23 | Press feedback is subtle scale around 0.975 with responsive timing | animateFloatAsState | PASS | Code-level |
 | WELCOME-24 | Press motion is reduced/disabled when system animations are off | rememberMotionAllowed | PASS | Code-level |
 | WELCOME-25 | No extra fields, social-login, or unrelated actions appear | WelcomeScreen controls | PASS | Code-level |
-| WELCOME-26 | Different smartphone aspect ratios and visual reference composition are validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
+| WELCOME-26 | Different smartphone aspect ratios and visual reference composition are validated | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (700dp and 320dp runtime) | PARTIAL | Runtime adaptive-scroll behavior passes CI #940 on API 28/36; approved-reference screenshot and large-font-scale checks remain deferred. |
 | WELCOME-27 | Background subject crop is visually safe across compact/tall phones | ContentScale.Crop, top alignment | NOT VERIFIED | Visual crop comparison deferred |
 | WELCOME-28 | Contrast, exact spacing, and visual hierarchy match approved reference | Source only | NOT VERIFIED | Screenshot comparison deferred |
 
@@ -900,7 +900,7 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 | SIGNIN-20 | Compact screen scrolls without hiding CTA/link | VerticalScroll | PASS | Code-level |
 | SIGNIN-21 | Accessibility role and text provide actionable control semantics | Button role/Text | PASS | Code-level |
 | SIGNIN-22 | Background crop, spacing, contrast and visual reference are validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
-| SIGNIN-23 | Large font scale and compact/tall viewport avoid clipping | Source only | NOT VERIFIED | Multi-viewport QA deferred |
+| SIGNIN-23 | Large font scale and compact/tall viewport avoid clipping | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (700dp and 320dp runtime) | PARTIAL | Runtime adaptive-scroll behavior passes CI #940 on API 28/36; large-font-scale and visual clipping checks remain deferred. |
 | SIGNIN-24 | Exact logo visual content and sizing are independently rendered/compared | Source only | NOT VERIFIED | Asset render/reference QA deferred |
 
 ### Registration
@@ -933,7 +933,7 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 | REGISTER-24 | Internal test-build consent behavior is the user-approved exception | Previously accepted project scope | PASS | User-approved test-build scope; public-release legal/consent work remains future scope |
 | REGISTER-25 | Background crop, spacing, contrast and approved visual reference validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
 | REGISTER-26 | Logo asset content and scale independently rendered/compared | Source only | NOT VERIFIED | Asset/reference QA deferred |
-| REGISTER-27 | Compact/tall phones and large font scale avoid clipping | Source only | NOT VERIFIED | Multi-viewport QA deferred |
+| REGISTER-27 | Compact/tall phones and large font scale avoid clipping | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (Registration at 700dp and 320dp runtime) | PARTIAL | Adaptive scrolling passes CI #940 on API 28/36; large-font-scale and visual clipping checks remain deferred. |
 
 ### Atomization results
 
@@ -1480,7 +1480,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
-A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 592 PASS, 3 PARTIAL, 43 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
+A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 592 PASS, 6 PARTIAL, 40 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
 
 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
@@ -1783,14 +1783,14 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (592 PASS, 3 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (592 PASS, 6 PARTIAL, 40 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 638 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
 
 ### Reconciled atomic criteria count
 
-The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 592 PASS, 3 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 592 PASS, 6 PARTIAL, 40 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
 
 ### Targeted re-audit and remediations
 
