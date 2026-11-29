@@ -1,6 +1,6 @@
 # Stage 1–3: atomic specification compliance matrix
 
-Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. This matrix records code-level evidence and distinguishes UI presence from runtime/backend evidence. It is a working audit, not a 100% acceptance claim.
+Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 152 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -22,6 +22,29 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | 12 | `YUBERA_ТЗ_Панель_фильтров.txt` | Catalog filter overlay |
 | 13 | `YUBERA_SplashScreen_TZ.txt` | Splash |
 | 14 | `YUBERA_MySection_and_GlobalColor_TZ.txt` | My section and global colors |
+
+
+## Original document source-size / atomization backlog
+
+| # | Original document | Source lines | Non-empty lines | Headings | Bullet/numbered lines |
+|---:|---|---:|---:|---:|---:|
+| 1 | `YUBERA_Android_Profile_TZ.txt` | 521 | 431 | 72 | 314 |
+| 2 | `YUBERA_Profile_Edit_TZ.txt` | 74 | 64 | 10 | 58 |
+| 3 | `YUBERA_logo_header_spec.txt` | 46 | 38 | 7 | 28 |
+| 4 | `YUBERA_ТЗ_Экран_тайтла.txt` | 255 | 214 | 22 | 106 |
+| 5 | `ТЗ_Каталог_Yubera.txt` | 229 | 172 | 21 | 136 |
+| 6 | `YUBERA_HomeScreen_TZ.txt` | 143 | 126 | 19 | 108 |
+| 7 | `YUBERA_RegistrationScreen_TZ.txt` | 174 | 145 | 33 | 81 |
+| 8 | `YUBERA_Logo_Vertical_TZ.txt` | 103 | 84 | 17 | 47 |
+| 9 | `YUBERA_TelegramLoginScreen_TZ.txt` | 183 | 156 | 33 | 81 |
+| 10 | `YUBERA_LoginScreen_TZ.txt` | 195 | 165 | 25 | 75 |
+| 11 | `YUBERA_Android_News_TZ.txt` | 332 | 269 | 43 | 223 |
+| 12 | `YUBERA_ТЗ_Панель_фильтров.txt` | 191 | 165 | 23 | 61 |
+| 13 | `YUBERA_SplashScreen_TZ.txt` | 166 | 143 | 17 | 62 |
+| 14 | `YUBERA_MySection_and_GlobalColor_TZ.txt` | 206 | 181 | 25 | 154 |
+| **Total** | **14 original TXT documents** | **2,818** | **2,353** | **367** | **1,534** |
+
+The bullet/numbered-line count is a source coverage indicator, not an exact count of atomic requirements (some bullets contain several requirements and some paragraphs contain requirements). The original source text must be read and atomized section-by-section; this summary matrix cannot be used as a substitute.
 
 ## 1. Personal profile
 
