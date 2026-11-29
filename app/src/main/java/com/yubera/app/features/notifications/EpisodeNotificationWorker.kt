@@ -124,23 +124,47 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
                             if (saved?.deliveredAtEpochMillis == null) {
                                 val currentSubscription = subscriptionDao.getByAnimeId(accountId, subscription.animeId)
                                 val currentSettings = settingsRepository.settings.first()
-                                val canDeliver = currentSubscription?.isSubscribed == true &&
+                                val userDeliveryEnabled = currentSubscription?.isSubscribed == true &&
                                     EpisodeNotificationPolicy.shouldDeliverNotification(
                                         notificationsEnabled = currentSettings.notificationsEnabled,
                                         newEpisodeNotificationsEnabled = currentSettings.newEpisodeNotificationsEnabled,
                                         subscriptionNotificationsEnabled = currentSubscription.notificationsEnabled,
-                                        systemNotificationsEnabled = hasPermission() && notificationsAvailable(manager)
+                                        systemNotificationsEnabled = true
                                     )
-                                if (canDeliver && episodeNotificationsEnabled) {
-                                    ensureCurrentAccount(tokenStore, activeAccountStore, token, accountId)
+                                if (userDeliveryEnabled && episodeNotificationsEnabled) {
                                     val title = titles[subscription.animeId]
                                         ?: update?.displayName?.ifBlank { "Аниме " + subscription.animeId }
                                             ?: "Аниме " + subscription.animeId
                                     val notificationId = stableId(accountId, subscription.animeId, episode)
-                                    if (!showNotification(notificationId, title, subscription.animeId, episode)) {
-                                        throw IllegalStateException("Notification permission became unavailable during delivery")
+                                    val delivery = deliverEpisodeNotification(
+                                        sessionIsCurrent = {
+                                            sessionMatches(tokenStore, activeAccountStore, token, accountId)
+                                        },
+                                        notificationsAllowed = {
+                                            hasPermission() && notificationsAvailable(manager)
+                                        },
+                                        sendNotification = {
+                                            showNotification(notificationId, title, subscription.animeId, episode)
+                                        },
+                                        markDelivered = {
+                                            notificationDao.markDelivered(
+                                                accountId,
+                                                subscription.animeId,
+                                                episode,
+                                                System.currentTimeMillis()
+                                            )
+                                        }
+                                    )
+                                    when (delivery) {
+                                        EpisodeNotificationDeliveryResult.DELIVERED,
+                                        EpisodeNotificationDeliveryResult.NOT_ELIGIBLE -> Unit
+                                        EpisodeNotificationDeliveryResult.SESSION_CHANGED ->
+                                            throw ActiveAccountChangedException()
+                                        EpisodeNotificationDeliveryResult.SYSTEM_UNAVAILABLE ->
+                                            throw GlobalNotificationsDisabledException()
+                                        EpisodeNotificationDeliveryResult.RETRY ->
+                                            throw IllegalStateException("Notification delivery failed; retry without advancing watermark")
                                     }
-                                    notificationDao.markDelivered(accountId, subscription.animeId, episode, System.currentTimeMillis())
                                 }
                             }
                         }
