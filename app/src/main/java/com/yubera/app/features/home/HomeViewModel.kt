@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.catalog.CatalogRepository
 import com.yubera.app.core.database.entity.AnimeProgressEntity
+import com.yubera.app.core.domain.library.EpisodeCompletionPolicy
 import com.yubera.app.core.database.dao.AnimeEpisodeNotificationDao
 import com.yubera.app.core.session.ActiveAccountStore
 import com.yubera.app.core.domain.library.PersonalLibraryRepository
@@ -169,13 +170,14 @@ class HomeViewModel @Inject constructor(
 
 
 internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: AnimeProgressEntity): Boolean {
-    if (progress.episodeNumber == null) return false
+    val episodeNumber = progress.episodeNumber ?: return false
+    if (EpisodeCompletionPolicy.isEpisodeCompleted(progress)) return false
     val status = anime.status.lowercase(Locale.ROOT)
     val ongoing = listOf("ongoing", "airing", "онгоинг", "выходит", "анонс", "upcoming", "planned", "not yet aired")
         .any(status::contains)
     if (!ongoing && anime.episodes > 0 && (progress.completedEpisodeNumber ?: 0) >= anime.episodes) return false
-    return progress.durationMillis <= 0L || progress.positionMillis < progress.durationMillis * 0.90
-}
+    return (progress.completedEpisodeNumber ?: 0) < episodeNumber
+
 
 private fun String.toReleaseDate(): LocalDate? {
     val value = trim()

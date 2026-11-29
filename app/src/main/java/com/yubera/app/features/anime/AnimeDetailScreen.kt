@@ -287,8 +287,18 @@ fun AnimeDetailScreen(
                                     KodikEmbedWebView(
                                         url = selectedEpisode.link,
                                         retryNonce = 0,
+                                        resumeAtMillis = state.progress?.takeIf {
+                                            it.episodeNumber == playerEpisodeNumber &&
+                                                it.preferredSourceId == playerVoiceId &&
+                                                (it.completedEpisodeNumber ?: 0) < (it.episodeNumber ?: 0)
+                                        }?.positionMillis ?: 0L,
                                         modifier = Modifier.fillMaxWidth().height(250.dp),
-                                        onFullscreenChanged = {}
+                                        onFullscreenChanged = {},
+                                        onPlaybackSnapshot = { snapshot ->
+                                            playerVoiceId?.let { sourceId ->
+                                                viewModel.recordPlaybackSnapshot(sourceId, playerEpisodeNumber, snapshot)
+                                            }
+                                        }
                                     )
                                 } else {
                                     Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(14.dp)) {

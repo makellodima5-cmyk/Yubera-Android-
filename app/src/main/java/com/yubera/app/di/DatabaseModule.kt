@@ -91,7 +91,7 @@ object DatabaseModule {
         }
     }
 
-    private val MIGRATION_14_15 = object : Migration(14, 15) {
+    internal val MIGRATION_14_15 = object : Migration(14, 15) {
         override fun migrate(database: SupportSQLiteDatabase) {
             database.execSQL("ALTER TABLE anime_subscriptions ADD COLUMN voiceId TEXT")
         }

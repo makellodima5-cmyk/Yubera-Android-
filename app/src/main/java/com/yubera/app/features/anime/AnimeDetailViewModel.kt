@@ -9,7 +9,6 @@ import com.yubera.app.core.database.entity.AnimeLibraryEntity
 import com.yubera.app.core.database.entity.AnimeProgressEntity
 import com.yubera.app.core.database.entity.AnimeSubscriptionEntity
 import com.yubera.app.core.domain.library.PersonalLibraryRepository
-import com.yubera.app.core.domain.library.EpisodeCompletionPolicy
 import com.yubera.app.core.player.KodikRepository
 import com.yubera.app.core.player.KodikLinkPolicy
 import com.yubera.app.core.player.KodikSource
@@ -28,6 +27,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.math.abs
+import com.yubera.app.core.player.KodikPlaybackSnapshot
 
 data class AnimeSocialUiState(
     val rating: AnimeRatingResponse = AnimeRatingResponse(),
@@ -79,6 +82,10 @@ class AnimeDetailViewModel @Inject constructor(
     private val sourcesState = MutableStateFlow<List<KodikSource>>(emptyList())
     private val sourcesLoadingState = MutableStateFlow(false)
     private val relatedIdsState = MutableStateFlow<List<String>>(emptyList())
+    private val progressMutex = Mutex()
+    private var lastSavedPositionMillis = Long.MIN_VALUE
+    private var lastSavedDurationMillis = Long.MIN_VALUE
+    private var lastRemoteSyncAtMillis = 0L
     private val socialState = MutableStateFlow(
         AnimeSocialUiState(hasLocalSession = socialRepository.hasSession())
     )
@@ -144,23 +151,77 @@ class AnimeDetailViewModel @Inject constructor(
         val episode = source.episodes.firstOrNull { it.number == episodeNumber } ?: return
         if (!KodikLinkPolicy.isTrustedHttpsUrl(episode.link)) return
         viewModelScope.launch {
-            val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
-            if (previous?.episodeNumber == episodeNumber && previous.preferredSourceId == sourceId) return@launch
-            val now = System.currentTimeMillis()
-            val opened = AnimeProgressEntity(
-                animeId = animeId,
-                seasonNumber = previous?.seasonNumber,
-                episodeNumber = episodeNumber,
-                positionMillis = 0L,
-                durationMillis = 0L,
-                updatedAtEpochMillis = now,
-                preferredSourceId = source.id,
-                preferredSourceName = source.title,
-                completedEpisodeNumber = previous?.completedEpisodeNumber,
-                completedAtEpochMillis = previous?.completedAtEpochMillis
-            )
-            libraryRepository.saveProgress(EpisodeCompletionPolicy.markSequentialAdvance(opened, previous, episodeNumber, now))
+            progressMutex.withLock {
+                val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
+                val now = System.currentTimeMillis()
+                if (previous?.episodeNumber == episodeNumber && previous.preferredSourceId == sourceId) {
+                    lastSavedPositionMillis = previous.positionMillis
+                    lastSavedDurationMillis = previous.durationMillis
+                    lastRemoteSyncAtMillis = now
+                    return@withLock
+                }
+                val sameEpisode = previous?.episodeNumber == episodeNumber
+                val opened = AnimeProgressEntity(
+                    animeId = animeId,
+                    seasonNumber = previous?.seasonNumber,
+                    episodeNumber = episodeNumber,
+                    positionMillis = if (sameEpisode) previous?.positionMillis ?: 0L else 0L,
+                    durationMillis = if (sameEpisode) previous?.durationMillis ?: 0L else 0L,
+                    updatedAtEpochMillis = now,
+                    preferredSourceId = source.id,
+                    preferredSourceName = source.title,
+                    completedEpisodeNumber = previous?.completedEpisodeNumber,
+                    completedAtEpochMillis = previous?.completedAtEpochMillis
+                )
+                libraryRepository.saveProgress(opened)
+                lastSavedPositionMillis = opened.positionMillis
+                lastSavedDurationMillis = opened.durationMillis
+                lastRemoteSyncAtMillis = now
+            }
         }
+    }
+
+    fun recordPlaybackSnapshot(sourceId: String, episodeNumber: Int, snapshot: KodikPlaybackSnapshot) {
+        val source = sourcesState.value.firstOrNull { it.id == sourceId } ?: return
+        val episode = source.episodes.firstOrNull { it.number == episodeNumber } ?: return
+        if (!KodikLinkPolicy.isTrustedHttpsUrl(episode.link)) return
+        viewModelScope.launch {
+            progressMutex.withLock {
+                val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
+                if (previous != null && (previous.episodeNumber != episodeNumber || previous.preferredSourceId != sourceId) return@withLock
+                val now = System.currentTimeMillis()
+                val duration = maxOf(snapshot.durationMillis, previous?.durationMillis ?: 0L)
+                val position = if (snapshot.ended && duration > 0L) duration else snapshot.positionMillis
+                val completed = if (snapshot.ended) maxOf(previous?.completedEpisodeNumber ?: 0, episodeNumber) else previous?.completedEpisodeNumber
+                val completedAt = if (snapshot.ended && episodeNumber > (previous?.completedEpisodeNumber ?: 0)) now else previous?.completedAtEpochMillis
+                val progress = AnimeProgressEntity(
+                    animeId = animeId,
+                    seasonNumber = previous?.seasonNumber,
+                    episodeNumber = episodeNumber,
+                    positionMillis = position,
+                    durationMillis = duration,
+                    updatedAtEpochMillis = now,
+                    preferredSourceId = sourceId,
+                    preferredSourceName = source.title,
+                    completedEpisodeNumber = completed,
+                    completedAtEpochMillis = completedAt
+                )
+                val changedByEnough = lastSavedPositionMillis == Long.MIN_VALUE ||
+                    abs(position - lastSavedPositionMillis) >= PROGRESS_SAVE_INTERVAL_MILLIS
+                val durationChanged = duration != lastSavedDurationMillis
+                if (!snapshot.ended && !changedByEnough && !durationChanged) return@withLock
+                val syncRemote = snapshot.ended || now - lastRemoteSyncAtMillis >= REMOTE_SYNC_INTERVAL_MILLIS
+                libraryRepository.savePlaybackProgress(progress, syncRemote)
+                lastSavedPositionMillis = position
+                lastSavedDurationMillis = duration
+                if (syncRemote) lastRemoteSyncAtMillis = now
+            }
+        }
+    }
+
+    private companion object {
+        const val PROGRESS_SAVE_INTERVAL_MILLIS = 5_000L
+        const val REMOTE_SYNC_INTERVAL_MILLIS = 60_000L
     }
 
     fun toggleFavorite(enabled: Boolean) {

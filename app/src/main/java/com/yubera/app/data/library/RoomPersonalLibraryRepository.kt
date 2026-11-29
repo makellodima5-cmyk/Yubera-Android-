@@ -84,6 +84,9 @@ class RoomPersonalLibraryRepository @Inject constructor(
         }
 
     override suspend fun saveProgress(progress: AnimeProgressEntity) =
+        savePlaybackProgress(progress, syncRemote = true)
+
+    override suspend fun savePlaybackProgress(progress: AnimeProgressEntity, syncRemote: Boolean) =
         mutationMutex.withLock {
             val accountId = requireAccountId()
             val current = animeProgressDao.getByAnimeId(accountId, progress.animeId)
@@ -92,7 +95,7 @@ class RoomPersonalLibraryRepository @Inject constructor(
                 accountId = accountId,
                 updatedAtEpochMillis = maxOf(progress.updatedAtEpochMillis, (current?.updatedAtEpochMillis ?: 0L) + 1L)
             ))
-            syncTrigger.enqueue()
+            if (syncRemote) syncTrigger.enqueue()
         }
 
     override suspend fun subscribeToAnime(animeId: String, notificationsEnabled: Boolean, updatedAtEpochMillis: Long, voiceId: String) =
