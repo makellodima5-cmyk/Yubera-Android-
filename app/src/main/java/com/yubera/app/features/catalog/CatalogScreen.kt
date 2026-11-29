@@ -304,7 +304,7 @@ private fun CatalogFilterToggle(
  anime.ageRating?.takeIf(String::isNotBlank)?.let{Text(it,Modifier.align(Alignment.TopEnd).padding(5.dp).background(Color.Black.copy(.75f),RoundedCornerShape(6.dp)).padding(5.dp),color=Color.White)}
  }
  Text(anime.title,color=YuberaOnBackground,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
- val metadata=listOfNotNull(anime.kind.takeIf(String::isNotBlank),anime.year.takeIf{it>0}?.toString(),anime.episodes.takeIf{it>0}?.let{it.toString()+" сер."}).joinToString(" · ")
+ val metadata=catalogCardMetadata(anime)
  if(metadata.isNotBlank())Text(metadata,color=YuberaMuted,maxLines=1,style=MaterialTheme.typography.labelSmall)
  }
 }
