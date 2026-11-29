@@ -23,7 +23,7 @@ Input: project source archive `Архив 2.zip`. Exactly 14 non-metadata TXT me
 
 ## Rules and limitations
 
-- `source-lines-corrected.csv` records every source line (including blank lines, prose, headings, list items and acceptance sections) with document ID and 1-based line number.
+- The companion audit handoff file `source-lines-corrected.csv` (provided with this report, not committed to the repository) records every source line (including blank lines, prose, headings, list items and acceptance sections) with document ID and 1-based line number.
 - SHA-256 hashes are calculated from each original archive member byte stream before text decoding.
 - The bullet/numbered metric matches `^\\s*(?:[-*•‣▪◦]|\\d+(?:\\.\\d+)*[.)])\\s+`; it is a formatting metric, not an atomic requirement count. The prior matrix value of 1534 used a different, narrower count and is not directly comparable.
 - The old source ledger had a filename normalization error: the filter-overlay document was mistakenly labeled as the Catalog document #05. This corrected ledger assigns it #12.
