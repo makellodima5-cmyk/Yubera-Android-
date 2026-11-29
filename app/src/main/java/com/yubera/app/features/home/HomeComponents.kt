@@ -82,6 +82,36 @@ fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? =
 }
 
 @Composable
+fun CatalogAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
+    val interaction = rememberYuberaPressInteractionSource()
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
+    Column(
+        Modifier.width(cardWidth).yuberaPressScale(interaction)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp))
+                .background(YuberaSurface).border(1.dp, YuberaPrimary.copy(alpha = .12f), RoundedCornerShape(12.dp))
+        ) {
+            AnimeImage(anime, Modifier.fillMaxSize())
+            Row(Modifier.fillMaxWidth().padding(6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                anime.rating?.let { Pill("★ " + "%.1f".format(it)) }
+                anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
+            }
+        }
+        Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        val meta = listOfNotNull(
+            anime.kind.takeIf(String::isNotBlank),
+            anime.year.takeIf { it > 0 }?.toString(),
+            anime.episodes.takeIf { it > 0 }?.let { "$it серий" }
+        ).joinToString(" · ")
+        if (meta.isNotBlank()) Text(meta, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
 fun HomeAnnouncementTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
     val interaction = rememberYuberaPressInteractionSource()
     Card(
