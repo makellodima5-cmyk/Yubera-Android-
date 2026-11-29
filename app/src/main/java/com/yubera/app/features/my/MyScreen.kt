@@ -182,9 +182,9 @@ private fun Poster(a: AnimeCatalogItem, modifier: Modifier, central: Boolean, cl
             if (!a.posterUrl.isNullOrBlank()) AsyncImage(a.posterUrl, "Постер: ${a.title}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Box(Modifier.fillMaxSize().background(YuberaSurfaceElevated), contentAlignment = Alignment.Center) { Text(a.title.take(1), color = YuberaPrimary, style = MaterialTheme.typography.displayLarge) }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, YuberaScrim))))
-            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.takeIf(String::isNotBlank)?.let { Badge(it, Color.White) } }
+            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.takeIf(String::isNotBlank)?.let { Badge(it, YuberaOnAccent) } }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 48.dp, bottom = 12.dp)) {
-                Text(a.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(a.title, color = YuberaOnAccent, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             val removeInteraction = rememberYuberaPressInteractionSource()
             IconButton(remove, Modifier.align(Alignment.BottomEnd).padding(8.dp).size(38.dp).background(Color.Black.copy(.5f), RoundedCornerShape(50)).yuberaPressScale(removeInteraction), interactionSource = removeInteraction) { Icon(Icons.Default.Favorite, "Удалить из избранного", tint = YuberaRed) }
@@ -192,7 +192,7 @@ private fun Poster(a: AnimeCatalogItem, modifier: Modifier, central: Boolean, cl
     }
 }
 
-@Composable private fun Badge(text: String, color: Color) { Box(Modifier.clip(RoundedCornerShape(7.dp)).background(Color.Black.copy(.65f)).padding(horizontal = 7.dp, vertical = 4.dp)) { Text(text, color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) } }
+@Composable private fun Badge(text: String, color: Color) { Box(Modifier.clip(RoundedCornerShape(7.dp)).background(YuberaOverlayStrong).padding(horizontal = 7.dp, vertical = 4.dp)) { Text(text, color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) } }
 
 @Composable
 private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
