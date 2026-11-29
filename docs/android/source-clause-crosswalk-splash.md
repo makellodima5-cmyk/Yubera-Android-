@@ -6,7 +6,7 @@ Statuses: PASS = implementation/source behavior verified; PARTIAL = implementati
 
 | Source line(s) | Atomic requirement | Implementation evidence | Status | Remaining proof |
 |---|---|---|---|---|
-| 5–9 | Startup screen uses the supplied visual concept but adapts to real phone sizes/aspect ratios | `StartupScreen.kt`, `heightFraction`, `LocalConfiguration` | PARTIAL | Screenshot matrix: compact, tall, cutout/safe-area, font/display scale |
+| 5–9 | Startup screen uses the supplied visual concept but adapts to real phone sizes/aspect ratios | `StartupScreen.kt`, `heightFraction`, `LocalConfiguration`; compact-height rules and `StartupScreenCompactHeightTest` added (320dp/360dp) | PARTIAL | CI #956 pending; after runtime tests pass, still need screenshot matrix for tall, cutout/safe-area, font/display scale |
 | 13 | Portrait, full-screen smartphone composition | `StartupScreen.kt` fills root Box; CI runtime startup | PASS | Physical device |
 | 14–17 | Dark palette, orange accent, anime/sakura mood | `yubera_splash_background`, centralized theme colors, `SplashWaves` | PARTIAL | Visual comparison of actual asset and palette |
 | 18–19 | Background artwork remains behind brand and does not obscure it | Full-screen background and separate overlay/foreground column | PARTIAL | Rendered composition QA |
@@ -46,7 +46,7 @@ Statuses: PASS = implementation/source behavior verified; PARTIAL = implementati
 | 126–128 | Safe areas/cutouts/aspect ratio; phone-only design | Screen-height proportion and crop source; no tablet target-specific layout | PARTIAL | Safe-area/cutout/device matrix |
 | 132–133 | Layout is smartphone-adaptive, not fixed-resolution image | Configuration-based position and full-size root | PASS | Matrix tests |
 | 134–135 | Elements positioned proportionally/adaptive zones | Logo Column top uses 36% screen-height | PARTIAL | Validate on short/long phones; current fixed logo width and spacing may overflow compact view |
-| 136–137 | Logo, title and spinner not clipped; safe edge spacing | No explicit compact-height constraints or screenshot evidence | NOT VERIFIED | Compact screenshot/layout test |
+| 136–137 | Logo, title and spinner not clipped; safe edge spacing | Adaptive top offsets/logo sizing/spacer/spinner for ≤320dp/≤360dp; `StartupScreenCompactHeightTest` added | PARTIAL | CI #956 pending; visual/safe-area/font-scale proof remains |
 | 138–139 | Extra space on tall screens; no asset distortion | Crop and proportional placement | PARTIAL | Multi-aspect screenshot tests |
 | 143–144 | Overall composition/palette/atmosphere matches reference | Asset and code reviewed only | NOT VERIFIED | Visual reference comparison |
 | 145–146 | Main mascot dominant; secondary character subdued | Background asset | NOT VERIFIED | Inspect source artwork |
