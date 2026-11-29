@@ -1150,3 +1150,83 @@ Original `ТЗ_Каталог_Yubera.txt` and `YUBERA_ТЗ_Панель_филь
 - **Confirmed mismatch corrected:** Catalog had visible sort chips for Rating, Year and Title, which are not requested in the original catalog or filter-overlay specifications. Removed those controls; default catalog order remains API/source order. Existing sort-policy tests remain, but no user-facing sort controls are present.
 - Filter panel expansion is now anchored to its top-right corner (the filter button side) instead of center-scaling. This improves origin alignment, but is still a fade/scale transition rather than the full button-to-panel morph requested by the filter specification; this remains PARTIAL.
 - Device/screenshot acceptance remains deferred.
+
+
+## Atomic re-check — Home screen specification (document 6)
+
+Original `YUBERA_HomeScreen_TZ.txt` was read directly from `Архив 2.zip`. Android source inspected: `HomeScreen.kt`, `HomeViewModel.kt`, `HomeRecommendationPolicy.kt`, `HomeComponents.kt` and existing policy tests.
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| HOME-01 | Home is a long vertically scrollable mobile page | HomeScreen LazyColumn | PASS |
+| HOME-02 | Dark anime-inspired graphite/plum theme with orange accents | Theme tokens | PASS |
+| HOME-03 | Shared background rather than per-section background art | HomeScreen | PASS |
+| HOME-04 | Comfortable content side padding | HomeScreen components | PASS |
+| HOME-05 | Top header accounts for system bars | AppNavHost/window insets | PASS |
+| HOME-06 | Bottom navigation fixed and content not hidden behind it | AppNavHost | PASS |
+| HOME-07 | Horizontal and vertical scroll remain separate | LazyColumn/LazyRows | PASS |
+| HOME-08 | Centered horizontal YUBERA logo in header | YuberaLogo | PASS |
+| HOME-09 | Notification bell on right navigates to notifications | HomeScreen callback | PASS |
+| HOME-10 | Unread notification indicator appears only when unread count > 0 | HomeScreen unread state | PASS |
+| HOME-11 | Section order: Recommend first | HomeScreen | PASS |
+| HOME-12 | Recommendation carousel contains approximately 5 titles (exact 5) | HomeRecommendationPolicy.take(5) | PASS |
+| HOME-13 | Active card centered, full size, neighbors partial and smaller | LazyRow Center snap/scale | PASS |
+| HOME-14 | Swipe moves neighboring card to center and animates scale/rotation | animateFloat + snap fling | PASS |
+| HOME-15 | Recommendation image prefers anime screenshot/frame, not only poster | AnimeImage prefers screenshots then banner/poster | PASS |
+| HOME-16 | Recommendation card has Recommend label, title max 2 lines, genres | RecommendedCard | PASS |
+| HOME-17 | Circular Play action at lower right opens title | RecommendedCard | PASS |
+| HOME-18 | Position dots under carousel, active dot orange | HomeScreen | PASS |
+| HOME-19 | Carousel swipe does not block vertical scroll | LazyRow in LazyColumn | PASS |
+| HOME-20 | Recommendation genre basis is titles with at least one completed episode | HomeRecommendationPolicy | PASS |
+| HOME-21 | Fully completed titles excluded from recommendations | HomeRecommendationPolicy | PASS |
+| HOME-22 | Ongoing/upcoming titles are not falsely marked fully complete | HomeRecommendationPolicy | PASS |
+| HOME-23 | Existing watch history immediately influences recommendations | HomeViewModel | PASS |
+| HOME-24 | New user receives general starter recommendations | Fallback pool | PASS |
+| HOME-25 | Recommendation snapshot is stored locally | SettingsRepository | PASS |
+| HOME-26 | Recommendation snapshot rotates no more often than every 24 hours | 24-hour constant | PASS |
+| HOME-27 | Rotation does not create a special server request/job | Local selection and settings persistence | PASS |
+| HOME-28 | Recommendations stay stable during the freshness period | Cached recommendation IDs | PASS |
+| HOME-29 | Continue Watching section follows Recommendations | HomeScreen | PASS |
+| HOME-30 | Continue Watching has title and See All route | HomeSectionHeader | PASS |
+| HOME-31 | Continue Watching uses horizontal compact cards | HomeProgressCard LazyRow | PASS |
+| HOME-32 | Card is horizontal with poster left and info right | HomeProgressCard | PASS |
+| HOME-33 | Play button centered on poster | HomeProgressCard | PASS |
+| HOME-34 | Card displays title and season/episode when available | Progress seasonNumber/episodeNumber | PASS |
+| HOME-35 | Voice/source name displayed if available | preferredSourceName | PASS |
+| HOME-36 | Progress bar is orange on dark track | HomeProgressCard | PASS |
+| HOME-37 | Playback position time shown only when position known | positionMillis > 0 | PASS |
+| HOME-38 | Card title truncates reasonably | maxLines=1/ellipsis | PASS |
+| HOME-39 | Only unfinished titles with saved continuation data appear | isContinueWatchingEligible | PASS |
+| HOME-40 | Opening card or Play resumes saved episode/source | onContinueClick and route | PASS |
+| HOME-41 | Completed titles excluded from Continue Watching | EpisodeCompletionPolicy | PASS |
+| HOME-42 | Popular section follows Continue Watching | HomeScreen | PASS |
+| HOME-43 | Popular list has up to 20 titles | HomeViewModel.take(20) | PASS |
+| HOME-44 | Popular includes only rating strictly greater than 8.5 | rating > 8.5 | PASS |
+| HOME-45 | Popular card uses common portrait card, rating/age badges and bottom title overlay | HomeAnimeTile | PASS |
+| HOME-46 | Popular See All opens matching category page | HomeCategoryScreen | PASS |
+| HOME-47 | New Releases follows Popular | HomeScreen | PASS |
+| HOME-48 | New Releases includes titles from last 365 days | HomeViewModel date policy | PASS |
+| HOME-49 | New Releases card format matches Popular | HomeAnimeTile shared | PASS |
+| HOME-50 | New Releases See All opens matching category | HomeCategoryScreen | PASS |
+| HOME-51 | Announcements follows New Releases and uses horizontal special card | HomeAnnouncementTile | PASS |
+| HOME-52 | Announcement tile has poster/image, title and announcement badge | HomeAnnouncementTile | PASS |
+| HOME-53 | Announcement rating/age only appear if available | HomeAnnouncementTile | PASS |
+| HOME-54 | Announcement See All opens matching category | HomeCategoryScreen | PASS |
+| HOME-55 | Ongoing follows Announcements and uses standard portrait card | HomeAnimeTile | PASS |
+| HOME-56 | Ongoing titles use current airing status policy | isHomeOngoing | PASS |
+| HOME-57 | Ongoing See All opens matching category | HomeCategoryScreen | PASS |
+| HOME-58 | Random Anime and Collections buttons appear after Ongoing | HomeScreen | PASS |
+| HOME-59 | Random action chooses available catalog title and opens it | HomeScreen random action | PASS |
+| HOME-60 | Collections action opens collections route | HomeScreen callback | PASS |
+| HOME-61 | Shared bottom navigation has five destinations and active Home state | AppNavHost | PASS |
+| HOME-62 | Home re-tap resets scroll to initial position | AppNavHost resetKey | PASS |
+| HOME-63 | Loading/empty/error states and image placeholders preserve card sizes | HomeScreen/Coil | PASS |
+| HOME-64 | Compact phone widths, font scale and reference spacing validated | Source only | NOT VERIFIED |
+| HOME-65 | Exact card sizing, image crop, carousel visuals and performance validated on device | Source only | NOT VERIFIED |
+| HOME-66 | Touch target accessibility and horizontal/vertical gesture behavior validated on phone | Source only | NOT VERIFIED |
+
+### Atomization results
+
+- Home: 66 criteria; PASS 63; NOT VERIFIED 3.
+- Recommendation carousel, history-based selection, exclusion of completed titles, fallback for new users, local 24-hour snapshot, Continue Watching progress/source/season data, category criteria and destinations, Random and Collections buttons, navigation and state handling are verified at source/test level.
+- Visual/device acceptance is explicitly deferred.
