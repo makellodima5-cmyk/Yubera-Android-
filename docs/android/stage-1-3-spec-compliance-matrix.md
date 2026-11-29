@@ -138,6 +138,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Filter Apply updates results, resets pagination to page 1 and closes panel | `CatalogViewModel.applyFilters`, `CatalogScreen` | PASS | Explicit apply path; screen resets page and scroll position. |
 | Dropdowns close on outside click and selection | `DropdownMenu.onDismissRequest` | PASS | Standard menu behavior. |
 | Filter open/close motion honours Reduce Motion | `rememberSystemAnimationsEnabled` | PASS | Enter/exit transitions disabled for reduced motion. |
+| Press-scale feedback updates live for system Reduce Motion and snaps when motion is disabled | `YuberaPressMotion.kt`, `rememberSystemAnimationsEnabled` | PASS | Replaced one-time scale read with reactive observer for animator/transition/window scales. |
 | Filter visual quality on multiple screen widths | No render evidence | NOT VERIFIED | Device QA deferred. |
 
 ## 6. Home
