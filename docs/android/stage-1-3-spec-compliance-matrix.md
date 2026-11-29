@@ -609,7 +609,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 - Run #808 failed compilation because the avatar bounded-read `const val` was placed inside the ViewModel; fixed by moving the helper and constant to top-level.
 - Run #809 on SHA `778d3ac8259d0fe53f6d52f851743c3567761e3b` passed all 3 jobs after the avatar fix.
 - Run #820 failed compilation because the multi-video extractor returned `Sequence<String>` instead of `List<String>`; fixed by materializing the sequence with `toList()` and using Kotlin Serialization for JSON.
-- Run #822 on SHA `541215dfca5f4d39269196b5f53a49c918a9a794` passed all 3 jobs: build/resources/lint/unit tests, navigation runtime tests API 28 and API 36. It includes multi-video storage/selection, Room migration 16→17, deduplication and stale-link clearing. The matrix update itself is documentation-only and requires a final CI run on the resulting head.
+- Run #864 on SHA `eae479474f1762172b5036b4b51dd568a1300364` passed all 3 jobs: build/resources/lint/unit tests, navigation runtime tests API 28 and API 36. It includes notification episode-number validation. The title screenshot viewer was subsequently changed to near-full-height; CI is running on the new head.
 - Passing CI alone is not proof of specification compliance; the matrix records source evidence and tests.
 - Physical phone QA and screenshot reference comparison are deferred as requested.
 
@@ -674,7 +674,7 @@ The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read direct
 | TITLE-27 | Expand button is hidden when no overflow and short text | Text layout overflow state | PASS | Code-level |
 | TITLE-28 | Screenshots are title-specific, horizontal and source-provided | Catalog screenshot data / LazyRow | PASS | Code-level |
 | TITLE-29 | Screenshot strip does not add an “All frames” action or separate route | Screen | PASS | Code-level |
-| TITLE-30 | Frame opens enlarged viewer with next/previous, close and prior strip position preserved | `FrameViewer` | PASS | Code-level; physical gesture QA deferred |
+| TITLE-30 | Frame opens near-full-height enlarged viewer with next/previous, close and prior strip position preserved | `FrameViewer`: Dialog surface uses 92% available height; image area expands to remaining space with `ContentScale.Fit` | PASS | Code-level; physical gesture QA deferred |
 | TITLE-31 | Video block is hidden when neither episodes nor trailer exists | `AnimeDetailScreen` condition | PASS | Code-level |
 | TITLE-32 | Anime and trailer mode controls appear only when both modes are available | Screen mode condition | PASS | Code-level |
 | TITLE-33 | Anime mode shows voiceover dropdown with only available sources | `OutlinedButton` + `DropdownMenu` | PASS | Code-level |
