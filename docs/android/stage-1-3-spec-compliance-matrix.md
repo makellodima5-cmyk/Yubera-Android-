@@ -1,6 +1,6 @@
 # Stage 1–3: atomic specification compliance matrix
 
-Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 442 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
+Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 443 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -51,7 +51,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | # | Original document | Bullet/numbered source lines | Tracked checks | PASS | NOT VERIFIED |
 |---:|---|---:|---:|---:|---:|
 | 1 | Profile | 314 | 61 | 58 | 3 |
-| 2 | Profile Edit | 58 | 42 | 39 | 3 |
+| 2 | Profile Edit | 58 | 43 | 40 | 3 |
 | 3 | Header Logo | 28 | 8 | 7 | 1 |
 | 4 | Title | 106 | 51 | 46 | 5 |
 | 5 | Catalog | 136 | 34 | 32 | 2 |
@@ -64,7 +64,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 12 | Filter Overlay | 61 | 29 | 28 | 1 |
 | 13 | Splash | 62 | 18 | 16 | 2 |
 | 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **442** | **411** | **31** |
+| **Total** | **14 original documents** | **1,534** | **443** | **412** | **31** |
 
 This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
 
