@@ -42,6 +42,24 @@ class EpisodeNotificationPolicyTest {
     }
 
     @Test
+    fun notificationsUseOnlyActualEpisodeNumbersAndDoNotInventGaps() {
+        val sources = listOf(
+            KodikSource("voice-a", "Voice A", listOf(
+                KodikEpisode(1, "One", "https://kodik.info/1"),
+                KodikEpisode(2, "Two", "https://kodik.info/2"),
+                KodikEpisode(5, "Five", "https://kodik.info/5"),
+                KodikEpisode(7, "Seven", "https://kodik.info/7")
+            )),
+            KodikSource("voice-b", "Voice B", listOf(KodikEpisode(3, "Three", "https://kodik.info/3")))
+        )
+
+        assertEquals(listOf(5, 7), EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes("voice-a", sources, 2))
+        assertEquals(emptyList<Int>(), EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes("voice-a", sources, null))
+        assertEquals(listOf(3), EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes("voice-b", sources, 2))
+        assertEquals(emptyList<Int>(), EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes("missing", sources, 2))
+    }
+
+    @Test
     fun sourceSpecificEpisodeCountDoesNotUseAnotherVoice() {
         val sources = listOf(
             KodikSource("voice-a", "Voice A", listOf(KodikEpisode(1, "", "https://kodik.info/a"), KodikEpisode(2, "", "https://kodik.info/b"))),
