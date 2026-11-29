@@ -27,4 +27,17 @@ object EpisodeNotificationPolicy {
         val source = sources.firstOrNull { it.id == selectedId } ?: return null
         return source.episodes.asSequence().map { it.number }.filter { it > 0 }.maxOrNull()
     }
+    /** Returns only real episode numbers from the selected voice released after the baseline. */
+    fun selectedVoiceReleasedEpisodes(voiceId: String?, sources: List<KodikSource>, previousWatermark: Int?): List<Int> {
+        val selectedId = voiceId?.takeIf(String::isNotBlank) ?: return emptyList()
+        val previous = previousWatermark ?: return emptyList()
+        val source = sources.firstOrNull { it.id == selectedId } ?: return emptyList()
+        return source.episodes.asSequence()
+            .map { it.number }
+            .filter { it > previous }
+            .distinct()
+            .sorted()
+            .toList()
+    }
+
 }
