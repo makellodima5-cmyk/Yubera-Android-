@@ -62,12 +62,12 @@ fun MyScreen(
     val rows = when (section) { "watch-later" -> s.watchLater; "history" -> s.history; "subscriptions" -> s.subscriptions; else -> emptyList() }
     val sectionTitle = when (section) { "watch-later" -> "Смотреть позже"; "history" -> "История просмотра"; "subscriptions" -> "Подписки"; else -> "Моё" }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            YuberaLogo(Modifier.weight(1f), 124.dp)
-            Box {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp).height(42.dp)) {
+            YuberaLogo(Modifier.align(Alignment.Center), 124.dp)
+            Box(Modifier.align(Alignment.CenterEnd)) {
                 val myNotificationsInteraction = rememberYuberaPressInteractionSource()
-    IconButton(onNotificationsClick, modifier = Modifier.yuberaPressScale(myNotificationsInteraction), interactionSource = myNotificationsInteraction) { Icon(Icons.Default.Notifications, "Уведомления", tint = YuberaOnBackground) }
-                if (s.unreadNotificationCount > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp).size(8.dp).background(YuberaRed, CircleShape))
+                IconButton(onNotificationsClick, modifier = Modifier.size(42.dp).yuberaPressScale(myNotificationsInteraction), interactionSource = myNotificationsInteraction) { Icon(Icons.Default.Notifications, "Уведомления", tint = YuberaOnBackground) }
+                if (s.unreadNotificationCount > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 5.dp).size(8.dp).background(YuberaRed, CircleShape))
             }
         }
         if (section != null) {
