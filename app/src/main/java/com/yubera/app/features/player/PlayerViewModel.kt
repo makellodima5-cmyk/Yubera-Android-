@@ -141,7 +141,7 @@ class PlayerViewModel @Inject constructor(
         val sameEpisode = existing?.episodeNumber == number
         val openedProgress = AnimeProgressEntity(
             animeId = animeId,
-            seasonNumber = null,
+            seasonNumber = retainKnownPlayerSeasonNumber(existing),
             episodeNumber = number,
             positionMillis = if (sameEpisode) existing?.positionMillis ?: 0L else 0L,
             durationMillis = if (sameEpisode) existing?.durationMillis ?: 0L else 0L,
