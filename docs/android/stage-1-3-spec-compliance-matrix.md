@@ -130,6 +130,32 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Picker cancellation preserves previous draft | Activity result callback | PASS | Null URI does not overwrite selection. |
 | Discard confirmation and save failure preserve state | `ProfileEditScreen.kt`, `ProfileEditViewModel.save` | PASS | Draft retained on failed save while route remains; process recreation is not required by original Profile Edit spec. |
 | UI adapts to small phones | Scrollable form and safe spacing | NOT VERIFIED | Physical UI checks deferred. |
+| Profile edit header omits notifications and uses centered horizontal logo | `ProfileEditScreen.kt` | PASS | Header source inspected. |
+| Back arrow is simple white icon without round container | `ProfileEditScreen.kt` | PASS | 48dp touch box with no visual background. |
+| Header has no extra explanatory subtitle | `ProfileEditScreen.kt` | PASS | Only required screen title. |
+| Avatar/name/username are account data and not editable fields | `ProfileEditScreen.kt` | PASS | Only avatar, bio, visibility, frame have edit controls. |
+| Upload button opens system image picker | `ActivityResultContracts.OpenDocument` | PASS | `image/*` picker. |
+| Avatar selection updates preview but does not commit before Save | `selectedAvatarUri`, `ProfileEditScreen` | PASS | Draft URI is local state; save encodes payload. |
+| Avatar picker cancellation preserves existing draft | Activity result callback | PASS | Null URI ignored. |
+| Bio field has specified placeholder and character count | `ProfileEditScreen.kt` | PASS | Counter updates from state, max 250. |
+| Visibility toggle updates title and explanatory text immediately | `ProfileEditScreen.kt` | PASS | Draft values; persisted only on Save. |
+| Initial visibility comes from saved profile | `ProfileEditViewModel.load` | PASS | API/cache profile value. |
+| Frame categories are Support, Plus, Admin only | `ProfileEditScreen.kt` | PASS | No extra category. |
+| Admin category is hidden from non-admins | `ProfileEditScreen.kt` | PASS | `profile.isAdmin` guard. |
+| Admin frames require admin rights and backend available-frame membership | `isProfileFrameAvailable` | PASS | Validated at selection and before save. |
+| Support frames depend on available-support entitlements | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | Locked when not in available list. |
+| Plus frames require active Plus subscription | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | `profile.isPlus` guard. |
+| Frame carousel is horizontal and has no-frame option | `ProfileEditScreen.kt` | PASS | Horizontal scroll row includes null frame. |
+| Locked frames show lock and are not selectable | `FrameOption`, `ProfileEditScreen.kt` | PASS | Click disabled when unavailable. |
+| Selected frame changes preview only until Save | `ProfileEditViewModel.setFrame`, screen preview | PASS | Draft frame state. |
+| Save button blocks repeat presses and shows loading state | `ProfileEditScreen.kt`, ViewModel | PASS | `saving` guard and spinner. |
+| Save sends avatar, bio, visibility, and frame together | `ProfileEditViewModel.save` | PASS | Update request contains all changed profile fields. |
+| Save failure leaves editor open and preserves draft | `ProfileEditViewModel.save` | PASS | Error state and draft retained. |
+| Cancel with no changes returns without dialog | `ProfileEditScreen.leave` | PASS | Original-state comparison. |
+| Cancel/back with changes asks to discard or continue | `ProfileEditScreen.leave`, AlertDialog | PASS | All changed draft fields included in comparison. |
+| Confirm discard resets local draft by leaving editor | `ProfileEditScreen` | PASS | Parent route is restored; ViewModel is route scoped. |
+| Buttons use wide primary/outlined styles and form scrolls vertically | `ProfileEditScreen.kt` | PASS | Source layout inspected. |
+| Small-phone/font-scale layout avoids clipping and respects safe areas | `ProfileEditScreen.kt` | NOT VERIFIED | Requires screenshot/layout tests at multiple dimensions and font scales. |
 
 ## 3. Horizontal header logo
 
