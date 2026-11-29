@@ -191,7 +191,7 @@ fun CatalogScreen(
             if (panel) {
                 Box(
                     Modifier.fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.28f))
+                        .background(YuberaOverlayScrim)
                         .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
                 )
             }
@@ -310,8 +310,8 @@ private fun CatalogFilterToggle(
  Box(Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(14.dp)).background(YuberaSurface)){
  if(!anime.posterUrl.isNullOrBlank())AsyncImage(anime.posterUrl,"Постер: "+anime.title,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
  else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(anime.title.take(1),color=YuberaPrimary)}
- anime.rating?.let{Text("★ "+String.format("%.1f",it),Modifier.align(Alignment.TopStart).padding(5.dp).background(Color.Black.copy(.75f),RoundedCornerShape(6.dp)).padding(5.dp),color=YuberaGold)}
- anime.ageRating?.takeIf(String::isNotBlank)?.let{Text(it,Modifier.align(Alignment.TopEnd).padding(5.dp).background(Color.Black.copy(.75f),RoundedCornerShape(6.dp)).padding(5.dp),color=Color.White)}
+ anime.rating?.let{Text("★ "+String.format("%.1f",it),Modifier.align(Alignment.TopStart).padding(5.dp).background(YuberaOverlayStrong,RoundedCornerShape(6.dp)).padding(5.dp),color=YuberaGold)}
+ anime.ageRating?.takeIf(String::isNotBlank)?.let{Text(it,Modifier.align(Alignment.TopEnd).padding(5.dp).background(YuberaOverlayStrong,RoundedCornerShape(6.dp)).padding(5.dp),color=YuberaOnAccent)}
  }
  Text(anime.title,color=YuberaOnBackground,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
  val metadata=catalogCardMetadata(anime)
