@@ -148,7 +148,14 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
                             )
                             Switch(
                                 checked = state.visibility == "public",
-                                onCheckedChange = { viewModel.setVisibility(if (it) "public" else "private") }
+                                onCheckedChange = { viewModel.setVisibility(if (it) "public" else "private") },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = YuberaOnBackground,
+                                    checkedTrackColor = YuberaPrimary,
+                                    uncheckedThumbColor = YuberaMuted,
+                                    uncheckedTrackColor = YuberaSurfaceSecondary,
+                                    uncheckedBorderColor = YuberaBorder
+                                )
                             )
                         }
                         Text(
