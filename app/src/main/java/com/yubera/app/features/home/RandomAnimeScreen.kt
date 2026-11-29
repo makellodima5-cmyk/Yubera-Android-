@@ -1,10 +1,12 @@
 package com.yubera.app.features.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +19,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.PlayArrow
@@ -39,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -88,14 +92,14 @@ class RandomAnimeViewModel @Inject constructor(
         mutableState.value = current.copy(isLoading = true, errorMessage = null)
         viewModelScope.launch {
             val result = runCatching {
-                // Refresh through the app's existing catalog source; never use a hard-coded client list.
                 runCatching { catalogRepository.refreshIfStale() }
                 val available = catalogRepository.observeCatalog().first().filter { anime ->
                     anime.title.isNotBlank() && !anime.posterUrl.isNullOrBlank()
                 }
-                check(available.isNotEmpty()) { "В каталоге пока нет доступных тайтлов. Проверьте подключение и повторите попытку." }
-                val previousId = current.anime?.id
-                RandomAnimeSelectionPolicy.choose(available, previousId)
+                check(available.isNotEmpty()) {
+                    "В каталоге пока нет доступных тайтлов. Проверьте подключение и повторите попытку."
+                }
+                RandomAnimeSelectionPolicy.choose(available, current.anime?.id)
                     ?: error("В каталоге пока нет доступных тайтлов. Проверьте подключение и повторите попытку.")
             }
             result.onSuccess { anime ->
@@ -131,10 +135,14 @@ fun RandomAnimeScreen(
     )
 
     Column(
-        Modifier.fillMaxSize().background(YuberaBackground).padding(horizontal = 16.dp),
+        Modifier
+            .fillMaxSize()
+            .background(YuberaBackground)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             YuberaLogo(width = 126.dp)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -146,7 +154,13 @@ fun RandomAnimeScreen(
                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
             ) { Text("‹", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall) }
             Icon(Icons.Default.Casino, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(22.dp))
-            Text("Случайное аниме", color = YuberaOnBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
+            Text(
+                "Случайное аниме",
+                color = YuberaOnBackground,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 8.dp)
+            )
         }
         Text(
             "Мы выбрали для тебя тайтл из нашего каталога",
@@ -155,7 +169,7 @@ fun RandomAnimeScreen(
         )
 
         Card(
-            Modifier.fillMaxWidth().weight(1f, fill = false).alpha(cardAlpha),
+            Modifier.fillMaxWidth().alpha(cardAlpha),
             shape = RoundedCornerShape(20.dp),
             border = BorderStroke(1.dp, YuberaMuted.copy(alpha = 0.5f)),
             colors = CardDefaults.cardColors(containerColor = YuberaSurface)
@@ -164,38 +178,67 @@ fun RandomAnimeScreen(
                 state.isLoading && state.anime == null -> Box(
                     Modifier.fillMaxWidth().height(300.dp),
                     contentAlignment = Alignment.Center
-                ) { CircularProgressIndicator(color = YuberaPrimary) }
-                state.anime != null -> RandomAnimeDetails(anime = state.anime!!)
+                ) {
+                    CircularProgressIndicator(color = YuberaPrimary)
+                }
+
+                state.anime != null -> AnimatedVisibility(
+                    visible = true,
+                    enter = if (motionEnabled) fadeIn(tween(240)) else fadeIn(tween(0))
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        RandomAnimeDetails(anime = state.anime!!)
+                        Button(
+                            onClick = { onAnimeClick(state.anime!!.id) },
+                            enabled = !state.isLoading,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = null)
+                            Text("Открыть аниме", modifier = Modifier.padding(start = 8.dp))
+                        }
+                        OutlinedButton(
+                            onClick = viewModel::chooseAnother,
+                            enabled = !state.isLoading,
+                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(1.dp, YuberaPrimary),
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(vertical = 12.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Casino,
+                                contentDescription = null,
+                                tint = YuberaPrimary,
+                                modifier = Modifier.graphicsLayer { rotationZ = diceRotation }
+                            )
+                            Text("Ещё раз", color = YuberaOnBackground, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+
                 else -> Column(
                     Modifier.fillMaxWidth().padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(state.errorMessage ?: "Не удалось подобрать тайтл.", color = YuberaMuted)
-                    TextButton(onClick = viewModel::chooseAnother) { Text("Повторить", color = YuberaPrimary) }
+                    Text(
+                        state.errorMessage ?: "Не удалось подобрать тайтл.",
+                        color = YuberaMuted
+                    )
+                    OutlinedButton(
+                        onClick = viewModel::chooseAnother,
+                        enabled = !state.isLoading,
+                        modifier = Modifier.fillMaxWidth(),
+                        border = BorderStroke(1.dp, YuberaPrimary)
+                    ) {
+                        Icon(Icons.Default.Casino, contentDescription = null, tint = YuberaPrimary)
+                        Text("Повторить", color = YuberaOnBackground, modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
             }
-        }
-
-        Button(
-            onClick = { state.anime?.let { onAnimeClick(it.id) } },
-            enabled = state.anime != null && !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary),
-            shape = RoundedCornerShape(14.dp)
-        ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null)
-            Text("Открыть аниме", modifier = Modifier.padding(start = 8.dp))
-        }
-        OutlinedButton(
-            onClick = viewModel::chooseAnother,
-            enabled = !state.isLoading,
-            modifier = Modifier.fillMaxWidth(),
-            border = BorderStroke(1.dp, YuberaPrimary),
-            shape = RoundedCornerShape(14.dp),
-            contentPadding = PaddingValues(vertical = 12.dp)
-        ) {
-            Icon(Icons.Default.Casino, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.graphicsRotation(diceRotation))
-            Text("Ещё раз", color = YuberaOnBackground, modifier = Modifier.padding(start = 8.dp))
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -204,31 +247,67 @@ fun RandomAnimeScreen(
 @Composable
 private fun RandomAnimeDetails(anime: AnimeCatalogItem) {
     Row(
-        Modifier.fillMaxWidth().padding(12.dp),
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         AsyncImage(
             model = anime.posterUrl,
             contentDescription = anime.title,
-            modifier = Modifier.width(112.dp).height(168.dp).clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier
+                .width(112.dp)
+                .height(168.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .border(1.dp, YuberaPrimary, RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Fit
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                anime.title,
+                color = YuberaOnBackground,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
             if (anime.originalTitle.isNotBlank() && anime.originalTitle != anime.title) {
-                Text(anime.originalTitle, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    anime.originalTitle,
+                    color = YuberaMuted,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (anime.rating != null) {
-                    Icon(Icons.Default.Star, contentDescription = "Рейтинг", tint = YuberaPrimary, modifier = Modifier.size(15.dp))
-                    Text(String.format("%.1f", anime.rating), color = YuberaPrimary, style = MaterialTheme.typography.labelMedium)
+                    Row(
+                        Modifier.clip(RoundedCornerShape(50)).background(YuberaBackground).padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Icon(Icons.Default.Star, contentDescription = "Рейтинг", tint = YuberaPrimary, modifier = Modifier.size(15.dp))
+                        Text(String.format("%.1f", anime.rating), color = YuberaPrimary, style = MaterialTheme.typography.labelMedium)
+                    }
                 }
                 if (anime.year > 0) MetaPill(anime.year.toString())
             }
-            val metadata = listOfNotNull(anime.kind?.takeIf(String::isNotBlank), anime.status.takeIf(String::isNotBlank), anime.episodes.takeIf { it > 0 }?.let { "$it сер." })
+            val metadata = listOfNotNull(
+                anime.kind?.takeIf(String::isNotBlank),
+                anime.episodes.takeIf { it > 0 }?.let { "$it сер." },
+                anime.status.takeIf(String::isNotBlank)
+            )
             metadata.forEach { MetaPill(it) }
             if (anime.genres.isNotEmpty()) {
-                Text("Жанры: ${anime.genres.joinToString()}", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "Жанры: ${anime.genres.joinToString()}",
+                    color = YuberaMuted,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -238,8 +317,7 @@ private fun RandomAnimeDetails(anime: AnimeCatalogItem) {
             color = YuberaMuted,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -248,8 +326,12 @@ private fun RandomAnimeDetails(anime: AnimeCatalogItem) {
 private fun MetaPill(value: String) {
     Box(
         Modifier.clip(RoundedCornerShape(50)).background(YuberaBackground).padding(horizontal = 8.dp, vertical = 4.dp)
-    ) { Text(value, color = YuberaOnBackground, style = MaterialTheme.typography.labelSmall, maxLines = 1) }
+    ) {
+        Text(
+            value,
+            color = YuberaOnBackground,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1
+        )
+    }
 }
-
-private fun Modifier.graphicsRotation(degrees: Float): Modifier =
-    this.graphicsLayer { rotationZ = degrees }
