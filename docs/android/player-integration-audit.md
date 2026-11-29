@@ -36,7 +36,7 @@ Website repository `makellodima5-cmyk/-YUME-Website` on `main`, inspected read-o
 7. **Persistence and synchronization — PASS (code-level).** Playback snapshots are persisted locally and synced remotely with throttling and explicit completion handling. End-to-end runtime delivery and cross-client verification remain deferred.
 8. **Fullscreen — PASS (code-level).** WebChromeClient custom view handling, fullscreen dialog, sensor-landscape request, orientation restoration and Back handling are implemented. Physical-device validation is deferred.
 9. **WebView security — PASS (code-level).** File/content access, mixed content and multiple windows are disabled; navigation is limited by the trusted HTTPS Kodik host policy.
-10. **Season metadata — NOT VERIFIED.** Android Kodik DTO currently consumes flat source episodes. The website API returns season arrays only for its WorldArt-import branch. The source TЗ and mobile/backend contract need to be reconciled before implementation decisions; do not invent season numbers.
+10. **Season metadata — PARTIAL / NOT VERIFIED.** The mobile catalogue contract currently has no `seasonNumber` field in the website `Anime` type or `/api/mobile/catalog` projection, and the Android `AnimeCatalogDto` / `AnimeCatalogItem` likewise have no season metadata. The title TЗ says to show season only when available and explicitly excludes a season selector in the player, so no season is fabricated. The cross-device library-sync contract does support `seasonNumber`: Android serializes/restores it, and the website validates/stores it and projects it into viewing history. A player bug that cleared an already-known season when changing episode has been fixed by retaining a previously stored positive value. However, Android's Kodik DTO still models only the top-level first-season `episodes` projection; the website's `/api/kodik` route may additionally return a `seasons[]` array for WorldArt-backed sources. Full multi-season/part-to-catalog-card mapping remains NOT VERIFIED until the source data model and server import contract are reconciled.
 
 ## Website boundary
 
@@ -45,3 +45,17 @@ Inspection was read-only. No website code, database migration, design, deploymen
 ## Deferred acceptance
 
 All physical-phone and playback QA remains deferred per user instruction. Code-level PASS does not mean playback has been physically validated. Resume remains PARTIAL until a reliable contract or authorized playback validation confirms it.
+
+
+## Cross-repository contract follow-up — 2026-11-29
+
+The previously connected website repository is accessible for read-only source inspection. The following exact source files were checked on its `main` branch:
+
+| Contract | Website evidence | Android evidence | Result |
+|---|---|---|---|
+| Mobile catalogue season metadata | `src/data/anime.ts` (blob `a7263bf74002e7dd4e31ac20f531130834b7ee11`) defines the public `Anime` shape without `seasonNumber`; `src/routes/api.mobile.catalog.ts` (blob `71933295a5cde3ccf67a8817bef0c677c052247f`) returns the catalogue item objects directly. | `AnimeCatalogDto` blob `121226bc1891846921cfd2bc06c7281513ad638b` and `AnimeCatalogItem` blob `070dbb51d68c4c885a0dc6762e2939d5bf69d6fc` do not define it. | No catalogue season badge can be populated from this contract today. Omit rather than infer. |
+| Library progress season sync | `src/data/telegram-library-sync.server.ts` (blob `8256d942f2a506af388e6031026309704a091449`) validates `seasonNumber`, stores progress payloads and projects season/episode into viewing history. | `TelegramLibrarySyncApi` blob `3627cfe43e0e0c69e7fc86f24ca9a82da5f688c1` includes the field; `LibrarySyncWorker` serializes and restores it. | Cross-device season progress contract confirmed at source level. |
+| Kodik cinema IDs | `src/data/admin-catalog-import.server.ts` (blob `379522ed888d935801f115765dbb228dac544e89`) creates `wa-cinema-<WorldArt ID>` when no Shikimori ID exists; `src/routes/api.kodik.ts` (blob `847bdb1a029d7b0948ec8b23fa0c56e129d2ad76`) accepts that format and requests `worldart_cinema_id`. | `RemoteKodikRepository` previously accepted numeric IDs only. It now accepts positive numeric IDs and positive `wa-cinema-<id>` IDs, with a regression test. | Compatibility fix committed to the Android PR branch; pending fresh CI. |
+| Multiple Kodik seasons | `/api/kodik` can include `seasons[]` for WorldArt-backed records and keeps the first season in the backward-compatible top-level `episodes` field. | `KodikSourceDto` currently models only top-level `episodes`, not `seasons[]`. | The app can consume the first-season projection. Full season-list consumption and mapping each season/part to its own catalog card remain NOT VERIFIED. The title TЗ excludes a season picker inside the player. |
+
+A separate security follow-up was opened in website PR #278 to remove a credential-shaped static file from the current tree. The value is not reproduced here; it must be rotated/revoked and purged from Git history because deleting the current file alone does not invalidate it.
