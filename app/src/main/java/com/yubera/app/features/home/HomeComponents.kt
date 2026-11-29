@@ -103,7 +103,7 @@ fun CatalogAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
         }
         Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val meta = listOfNotNull(
-            anime.kind.toString().takeIf(String::isNotBlank),
+            anime.kind?.takeIf(String::isNotBlank),
             anime.year.takeIf { it > 0 }?.toString(),
             anime.episodes.takeIf { it > 0 }?.let { "$it серий" }
         ).joinToString(" · ")
