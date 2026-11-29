@@ -9,37 +9,52 @@ import org.junit.Test
 class ProfileCollectionCoverPolicyTest {
     @Test
     fun emptyCollectionHasNoCover() {
-        assertEquals(null, selectCollectionCoverId(emptyList(), null, 0L, 1_000L))
+        assertEquals(null, selectCollectionCoverId("collection", emptyList(), 0L))
     }
 
     @Test
-    fun coverRemainsStableForOneHour() {
-        val result = selectCollectionCoverId(listOf("a", "b"), "a", 1_000L, 1_000L + 3_599_999L)
-        assertEquals("a", result?.id)
-        assertFalse(result!!.shouldPersist)
+    fun coverIsStableForAllTimesWithinSameUtcDay() {
+        val before = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 1_000L)
+        val later = selectCollectionCoverId("collection-1", listOf("c", "a", "b"), 86_399_999L)
+        assertEquals(before, later)
     }
 
     @Test
-    fun coverRotatesAfterHourAndAvoidsImmediateRepeat() {
-        val result = selectCollectionCoverId(listOf("a", "b", "c"), "a", 1_000L, 3_601_001L)
-        assertNotNull(result)
-        assertTrue(result!!.id in listOf("b", "c"))
-        assertTrue(result.shouldPersist)
+    fun coverChangesAtUtcMidnightAndDoesNotRepeatOnAdjacentDaysWhenAlternativesExist() {
+        val dayOne = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 10_000L)
+        val dayTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 86_410_000L)
+        assertNotNull(dayOne)
+        assertNotNull(dayTwo)
+        assertFalse(dayOne == dayTwo)
     }
 
     @Test
-    fun unavailableOldCoverIsReplacedFromAvailablePosterIds() {
-        val result = selectCollectionCoverId(listOf("new"), "removed", 1_000L, 1_001L)
-        assertEquals("new", result?.id)
-        assertTrue(result!!.shouldPersist)
+    fun sameCollectionAndMembershipProduceSameCoverOnDifferentDevices() {
+        val ids = listOf("anime-a", "anime-b", "anime-c", "anime-d")
+        val firstDevice = selectCollectionCoverId("public-collection-id", ids, 1_700_000_000_000L)
+        val secondDevice = selectCollectionCoverId("public-collection-id", ids.reversed(), 1_700_000_000_000L)
+        assertEquals(firstDevice, secondDevice)
     }
 
     @Test
-    fun clockMovingBackDoesNotReuseInvalidTimedSelection() {
-        val result = selectCollectionCoverId(listOf("a", "b"), "a", 10_000L, 9_000L)
-        assertTrue(result!!.shouldPersist)
-        assertTrue(result.id in listOf("a", "b"))
+    fun singleItemCollectionKeepsSameCoverEveryDay() {
+        val firstDay = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
+        val nextDay = selectCollectionCoverId("only-one", listOf("a"), 86_401_000L)
+        assertEquals("a", firstDay)
+        assertEquals(firstDay, nextDay)
     }
+
+    @Test
+    fun collectionMembershipFiltersOutCatalogItemsWithoutPosters() {
+        val selected = chooseCollectionCover(
+            collectionId = "c",
+            animeIds = listOf("one", "two"),
+            catalog = listOf(anime("one", null), anime("two", "https://image.example/two.webp"), anime("three", "https://image.example/three.webp")),
+            nowEpochMillis = 1_000L
+        )
+        assertEquals("two", selected)
+    }
+
     @Test
     fun catalogPosterFingerprintChangesWhenCatalogLoadsOrPosterBecomesAvailable() {
         val emptyCatalogKey = collectionCoverCatalogKey(emptyList())
@@ -48,6 +63,12 @@ class ProfileCollectionCoverPolicyTest {
 
         assertFalse(emptyCatalogKey == catalogWithoutPosterKey)
         assertFalse(catalogWithoutPosterKey == catalogWithPosterKey)
+    }
+
+    @Test
+    fun utcDayUsesUtcEpochBoundaries() {
+        assertEquals(0L, collectionCoverUtcDay(86_399_999L))
+        assertEquals(1L, collectionCoverUtcDay(86_400_000L))
     }
 
     private fun anime(id: String, posterUrl: String?) = com.yubera.app.core.catalog.AnimeCatalogItem(
@@ -72,5 +93,4 @@ class ProfileCollectionCoverPolicyTest {
         youtubeTrailerId = null,
         kodikAvailable = true
     )
-
 }

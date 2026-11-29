@@ -1,6 +1,5 @@
 package com.yubera.app.features.profile
 
-import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,16 +63,22 @@ fun ProfileScreen(
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
     val profile = response?.profile
-    val context = androidx.compose.ui.platform.LocalContext.current
     var fullBio by remember { mutableStateOf(false) }
     var bioNeedsExpand by remember { mutableStateOf(false) }
-    var coverTick by remember { mutableIntStateOf(0) }
+    var coverDay by remember { mutableLongStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
     val scroll = rememberScrollState()
 
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
     LaunchedEffect(resetKey) { scroll.scrollTo(0); viewModel.refreshAccountProfile() }
-    LaunchedEffect(Unit) { while (true) { delay(60 * 60 * 1_000L); coverTick++ } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
+            delay((nextUtcDay - now).coerceAtLeast(1L))
+            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
+        }
+    }
     DisposableEffect(viewModel, lifecycleOwner) {
         val owner = lifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -206,7 +211,9 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds, catalog) }
+                        val chosenId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverDay) {
+                            chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
+                        }
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
                         val interaction = rememberYuberaPressInteractionSource()
                         Card(
@@ -327,36 +334,6 @@ private fun ProfileDestinationCard(icon: androidx.compose.ui.graphics.vector.Ima
     }
 }
 
-internal fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>, catalog: List<com.yubera.app.core.catalog.AnimeCatalogItem>): String? {
-    val availableIds = catalog.asSequence()
-        .filter { !it.posterUrl.isNullOrBlank() && it.id in animeIds }
-        .map { it.id }
-        .toList()
-    val prefs = context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE)
-    val cachedId = prefs.getString("id_$collectionId", null)
-    if (availableIds.isEmpty()) return cachedId?.takeIf { it in animeIds }
-    return chooseCollectionCoverId(availableIds, prefs, collectionId, System.currentTimeMillis())
-}
-
-internal data class CollectionCoverSelection(val id: String, val shouldPersist: Boolean)
-
-internal fun selectCollectionCoverId(availableIds: List<String>, oldId: String?, oldTime: Long, now: Long): CollectionCoverSelection? {
-    if (availableIds.isEmpty()) return null
-    if (oldId in availableIds && now >= oldTime && now - oldTime < 3_600_000L) return CollectionCoverSelection(oldId!!, false)
-    val candidates = if (availableIds.size > 1) availableIds.filter { it != oldId } else availableIds
-    val selected = candidates.randomOrNull() ?: oldId?.takeIf { it in availableIds } ?: availableIds.first()
-    return CollectionCoverSelection(selected, true)
-}
-
-internal fun chooseCollectionCoverId(availableIds: List<String>, prefs: android.content.SharedPreferences, collectionId: String, now: Long): String? {
-    val idKey = "id_$collectionId"
-    val timeKey = "time_$collectionId"
-    val oldId = prefs.getString(idKey, null)
-    val oldTime = prefs.getLong(timeKey, 0L)
-    val selection = selectCollectionCoverId(availableIds, oldId, oldTime, now) ?: return null
-    if (selection.shouldPersist) prefs.edit().putString(idKey, selection.id).putLong(timeKey, now).apply()
-    return selection.id
-}
 
 private fun profileFrameResource(frame: String): Int? = when(frame) {
     "Admin_Frame_01.webp" -> R.drawable.admin_frame_01

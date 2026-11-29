@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,12 +50,13 @@ fun ProfileCollectionsScreen(
 ) {
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
-    val context = LocalContext.current
-    var coverTick by remember { mutableStateOf(0L) }
+    var coverDay by remember { mutableStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(60L * 60L * 1_000L)
-            coverTick = System.currentTimeMillis()
+            val now = System.currentTimeMillis()
+            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
+            delay((nextUtcDay - now).coerceAtLeast(1L))
+            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
         }
     }
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
@@ -73,8 +73,8 @@ fun ProfileCollectionsScreen(
             collections.isEmpty() -> Text("Подборок пока нет.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(collections, key = YuberaCollectionSummary::id) { collection ->
-                    val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverTick) {
-                        chooseCollectionCover(context, collection.id, collection.animeIds, catalog)
+                    val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverDay) {
+                        chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
                     }
                     val cover = catalog.firstOrNull { it.id == coverId }?.posterUrl
                     val interaction = rememberYuberaPressInteractionSource()
