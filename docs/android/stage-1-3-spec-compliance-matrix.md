@@ -46,6 +46,28 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 
 The bullet/numbered-line count is a source coverage indicator, not an exact count of atomic requirements (some bullets contain several requirements and some paragraphs contain requirements). The original source text must be read and atomized section-by-section; this summary matrix cannot be used as a substitute.
 
+### Tracked-check distribution by original document
+
+| # | Original document | Bullet/numbered source lines | Tracked checks | PASS | NOT VERIFIED |
+|---:|---|---:|---:|---:|---:|
+| 1 | Profile | 314 | 61 | 58 | 3 |
+| 2 | Profile Edit | 58 | 41 | 38 | 3 |
+| 3 | Header Logo | 28 | 8 | 7 | 1 |
+| 4 | Title | 106 | 49 | 46 | 3 |
+| 5 | Catalog | 136 | 34 | 32 | 2 |
+| 6 | Home | 108 | 41 | 39 | 2 |
+| 7 | Registration | 81 | 7 | 7 | 0 |
+| 8 | Vertical Logo | 47 | 10 | 6 | 4 |
+| 9 | Telegram Login | 81 | 10 | 9 | 1 |
+| 10 | Welcome/Login | 75 | 26 | 24 | 2 |
+| 11 | News | 223 | 59 | 56 | 3 |
+| 12 | Filter Overlay | 61 | 29 | 28 | 1 |
+| 13 | Splash | 62 | 18 | 16 | 2 |
+| 14 | My + Global Color | 154 | 46 | 44 | 2 |
+| **Total** | **14 original documents** | **1,534** | **439** | **410** | **29** |
+
+This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
+
 ## 1. Personal profile
 
 | Requirement (atomic) | Evidence | Status | Notes |
