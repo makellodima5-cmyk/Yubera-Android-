@@ -301,10 +301,10 @@ private fun CatalogFilterToggle(
  if(!anime.posterUrl.isNullOrBlank())AsyncImage(anime.posterUrl,"Постер: "+anime.title,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
  else Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text(anime.title.take(1),color=YuberaPrimary)}
  anime.rating?.let{Text("★ "+String.format("%.1f",it),Modifier.align(Alignment.TopStart).padding(5.dp).background(Color.Black.copy(.75f),RoundedCornerShape(6.dp)).padding(5.dp),color=YuberaGold)}
- anime.ageRating?.let{Text(it,Modifier.align(Alignment.TopEnd).padding(5.dp).background(Color.Black.copy(.75f),RoundedCornerShape(6.dp)).padding(5.dp),color=Color.White)}
+ anime.ageRating?.takeIf(String::isNotBlank)?.let{Text(it,Modifier.align(Alignment.TopEnd).padding(5.dp).background(Color.Black.copy(.75f),RoundedCornerShape(6.dp)).padding(5.dp),color=Color.White)}
  }
  Text(anime.title,color=YuberaOnBackground,fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
- val metadata=listOfNotNull(anime.kind,anime.year.takeIf{it>0}?.toString(),anime.episodes.takeIf{it>0}?.let{it.toString()+" сер."}).joinToString(" · ")
+ val metadata=listOfNotNull(anime.kind.takeIf(String::isNotBlank),anime.year.takeIf{it>0}?.toString(),anime.episodes.takeIf{it>0}?.let{it.toString()+" сер."}).joinToString(" · ")
  if(metadata.isNotBlank())Text(metadata,color=YuberaMuted,maxLines=1,style=MaterialTheme.typography.labelSmall)
  }
 }
