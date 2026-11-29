@@ -96,9 +96,9 @@ fun MyScreen(
                         } else Carousel(s.favorites, centerIndex.coerceIn(0, s.favorites.lastIndex), { centerIndex = it }, onAnimeClick, viewModel::removeFavorite)
                     }
                 }
-                item { Tile(Icons.Default.Bookmark, "Смотреть позже", "Тайтлы, которые вы отложили", s.watchLater.size) { onOpenSection("watch-later") } }
-                item { Tile(Icons.Default.Notifications, "Подписки", "Тайтлы, за которыми вы следите", s.subscriptions.size) { onOpenSection("subscriptions") } }
-                item { Tile(Icons.Default.History, "История просмотра", "Ранее просмотренные тайтлы", s.history.size) { onOpenSection("history") } }
+                item { Tile(Icons.Default.Bookmark, "Смотреть позже", "Тайтлы, которые вы отложили") { onOpenSection("watch-later") } }
+                item { Tile(Icons.Default.Notifications, "Подписки", "Тайтлы, за которыми вы следите") { onOpenSection("subscriptions") } }
+                item { Tile(Icons.Default.History, "История просмотра", "Ранее просмотренные тайтлы") { onOpenSection("history") } }
             }
         }
     }
@@ -186,7 +186,6 @@ private fun Poster(a: AnimeCatalogItem, modifier: Modifier, central: Boolean, cl
             Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.takeIf(String::isNotBlank)?.let { Badge(it, Color.White) } }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 48.dp, bottom = 12.dp)) {
                 Text(a.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (central) Text(listOfNotNull(a.kind, a.year.takeIf { it > 0 }?.toString()).joinToString(" · "), color = Color.White.copy(.7f), style = MaterialTheme.typography.labelSmall)
             }
             val removeInteraction = rememberYuberaPressInteractionSource()
             IconButton(remove, Modifier.align(Alignment.BottomEnd).padding(8.dp).size(38.dp).background(Color.Black.copy(.5f), RoundedCornerShape(50)).yuberaPressScale(removeInteraction), interactionSource = removeInteraction) { Icon(Icons.Default.Favorite, "Удалить из избранного", tint = YuberaRed) }
@@ -197,13 +196,12 @@ private fun Poster(a: AnimeCatalogItem, modifier: Modifier, central: Boolean, cl
 @Composable private fun Badge(text: String, color: Color) { Box(Modifier.clip(RoundedCornerShape(7.dp)).background(Color.Black.copy(.65f)).padding(horizontal = 7.dp, vertical = 4.dp)) { Text(text, color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) } }
 
 @Composable
-private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, count: Int, onClick: () -> Unit) {
+private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val interaction = rememberYuberaPressInteractionSource()
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).yuberaPressScale(interaction), interactionSource = interaction, colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, YuberaBorder)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f)) { Text(title, color = YuberaOnBackground, fontWeight = FontWeight.Bold); Text(subtitle, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            Text(count.toString(), color = YuberaMuted)
             Icon(Icons.Default.ArrowForward, contentDescription = null, tint = YuberaMuted)
         }
     }
