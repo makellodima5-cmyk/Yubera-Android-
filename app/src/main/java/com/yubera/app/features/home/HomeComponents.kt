@@ -97,8 +97,14 @@ fun HomeAnnouncementTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
             }
             Column(Modifier.weight(1f).fillMaxHeight().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill("Анонс")
-                Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (anime.genres.isNotEmpty()) Text(anime.genres.take(2).joinToString(" · "), color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (anime.rating != null || !anime.ageRating.isNullOrBlank()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        anime.rating?.let { Pill("★ " + "%.1f".format(it)) }
+                        anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
+                    }
+                }
+                if (anime.genres.isNotEmpty()) Text(anime.genres.take(2).joinToString(" · "), color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(anime.year.takeIf { it > 0 }?.toString(), anime.kind).joinToString(" · ")
                 if (meta.isNotBlank()) Text(meta, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
