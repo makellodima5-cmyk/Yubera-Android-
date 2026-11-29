@@ -18,6 +18,25 @@ import org.junit.Test
 
 class RemoteNewsRepositoryTest {
     @Test
+    fun feedRefreshClearsStaleVideosWhenUpdatedBodyHasNone() = runBlocking {
+        val cached = NewsArticleEntity(
+            id = 20L, title = "Old", summary = "Old", createdAt = "2026-11-28",
+            commentsCount = 0, authorName = "Author", linkedTitle = null, category = "ALL",
+            sourceUrl = "https://shikimori.one/forum/news/20",
+            videoUrl = "https://www.youtube.com/watch?v=abc123",
+            videoUrlsJson = """["https://www.youtube.com/watch?v=abc123"]""",
+            feedFetchedAtEpochMillis = 1L, isInFeed = true
+        )
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(ShikimoriTopicDto(20L, "Updated without video", body = "<p>No video in this updated story</p>", createdAt = "2026-11-29"))
+        }
+        val dao = FakeNewsDao(cached)
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
+        assertNull(dao.article.value?.videoUrl)
+        assertNull(dao.article.value?.videoUrlsJson)
+    }
+
+    @Test
     fun feedCacheStoresAllDistinctVideoLinks() = runBlocking {
         val body = """
             <p>Videos:</p>
