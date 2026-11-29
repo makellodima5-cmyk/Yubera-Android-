@@ -29,7 +29,8 @@ import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.data.news.extractNewsLinks
 import com.yubera.app.data.news.extractNewsVideoUrls
 import com.yubera.app.data.news.newsYoutubeVideoId
-import org.json.JSONArray
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
 import com.yubera.app.data.news.isSafeNewsLink
 import java.net.URI
 
@@ -101,9 +102,7 @@ fun NewsDetailScreen(
 
                 val articleVideoUrls = remember(article.id, article.videoUrlsJson, article.videoUrl, article.bodyText) {
                     val stored = runCatching {
-                        JSONArray(article.videoUrlsJson ?: "[]").let { array ->
-                            (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
-                        }
+                        Json.decodeFromString<List<String>>(article.videoUrlsJson ?: "[]")
                     }.getOrDefault(emptyList())
                     (stored + extractNewsVideoUrls(article.bodyText.orEmpty()) + listOfNotNull(article.videoUrl))
                         .mapNotNull { url -> newsYoutubeVideoId(url)?.let { id -> "https://www.youtube.com/watch?v=$id" } }
