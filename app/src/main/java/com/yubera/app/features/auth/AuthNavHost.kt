@@ -69,7 +69,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
         popExitTransition={if(motionAllowed) fadeOut(tween(180))+slideOutHorizontally(tween(180)){it/24} else fadeOut(tween(100))}) {
         composable(AuthRoute.Welcome){WelcomeScreen({nav.navigate(AuthRoute.SignIn){launchSingleTop=true}},{nav.navigate(AuthRoute.Register){launchSingleTop=true}})}
         composable(AuthRoute.SignIn){AuthSignInScreen(vm,{nav.popBackStack()},{nav.navigate(AuthRoute.Register){launchSingleTop=true}})}
-        composable(AuthRoute.Register){RegistrationScreen(vm){nav.navigate(AuthRoute.SignIn){launchSingleTop=true}}}
+        composable(AuthRoute.Register){RegistrationScreen(vm){if(!nav.popBackStack(AuthRoute.SignIn,false)){nav.navigate(AuthRoute.SignIn){popUpTo(AuthRoute.Welcome){inclusive=false};launchSingleTop=true}}}}
     }
 }
 
