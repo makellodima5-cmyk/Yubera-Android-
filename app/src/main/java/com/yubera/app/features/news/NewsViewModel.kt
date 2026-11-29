@@ -34,7 +34,7 @@ class NewsViewModel @Inject constructor(private val repository: NewsRepository) 
    } catch (cancelled: CancellationException) {
     throw cancelled
    } catch (_: Exception) {
-    error.value = if (shouldSave) "Не удалось загрузить полный текст. Публикация не добавлена в офлайн-закладки." else "Не удалось удалить закладку."
+    error.value = if (shouldSave) "Не удалось сохранить закладку. Попробуйте снова." else "Не удалось удалить закладку."
    } finally {
     bookmarkingIds.value = bookmarkingIds.value - id
    }
