@@ -10,7 +10,12 @@ class RemoteKodikRepository @Inject constructor(
     private val api: KodikApi
 ) : KodikRepository {
     override suspend fun getSources(animeId: String): List<KodikSource> {
-        require(animeId.matches(Regex("\\d{1,12}")) && animeId.toLongOrNull()?.let { it > 0 } == true) {
+        val numericId = when {
+            animeId.matches(Regex("\\d{1,12}")) -> animeId
+            animeId.matches(Regex("wa-cinema-\\d{1,12}")) -> animeId.removePrefix("wa-cinema-")
+            else -> null
+        }
+        require(numericId?.toLongOrNull()?.let { it > 0 } == true) {
             "Некорректный ID аниме."
         }
         return api.getSources(animeId).sources.mapNotNull { source ->
