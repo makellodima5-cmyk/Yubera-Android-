@@ -1230,3 +1230,90 @@ Original `YUBERA_HomeScreen_TZ.txt` was read directly from `Архив 2.zip`. A
 - Home: 66 criteria; PASS 63; NOT VERIFIED 3.
 - Recommendation carousel, history-based selection, exclusion of completed titles, fallback for new users, local 24-hour snapshot, Continue Watching progress/source/season data, category criteria and destinations, Random and Collections buttons, navigation and state handling are verified at source/test level.
 - Visual/device acceptance is explicitly deferred.
+
+
+## Atomic re-check — News specification (document 11)
+
+Original `YUBERA_Android_News_TZ.txt` was read directly from `Архив 2.zip`. Android sources inspected: `NewsScreen.kt`, `NewsViewModel.kt`, `NewsSearch.kt`, `NewsDetailScreen.kt`, `NewsDetailViewModel.kt`, `RemoteNewsRepository.kt`, `ShikimoriNewsApi.kt`, and related tests.
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| NEWS-01 | News feature is Android-native client, no website server news API | RemoteNewsRepository/ShikimoriNewsApi | PASS |
+| NEWS-02 | Android directly requests Shikimori public API | ShikimoriNewsApi | PASS |
+| NEWS-03 | No YUME website server/cron/DB is used for news feed | Android repository architecture | PASS |
+| NEWS-04 | Dark graphite surfaces, light text, muted gray, orange accent | NewsScreen theme | PASS |
+| NEWS-05 | No bright decorative news backgrounds or banners | NewsScreen | PASS |
+| NEWS-06 | Shared horizontal logo in header | NewsScreen/YuberaLogo | PASS |
+| NEWS-07 | Notification bell routes to notifications | NewsScreen callback | PASS |
+| NEWS-08 | Header title “Новости” and subtitle “Главные события мира аниме” | NewsScreen | PASS |
+| NEWS-09 | Source Shikimori is identified without API technical details | NewsScreen | PASS |
+| NEWS-10 | Search row has search icon and placeholder “Поиск новостей” | NewsScreen | PASS |
+| NEWS-11 | Separate bookmark button opens bookmarks page, not toggles a single item | NewsScreen | PASS |
+| NEWS-12 | Categories include All, Announcements, New Seasons, Industry, Events, Interviews | NewsCategory enum | PASS |
+| NEWS-13 | Category strip is horizontal and scrolls if needed | NewsScreen | PASS |
+| NEWS-14 | Active category accent; inactive neutral surface | FilterChip | PASS |
+| NEWS-15 | Changing category is local and does not refetch feed | NewsViewModel flows | PASS |
+| NEWS-16 | Featured article chosen locally by recency/content/image/type score | chooseFeaturedNews | PASS |
+| NEWS-17 | Featured selection never invents news; fallback is ordinary first card | chooseFeaturedNews threshold/null | PASS |
+| NEWS-18 | Featured card image and bottom gradient | Featured | PASS |
+| NEWS-19 | Featured card shows category/title/summary/date | Featured | PASS |
+| NEWS-20 | Featured bookmark action is available and does not open article | IconButton | PASS |
+| NEWS-21 | Remaining feed is vertical list after featured item | NewsScreen LazyColumn | PASS |
+| NEWS-22 | Feed rows show image, category, title, date and linked anime if available | NewsRow | PASS |
+| NEWS-23 | Trailer label appears only when real video URL exists | videoUrl condition | PASS |
+| NEWS-24 | Whole news card opens article; bookmark child action separate | NewsRow/Card | PASS |
+| NEWS-25 | News client API, DTO, normalizer, classifier, search and storage exist | RemoteNewsRepository | PASS |
+| NEWS-26 | API uses verified Shikimori topics endpoint and topic-detail endpoint | ShikimoriNewsApi | PASS |
+| NEWS-27 | Requests are sequential/page-bounded, not uncontrolled parallel | RemoteNewsRepository page loop + payload interceptor | PASS |
+| NEWS-28 | Feed refresh uses cache TTL and avoids requests on every open | FEED_TTL/ensureLoaded | PASS |
+| NEWS-29 | Manual refresh available in header and pull-to-refresh | NewsScreen | PASS |
+| NEWS-30 | Refresh state does not block entire screen unnecessarily | PullToRefreshBox | PASS |
+| NEWS-31 | Feed page requests are bounded to 3 x 30 topics maximum | PAGE_SIZE/MAX_PAGES | PASS |
+| NEWS-32 | Duplicate topics are deduplicated by ID before local upsert | linked map | PASS |
+| NEWS-33 | Existing rows preserve full body when feed refresh returns preview | previous.bodyText | PASS |
+| NEWS-34 | Full article details are fetched directly from Shikimori on article open | refreshArticle | PASS |
+| NEWS-35 | Article detail uses cache TTL and avoids repeated full-body fetch | ARTICLE_TTL | PASS |
+| NEWS-36 | HTML text normalization removes scripts/styles and preserves safe links as text | cleanNewsHtmlText | PASS |
+| NEWS-37 | External links are HTTPS-only and reject credentials/unsafe schemes | isSafeNewsLink | PASS |
+| NEWS-38 | Local cache stores ID/title/summary/date/author/category/related anime/image/video/source | NewsArticleEntity | PASS |
+| NEWS-39 | Cache feed is bounded/replaced and bookmark rows preserved | NewsDao replaceFeed/deletion policy | PASS |
+| NEWS-40 | Bookmark storage is local Room, not synchronized with website | NewsBookmarkEntity/DAO | PASS |
+| NEWS-41 | Bookmark action optimistic and updates UI immediately | NewsViewModel pending state | PASS |
+| NEWS-42 | Bookmark save retains enough article metadata offline | Repository setBookmarked | PASS |
+| NEWS-43 | Bookmark removal deletes bookmark record but preserves feed row if still used | deleteIfNotInFeedOrBookmarked | PASS |
+| NEWS-44 | Bookmark removal cleans article cache only when no feed/bookmark use remains | DAO policy | PASS |
+| NEWS-45 | Bookmark list is separate screen and locally sourced | NewsBookmarksScreen | PASS |
+| NEWS-46 | Bookmarks page shows empty state and Back navigation | NewsBookmarksScreen | PASS |
+| NEWS-47 | Bookmarks page uses shared news row card | NewsRow | PASS |
+| NEWS-48 | Local search matches title, summary, full text, author, linked title and category keywords | searchNews | PASS |
+| NEWS-49 | Search updates locally, clear button available, no per-keystroke network | NewsViewModel | PASS |
+| NEWS-50 | Search and selected category compose together | filterNews | PASS |
+| NEWS-51 | Search stays within loaded/cached news topics | Local database filtering | PASS |
+| NEWS-52 | Offline search remains available from cache | Room flow/searchNews | PASS |
+| NEWS-53 | Classifier uses title/body, multiple keywords and confidence threshold | NewsCategory.classify | PASS |
+| NEWS-54 | Low-confidence topics remain in All and not forced into specialty category | Classifier threshold | PASS |
+| NEWS-55 | Special categories are locally derived and may be conservative | NewsCategory | PASS |
+| NEWS-56 | Category primary label is deterministic and avoids low-confidence ties | Classifier scoring | PASS |
+| NEWS-57 | Video extraction validates real YouTube URLs and IDs | newsYoutubeVideoId | PASS |
+| NEWS-58 | Multiple video IDs are stored uniquely and duplicates removed | extractNewsVideoUrls | PASS |
+| NEWS-59 | Detail screen supports choosing among multiple videos when >1 | DropdownMenu | PASS |
+| NEWS-60 | YouTube player uses privacy-enhanced host and safe navigation policy | NewsDetailScreen WebView | PASS |
+| NEWS-61 | No video block is shown if no valid video found | NewsDetailScreen conditional | PASS |
+| NEWS-62 | Detail screen shows title/date/category/author/image/body/linked title as available | NewsDetailScreen | PASS |
+| NEWS-63 | Linked anime opens exact Yubera catalog title when ID available | NewsDetailScreen callback | PASS |
+| NEWS-64 | Article source link opens original Shikimori page | NewsDetailScreen | PASS |
+| NEWS-65 | Bookmark button on detail reflects current state and toggles local save | NewsDetailViewModel | PASS |
+| NEWS-66 | Share action uses title and original source URL | NewsDetailScreen Intent | PASS |
+| NEWS-67 | News navigation preserves feed query/category/scroll and bookmark context on return | Nav back stack state | PASS |
+| NEWS-68 | News tab reselect resets to initial feed state | AppNavHost reset behavior | PASS |
+| NEWS-69 | Loading/cache/error/empty search/category/bookmark states are represented | NewsScreen | PASS |
+| NEWS-70 | Full article text is guaranteed complete for every source topic | Shikimori body availability is variable | NOT VERIFIED |
+| NEWS-71 | Visual reference, compact viewport and font-scale acceptance validated | Source only | NOT VERIFIED |
+| NEWS-72 | Physical device playback, bookmark and navigation interaction validated | Source only | NOT VERIFIED |
+
+### Atomization results
+
+- News: 72 criteria; PASS 69; NOT VERIFIED 3.
+- Confirmed: direct Android→Shikimori requests, local cache/search/classification/bookmarks, offline behavior, bounded 3-page feed, full-topic fetch on detail, safe link handling, multi-video extraction/dedup/selector, share and navigation context.
+- **Coverage limitation:** the app retrieves up to 90 topics per feed refresh from one Shikimori source. The specification does not require exhaustive industry coverage; do not present the feed as comprehensive. Full text is fetched from the topic endpoint but Shikimori may not provide full content for every publication, so completeness is NOT VERIFIED for every article.
+- Visual/device acceptance remains deferred.
