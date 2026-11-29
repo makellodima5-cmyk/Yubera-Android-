@@ -1087,7 +1087,7 @@ Original `ТЗ_Каталог_Yubera.txt` and `YUBERA_ТЗ_Панель_филь
 | CAT-34 | Catalog tab reselect resets query, filters, page and scroll to start | resetKey + resetCatalog | PASS |
 | CAT-35 | Loading state is distinct from empty results | CatalogScreen | PASS |
 | CAT-36 | Empty search state says no results | CatalogScreen | PASS |
-| CAT-37 | Catalog error state and refresh retry exist | CatalogViewModel/Screen | PASS |
+| CAT-37 | Catalog error state and refresh retry exist | CatalogScreen retry button invokes CatalogViewModel.refresh() | PASS |
 | CAT-38 | Posters lazy load with placeholder/error fallback | Coil PosterCard | PASS |
 | CAT-39 | Responsive clipping/font-scale at supported smartphone sizes validated | Source only | NOT VERIFIED |
 | CAT-40 | Exact poster proportions, card spacing and visual reference validated | Source only | NOT VERIFIED |
@@ -1493,3 +1493,8 @@ The original TXT archive is the authoritative source. Local line counting identi
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
 A programmatic row count of the matrix found that the earlier summary table was inconsistent with the actual per-document tables. The corrected baseline is **451 tracked rows (423 PASS, 28 NOT VERIFIED)**. The supplementary 633-row register totals **583 PASS, 4 PARTIAL, 46 NOT VERIFIED**. This correction changes only audit accounting; it does not alter implementation or claim additional compliance.
+
+
+## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
+
+Source review found the screen exposed the error state but did not offer a visible retry action, despite the ViewModel already having `refresh()`. Added a compact `Повторить` button in the empty-catalog error state. It disables while refresh is running and changes its label to `Загрузка…`. This is isolated to the error state; cached catalog content and normal screen layout are unchanged. CI is required to validate the change.
