@@ -39,10 +39,10 @@ class NewsDetailViewModelTest {
         viewModel.toggleBookmark()
 
         val state = viewModel.uiState.first {
-            it.error == "Не удалось сохранить закладку. Полный текст публикации недоступен."
+            it.error == "Не удалось сохранить закладку. Попробуйте снова."
         }
         assertEquals(
-            "Не удалось сохранить закладку. Полный текст публикации недоступен.",
+            "Не удалось сохранить закладку. Попробуйте снова.",
             state.error
         )
         assertTrue(repository.bookmarkedIds.value.isEmpty())
