@@ -52,7 +52,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 |---:|---:|---:|---:|---:|---:|
 | 1,096 | 1,024 | 6 | 66 | 0 | 0 |
 
-The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 66 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 6 PARTIAL checks include title-screen loading/layout stability, filter-button-to-overlay morph, notification-worker end-to-end coverage, and responsive auth viewport evidence (Welcome, Sign-in, Registration) now exercised by CI runtime tests but still lacking visual/reference and large-font-scale acceptance. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 66 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 6 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, and responsive auth viewport evidence (Welcome, Sign-in, Registration): compact-height runtime behavior is exercised by CI, while large-font-scale and visual/reference acceptance remain incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
@@ -1804,8 +1804,8 @@ The previous document mixed summary tables, supplemental checklists and repeated
 ### CI for this remediation batch
 
 - Commit `cdb5a8ad1868b7940abaaac9aa65ac2b461910d4` triggered Android CI run **#872** (run ID `46274681831`) on the open Draft PR branch.
-- On the previously completed pre-remediation build commit `cdb5a8ad1868b7940abaaac9aa65ac2b461910d4`, the three CI jobs succeeded: build/resources/lint/unit tests, navigation runtime API 28, navigation runtime API 36.
-- Later source changes to carousel depth, filter motion and auth pressed states are on the same PR branch and trigger a subsequent CI run; acceptance of those exact latest changes depends on that newer run.
+- The current head `ca88daff7944c18e40458cee90ec70ae49efc48e` passed Android CI #949 (run ID `46301489796`): build/resources/lint/unit tests, navigation runtime API 28, and navigation runtime API 36. The malformed URL-policy test string was fixed in this commit.
+- The current shared-bounds morph implementation is compile/runtime CI-verified; exact visual shape continuity remains deferred to screenshot QA.
 - The previous build-fix commit `21276109a3f7e0eefcf320eec8a1069a35e130336` is verified in CI run #867 with all 3 jobs passing; it includes the required `fillMaxHeight` import fix for the screenshot viewer.
 
 ### Remaining non-code proof boundaries
