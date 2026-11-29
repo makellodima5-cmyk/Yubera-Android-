@@ -162,13 +162,13 @@ class HomeViewModel @Inject constructor(
 
 internal fun isHomeAnnouncement(anime: AnimeCatalogItem, today: LocalDate): Boolean {
     val status = anime.status.lowercase(Locale.ROOT)
-    return listOf("анонс", "upcoming", "planned", "not yet aired").any(status::contains) ||
+    return listOf("анонс", "upcoming", "planned", "not yet aired").any { marker -> status.contains(marker) } ||
         (anime.airedOn?.toReleaseDate()?.isAfter(today) == true)
 }
 
 internal fun isHomeOngoing(anime: AnimeCatalogItem): Boolean {
     val status = anime.status.lowercase(Locale.ROOT)
-    return listOf("ongoing", "airing", "онгоинг", "выходит", "currently airing").any(status::contains) ||
+    return listOf("ongoing", "airing", "онгоинг", "выходит", "currently airing").any { marker -> status.contains(marker) } ||
         (anime.nextEpisodeAt?.isNotBlank() == true && (anime.episodesAired ?: 0) < anime.episodes)
 }
 
