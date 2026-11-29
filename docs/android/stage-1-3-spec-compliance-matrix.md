@@ -361,6 +361,46 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Bookmarks update local list and persist offline | Room bookmark DAO, NewsScreen | PASS | Separate table and Flow. |
 | Back navigation restores feed context | Shared NewsViewModel scoped to News back stack | PASS | Feed state remains on original nav stack. |
 | Visual reference matching | Compose code only | NOT VERIFIED | No screenshot comparison. |
+| News header uses shared horizontal logo and notification route | `NewsScreen`, `AppNavHost` | PASS | Header notification opens shared notifications route. |
+| News title/subtitle/source label do not expose API details | `NewsScreen.kt` | PASS | Shows user-facing `Новости`, description and Shikimori only. |
+| Search field has icon, placeholder, and clear action | `NewsScreen.kt` | PASS | Clear icon shown for non-empty query. |
+| Bookmark navigation button opens separate local bookmarks screen | `NewsScreen.kt`, `NewsBookmarksScreen` | PASS | Separate route; not a single-article toggle. |
+| Categories are All/Announcements/New Seasons/Industry/Events/Interviews | `NewsCategory` enum, `NewsScreen` | PASS | Six categories in required order. |
+| Category chips use active/inactive state and horizontal scroll | `NewsScreen.kt` | PASS | FilterChip selected state; horizontalScroll. |
+| Category/query changes operate on local data without network | `NewsViewModel`, `filterNews`, tests | PASS | Feed state derived from Room flows and local filters. |
+| Featured selection uses freshness, title/body, image, video, and category evidence | `chooseFeaturedNews`, tests | PASS | Scored local selection; threshold; no fabricated story. |
+| If no featured score qualifies, first normal row is shown without main-story label | `NewsScreen.kt`, `chooseFeaturedNews` | PASS | Null featured results in normal row list. |
+| Featured card has image/fallback, gradient, category, title, summary, date, bookmark | `NewsScreen.kt` | PASS | Source inspected. |
+| Feed rows show image/fallback, category, title, date, linked title, trailer tag, bookmark | `NewsScreen.kt` | PASS | Trailer badge only when videoUrl is present. |
+| Card open and bookmark controls are independent | `NewsScreen.kt` | PASS | Card opens article; bookmark button separate. |
+| Feed request uses public Shikimori news endpoint and sequential pages | `ShikimoriNewsApi`, `RemoteNewsRepository` | PASS | Three sequential pages, 30/page. |
+| API user agent and rate-limit handling are present | `ShikimoriNewsApi`, interceptor | PASS | User-Agent and Retry-After/90-per-minute logic. |
+| Request concurrency is bounded and payload/page size is limited | `ShikimoriNewsApi`, payload interceptor, sample | PASS | Sequential requests, 250KB/page cap, 3 pages. |
+| Feed cache stores ID/title/summary/date/author/category/linked title/image/video/source/fetch times | `NewsArticleEntity`, repository | PASS | Room fields cover feed metadata. |
+| Feed TTL is 30 minutes and manual refresh bypasses TTL | `RemoteNewsRepository.refresh`, `NewsViewModel` | PASS | Force refresh and TTL check. |
+| Manual refresh button and pull-to-refresh are available | `NewsScreen.kt` | PASS | Both call refresh. |
+| Background refresh is moderate, network constrained, and battery constrained | `NewsUpdateScheduler` | PASS | Unique 24h WorkManager job, CONNECTED and battery-not-low. |
+| Feed refresh preserves cached full article bodies and does not prefetch full articles/media | `RemoteNewsRepository`, tests | PASS | Feed rows retain previous body and fetch detail on demand. |
+| Feed replacement removes stale unbookmarked cache rows while preserving bookmarks | `NewsDao.replaceFeed` | PASS | Transaction, feed membership and bookmark-aware delete. |
+| Removing bookmark deletes bookmark-only article cache but retains shared feed cache | `NewsDao`, migration 15→16, repository, tests | PASS | Added explicit `isInFeed` membership and orphan cleanup. |
+| Bookmark-only cache remains offline-readable with full text | `setBookmarked`, `refreshArticle`, tests | PASS | Full text required before bookmark is stored. |
+| Search covers title, summary/body, author, linked title, category keywords | `NewsSearch.kt`, tests | PASS | Local, case-insensitive search. |
+| Search is combined with selected category and works offline | `filterNews`, tests | PASS | Category filtering before local search; saved mode remains independent. |
+| Classification covers announcements, new seasons, industry, events, interviews with confidence fallback | `NewsCategory`, tests | PASS | Weak body-only mentions return ALL. |
+| Trailer tag is shown only for real extracted YouTube URL | `extractNewsVideoUrl`, `NewsScreen` | PASS | No ID-based video fabrication. |
+| YouTube WebView navigation is restricted to HTTPS, trusted host, standard port, exact embed path, valid ID | `isAllowedYoutubeEmbed`, `NewsVideoExtractionTest` | PASS | Added strict allowlist tests. |
+| No-video articles omit player; video articles use privacy-enhanced embed | `NewsDetailScreen` | PASS | `youtube-nocookie.com`, media requires user gesture. |
+| Multiple-video publication handling chooses or displays all without duplicates | `extractNewsVideoUrl` returns first URL only | NOT VERIFIED | Only one video is stored/rendered; multiple-video selection is not implemented. |
+| Article detail shows title/date/category/author/image/body/links/video/bookmark/original source | `NewsDetailScreen` | PASS | Fields conditional when unavailable. |
+| Related title opens catalog detail only when linked ID is available | `NewsDetailScreen`, `AppNavHost` | PASS | Otherwise displays non-actionable title text. |
+| External publication links are normalized, HTTPS-validated, credential/port checked, and opened safely | `RemoteNewsRepository`, `NewsDetailScreen`, tests | PASS | Explicit chooser action. |
+| Bookmark screen sorts by saved time and removes item immediately after delete | `NewsDao.observeBookmarked`, `NewsScreen` | PASS | DAO order savedAt descending; Flow refresh. |
+| Empty bookmarks show explanatory state and route back to news | `NewsBookmarksScreen` | PASS | Back action to feed. |
+| News states include loading, cache, error, empty feed/category/search/bookmarks, unavailable article, no image/video | `NewsScreen`, `NewsDetailScreen` | PASS | Code paths inspected. |
+| Feed context (query/category/scroll) is preserved across article/bookmark routes | Shared NewsViewModel and navigation back stack | PASS | State scoped to News navigation graph; scroll remembered. |
+| Re-selecting News tab follows shared reset behavior | `AppNavHost`, `NewsScreen` | PASS | Reset route callback. |
+| News feed is lazy, images are cached, no full media prefetch | LazyColumn, Coil, repository | PASS | Lazy rows and on-demand media. |
+| News layout/visual reference match and compact viewport behavior | Compose source only | NOT VERIFIED | Screenshot/layout acceptance deferred. |
 
 ## 12. Filter overlay
 
