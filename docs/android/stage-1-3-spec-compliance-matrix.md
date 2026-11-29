@@ -64,7 +64,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 12 | Filter Overlay | 61 | 29 | 28 | 1 |
 | 13 | Splash | 62 | 18 | 16 | 2 |
 | 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **452** | **421** | **31** |
+| **Total** | **14 original documents** | **1,534** | **452** | **422** | **30** |
 
 This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
 
@@ -166,7 +166,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Frame categories are Support, Plus, Admin only | `ProfileEditScreen.kt` | PASS | No extra category. |
 | Admin category is hidden from non-admins | `ProfileEditScreen.kt` | PASS | `profile.isAdmin` guard. |
 | Admin frames require admin rights and backend available-frame membership | `isProfileFrameAvailable` | PASS | Validated at selection and before save. |
-| Hardcoded frame IDs exactly match backend frame IDs and remote asset names | `ProfileEditScreen.kt` frame registry | NOT VERIFIED | No authenticated profile/frame payload or rendered remote frame sample is available; entitlement logic is code-verified. |
+| Hardcoded frame IDs exactly match backend frame IDs and remote asset names | `ProfileEditScreen.kt`, read-only website registry and assets | PASS | Exact support, Plus and 9 admin IDs match website backend constants and public asset filenames; local resource mapping and registry tests also match. |
 | Support frames depend on available-support entitlements | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | Locked when not in available list. |
 | Plus frames require active Plus subscription | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | `profile.isPlus` guard. |
 | Frame carousel is horizontal and has no-frame option | `ProfileEditScreen.kt` | PASS | Horizontal scroll row includes null frame. |
@@ -710,3 +710,67 @@ The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read direct
 - Season metadata remains NOT VERIFIED because no ordinal season field is present in the mobile catalog DTO or current website catalog projection.
 - Resume remains PARTIAL because `start_from` is implemented by Android and website, but the website explicitly documents that Kodik may ignore it on some player versions.
 - Device and visual acceptance remain deferred by the user.
+
+
+## Atomic re-check — original profile-edit specification (document 2)
+
+The source `YUBERA_Profile_Edit_TZ.txt` was re-read directly from `Архив 2.zip`. Website profile-frame registry and asset filenames were inspected read-only. The previously NOT VERIFIED frame-ID criterion is now PASS based on exact string matches across Android registry, website backend constants, website asset filenames and Android local resource mapping.
+
+| ID | Atomic criterion | Evidence | Status | Acceptance boundary |
+|---|---|---|---|---|
+| EDIT-01 | Changes are drafts until explicit Save | ViewModel draft state and `save()` | PASS | Code-level |
+| EDIT-02 | Header logo centered | Header Row/Box | PASS | Visual comparison deferred |
+| EDIT-03 | No notification bell in edit header | Header implementation | PASS | Code-level |
+| EDIT-04 | Title “Редактирование профиля” present; no explanatory subtitle | Screen header | PASS | Code-level |
+| EDIT-05 | Back arrow is left-aligned, simple, without round background | 48dp clickable Box with arrow icon; no background shape | PASS | Visual QA deferred |
+| EDIT-06 | Back returns to prior screen when unchanged | `leave()` / dirty-state comparison | PASS | Code-level |
+| EDIT-07 | Back/system Back/Cancel with changes asks confirmation | `BackHandler`, AlertDialog | PASS | Code-level; device interaction deferred |
+| EDIT-08 | Confirmation can continue editing or discard and leave | AlertDialog buttons | PASS | Code-level |
+| EDIT-09 | Current avatar plus selected frame displayed | Avatar preview Box | PASS | Code-level |
+| EDIT-10 | Name and Telegram username shown, not editable | Profile data Text only | PASS | Code-level |
+| EDIT-11 | Avatar upload is separate button labelled “Загрузить” | OutlinedButton | PASS | Code-level |
+| EDIT-12 | Button opens system image picker | `OpenDocument` launcher with image MIME | PASS | Code-level; picker runtime deferred |
+| EDIT-13 | Original input capped at 2 MiB before decode | Bounded stream helper and tests | PASS | Automated tests |
+| EDIT-14 | Selected image preview updates before Save | `selectedAvatarUri` state | PASS | Code-level |
+| EDIT-15 | Selected avatar not committed until Save | Update request only in `save()` | PASS | Code-level |
+| EDIT-16 | Bio card and exact placeholder | `BasicTextField`, “Расскажите о себе” | PASS | Code-level |
+| EDIT-17 | Bio capped at 250 characters | `setBio(value.take(250))` | PASS | Code-level and tests/evidence |
+| EDIT-18 | Counter appears in block header and updates | `${state.bio.length} / 250` | PASS | Code-level |
+| EDIT-19 | Bio persists only on Save | Draft state/request | PASS | Code-level |
+| EDIT-20 | Public/private is one compact toggle block, not two choice cards | Single Card + Switch | PASS | Code-level |
+| EDIT-21 | Public title and search/view explanation match intent | Screen text | PASS | Code-level |
+| EDIT-22 | Private title and explanation describe hidden from search/view | Screen text | PASS | Code-level |
+| EDIT-23 | Toggle text changes immediately but only persists on Save | Draft visibility state | PASS | Code-level |
+| EDIT-24 | Initial visibility loaded from account state | Remote profile/cache state initialization | PASS | Code-level |
+| EDIT-25 | Frame card has title and explanatory text | Frame card | PASS | Code-level |
+| EDIT-26 | Categories are Support, Plus, Admin; Admin only visible to admin | Category row conditional | PASS | Code-level |
+| EDIT-27 | Admin frames require verified admin rights and backend entitlement | `isProfileFrameAvailable` and API validation | PASS | Tests and code-level |
+| EDIT-28 | Frame cards are horizontally scrollable and show image/title/condition/state | FrameOption row | PASS | Code-level; visual QA deferred |
+| EDIT-29 | “Без рамки” option exists and is selectable | Null frame card | PASS | Code-level |
+| EDIT-30 | Locked frames show lock and cannot be selected | FrameOption disabled click/lock | PASS | Code-level |
+| EDIT-31 | Support frames are entitlement-driven and permanent after unlock | Backend profile contract and entitlement policy | PASS | Website code inspected read-only; Android consumes entitlement list |
+| EDIT-32 | Plus frames require active Plus | `profile.isPlus` and API policy | PASS | Code-level |
+| EDIT-33 | Frame IDs match website server registries and asset names | Android + website backend lists/assets | PASS | Read-only cross-repository exact-name comparison |
+| EDIT-34 | Selected frame changes preview, not saved state | Draft frame + preview | PASS | Code-level |
+| EDIT-35 | Only available frames can be selected/saved | UI guard and ViewModel save guard | PASS | Code-level and tests |
+| EDIT-36 | Save button is wide, orange, and labelled “Сохранить изменения” | Button + YuberaPrimary | PASS | Source style; screenshot QA deferred |
+| EDIT-37 | Cancel button is wide, neutral outline | OutlinedButton | PASS | Source style; screenshot QA deferred |
+| EDIT-38 | Save sends avatar, bio, visibility and frame | `YuberaProfileUpdateRequest` | PASS | Code-level |
+| EDIT-39 | Successful save refreshes profile cache and returns | ViewModel save flow | PASS | Code-level |
+| EDIT-40 | Save failure leaves editor open and draft intact with understandable error | Exception/error state | PASS | Code-level |
+| EDIT-41 | Saving disables repeated save and shows progress | `saving` guard + CircularProgressIndicator | PASS | Code-level |
+| EDIT-42 | Cancel with no changes exits without confirmation | Dirty-state check | PASS | Code-level |
+| EDIT-43 | Cancel with changes allows discard confirmation | `leave()` / AlertDialog | PASS | Code-level |
+| EDIT-44 | Discard resets local changes by leaving; successful save clears dirty state | Navigation + refreshed state | PASS | Code-level |
+| EDIT-45 | Graphite dark surfaces, orange accents, light text, moderate contrast, no neon overload | Theme and source styles | PASS | Code-level; visual comparison deferred |
+| EDIT-46 | Screen vertically scrolls and actions remain reachable after frame block | VerticalScroll + action row | PASS | Code-level; viewport QA deferred |
+| EDIT-47 | Layout adapts to phone width without clipping/overflow | Compose layout | NOT VERIFIED | Screenshot/layout QA deferred |
+| EDIT-48 | Text, cards, controls and spacing match approved reference | Source/layout only | NOT VERIFIED | Screenshot comparison explicitly deferred |
+| EDIT-49 | Name/username editing and extra frame categories are not added | Screen controls/categories | PASS | Code-level |
+
+### Current profile-edit atomization result
+
+- 49 additional atomic criteria.
+- 47 PASS, 2 NOT VERIFIED (visual/device acceptance only).
+- The frame registry mismatch concern is resolved by read-only cross-repository verification; exact frame IDs, server lists, assets and Android resource mapping match.
+- No website changes were made.
