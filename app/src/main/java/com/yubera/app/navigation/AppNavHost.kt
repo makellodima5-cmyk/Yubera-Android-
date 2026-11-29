@@ -47,6 +47,7 @@ import com.yubera.app.features.news.NewsScreen
 import com.yubera.app.features.news.NewsViewModel
 import com.yubera.app.features.news.NewsDetailScreen
 import com.yubera.app.features.news.NewsBookmarksScreen
+import com.yubera.app.features.notifications.NotificationsScreen
 import com.yubera.app.features.player.PlayerScreen
 import com.yubera.app.features.profile.AboutScreen
 import com.yubera.app.features.profile.ProfileScreen
@@ -77,7 +78,7 @@ fun AppNavHost(
     var catalogResetNonce by remember { mutableIntStateOf(0) }
     var myResetNonce by remember { mutableIntStateOf(0) }
     var profileResetNonce by remember { mutableIntStateOf(0) }
-    val isDetailRoute = currentRoute?.startsWith("anime/") == true ||
+    val isDetailRoute = currentRoute == "notifications" || currentRoute?.startsWith("anime/") == true ||
         currentRoute?.startsWith("player/") == true || currentRoute?.startsWith("news/") == true || currentRoute?.startsWith("my-list/") == true || currentRoute == "news-bookmarks"
 
     Scaffold(
@@ -169,11 +170,11 @@ fun AppNavHost(
             composable("collections") {
                 HomeSimpleDestination("Подборки", "Тематические коллекции будут оформлены отдельным техническим заданием.", { navController.popBackStack() })
             }
-            composable("notifications") { backStackEntry ->
-                val homeEntry = remember(backStackEntry) { navController.getBackStackEntry(AppDestination.Home.route) }
-                val homeViewModel: HomeViewModel = hiltViewModel(homeEntry)
-                LaunchedEffect(homeViewModel) { homeViewModel.markNotificationsRead() }
-                HomeSimpleDestination("Уведомления", "Экран уведомлений будет оформлен отдельным техническим заданием. Сейчас доступны системные уведомления о выходе серий.", { navController.popBackStack() })
+            composable("notifications") {
+                NotificationsScreen(
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
             }
             composable(AppDestination.Catalog.route) {
                 CatalogScreen(onAnimeClick = { anime -> navController.navigate("anime/${Uri.encode(anime.id)}") }, onNotificationsClick = { navController.navigate("notifications") }, resetKey = catalogResetNonce)

@@ -26,4 +26,37 @@ interface AnimeEpisodeNotificationDao {
 
     @Query("UPDATE anime_episode_notifications SET accountId = :accountId WHERE accountId = 'legacy-unassigned'")
     suspend fun claimLegacyRows(accountId: String): Int
+
+    @Query("""
+        SELECT animeId, episodeNumber, createdAtEpochMillis, deliveredAtEpochMillis, accountId, readAtEpochMillis
+        FROM anime_episode_notifications
+        WHERE accountId = :accountId AND deliveredAtEpochMillis IS NOT NULL
+        ORDER BY deliveredAtEpochMillis DESC, createdAtEpochMillis DESC
+    """)
+    fun observeDeliveredNotifications(accountId: String): Flow<List<DeliveredEpisodeNotificationRow>>
+
+    @Query("""
+        UPDATE anime_episode_notifications
+        SET readAtEpochMillis = :readAt
+        WHERE accountId = :accountId AND animeId = :animeId AND episodeNumber = :episodeNumber
+            AND deliveredAtEpochMillis IS NOT NULL AND readAtEpochMillis IS NULL
+    """)
+    suspend fun markNotificationRead(accountId: String, animeId: String, episodeNumber: Int, readAt: Long)
+
+    @Query("""
+        DELETE FROM anime_episode_notifications
+        WHERE accountId = :accountId AND deliveredAtEpochMillis IS NOT NULL AND readAtEpochMillis IS NOT NULL
+    """)
+    suspend fun deleteReadNotifications(accountId: String): Int
+
 }
+
+
+data class DeliveredEpisodeNotificationRow(
+    val animeId: String,
+    val episodeNumber: Int,
+    val createdAtEpochMillis: Long,
+    val deliveredAtEpochMillis: Long?,
+    val accountId: String,
+    val readAtEpochMillis: Long?
+)
