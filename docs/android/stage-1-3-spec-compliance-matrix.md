@@ -1573,3 +1573,27 @@ Mapping is based on exact source lines in `YUBERA_HomeScreen_TZ.txt` (143 lines)
 | 128–137 | Exact section order | HOME-11, HOME-29, HOME-42, HOME-47, HOME-51, HOME-55, HOME-58, HOME-61 |
 | 139–143 | Scope boundaries and final acceptance priorities | HOME-01–HOME-66 (scope guard) |
 
+
+
+## Source-line mapping — News (document 11)
+
+Mapping is grounded in the exact 332-line `YUBERA_Android_News_TZ.txt`. Criteria are grouped where they cover the same source section; compound clauses still need further splitting for final one-to-one traceability.
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 4–13 | Android-native direct Shikimori architecture; website backend must not serve news | NEWS-01–NEWS-03, NEWS-25–NEWS-27 |
+| 14–46 | Visual surfaces, header, logo/bell/title/source, search and bookmarks navigation | NEWS-04–NEWS-11 |
+| 47–64 | News categories, horizontal strip, local selection and category state | NEWS-12–NEWS-15, NEWS-50–NEWS-56 |
+| 65–89 | Featured article selection, non-invented fallback, image/gradient, metadata, bookmark action | NEWS-16–NEWS-20 |
+| 90–103 | Vertical remaining feed, article row content, trailer label, whole-card navigation | NEWS-21–NEWS-24 |
+| 104–147 | Client architecture, endpoint/page bounds, sequential requests, refresh/cache TTL and background update limits | NEWS-25–NEWS-31, NEWS-34–NEWS-35 |
+| 148–177 | Room/local cache, feed bounds/upsert preservation, local bookmarks, optimistic updates, retention/deletion rules, offline bookmark list | NEWS-32–NEWS-47 |
+| 178–196 | Local search fields, clear behavior, category composition, cache-only/offline scope | NEWS-48–NEWS-52 |
+| 197–218 | Local classifier scoring, confidence threshold, conservative categories and deterministic labels | NEWS-53–NEWS-56 |
+| 219–229 | Valid YouTube link extraction, multiple-video support, privacy-enhanced embed and no-video state | NEWS-57–NEWS-61 |
+| 230–249 | Article detail metadata/body, linked anime, source URL, bookmark/share and safe link behavior | NEWS-34–NEWS-37, NEWS-62–NEWS-66 |
+| 250–263 | Separate local bookmarks page, empty state, back and shared row card | NEWS-40–NEWS-47 |
+| 264–284 | Loading, empty, error, search/category/bookmark state handling | NEWS-69 |
+| 285–294 | Navigation context preservation and tab reselect reset | NEWS-67–NEWS-68 |
+| 295–307 | Payload/performance constraints, source limitations and bounded feed coverage | NEWS-27, NEWS-31, NEWS-70–NEWS-72 |
+| 308–327 | Readiness criteria summary, source scope, offline and navigation acceptance | NEWS-01–NEWS-69 |
