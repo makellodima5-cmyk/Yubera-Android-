@@ -21,6 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -46,6 +51,14 @@ fun ProfileCollectionsScreen(
 ) {
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
+    val context = LocalContext.current
+    var coverTick by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60L * 60L * 1_000L)
+            coverTick = System.currentTimeMillis()
+        }
+    }
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
     Column(Modifier.fillMaxSize()) {
         val backCollectionsInteraction = rememberYuberaPressInteractionSource()
@@ -60,11 +73,14 @@ fun ProfileCollectionsScreen(
             collections.isEmpty() -> Text("Подборок пока нет.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(collections, key = YuberaCollectionSummary::id) { collection ->
-                    val cover = catalog.firstOrNull { it.id in collection.animeIds }?.posterUrl
+                    val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverTick) {
+                        chooseCollectionCover(context, collection.id, collection.animeIds, catalog)
+                    }
+                    val cover = catalog.firstOrNull { it.id == coverId }?.posterUrl
                     val interaction = rememberYuberaPressInteractionSource()
                     Card(onClick = { onCollectionClick(collection.id) }, modifier = Modifier.fillMaxWidth().yuberaPressScale(interaction), interactionSource = interaction, colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp)) {
                         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (!cover.isNullOrBlank()) AsyncImage(cover, "Обложка подборки", Modifier.height(112.dp).weight(0.7f), contentScale = ContentScale.Crop)
+                            ProfileCollectionPoster(cover, collection.title, Modifier.height(112.dp).weight(0.7f))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                                 Text(collection.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(collection.description, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -106,7 +122,7 @@ fun ProfileCollectionDetailScreen(
                     val interaction = rememberYuberaPressInteractionSource()
                     Card(onClick = { onAnimeClick(anime.id) }, modifier = Modifier.fillMaxWidth().yuberaPressScale(interaction), interactionSource = interaction, colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(14.dp)) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (!anime.posterUrl.isNullOrBlank()) AsyncImage(anime.posterUrl, "Постер: " + anime.title, Modifier.height(96.dp).weight(0.7f), contentScale = ContentScale.Crop)
+                            ProfileCollectionPoster(anime.posterUrl, anime.title, Modifier.height(96.dp).weight(0.7f))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(listOfNotNull(anime.kind, anime.year.takeIf { it > 0 }?.toString()).joinToString(" · "), color = YuberaMuted, style = MaterialTheme.typography.labelSmall)

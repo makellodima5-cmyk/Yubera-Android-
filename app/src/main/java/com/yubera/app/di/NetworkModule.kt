@@ -12,6 +12,7 @@ import com.yubera.app.data.catalog.CatalogApi
 import com.yubera.app.data.library.TelegramLibrarySyncApi
 import com.yubera.app.data.news.ShikimoriEpisodeUpdatesApi
 import com.yubera.app.data.news.ShikimoriNewsApi
+import com.yubera.app.data.news.ShikimoriNewsPayloadLimitInterceptor
 import com.yubera.app.data.player.KodikApi
 import com.yubera.app.data.support.SupportApi
 import dagger.Module
@@ -48,6 +49,7 @@ object NetworkModule {
                     userAgent = "$SHIKIMORI_USER_AGENT/${BuildConfig.VERSION_NAME}"
                 )
             )
+            .addInterceptor(ShikimoriNewsPayloadLimitInterceptor())
             .build()
 
     @Provides

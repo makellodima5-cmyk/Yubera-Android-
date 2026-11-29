@@ -179,9 +179,10 @@ fun ProfileScreen(
 
             ProfileLevelSupportCard(profile?.xp, profile?.support?.title, loading = profile == null && account.isLoading)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProfileCounter(Icons.Default.BookmarkBorder, profile?.personalCollections, "Подборки", Modifier.weight(1f))
-                ProfileCounter(Icons.Default.Movie, profile?.personalTitles, "Тайтлы", Modifier.weight(1f))
-                ProfileCounter(Icons.Default.FavoriteBorder, profile?.personalCollectionLikes, "Лайки", Modifier.weight(1f))
+                val counters = response?.let { profileCounterSummary(it.collections) }
+                ProfileCounter(Icons.Default.BookmarkBorder, counters?.collectionCount, "Подборки", Modifier.weight(1f))
+                ProfileCounter(Icons.Default.Movie, counters?.titleCount, "Тайтлы", Modifier.weight(1f))
+                ProfileCounter(Icons.Default.FavoriteBorder, counters?.publicLikes, "Лайки", Modifier.weight(1f))
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -215,8 +216,7 @@ fun ProfileScreen(
                             colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp)
                         ) {
                             Box(Modifier.fillMaxSize()) {
-                                if (!poster.isNullOrBlank()) AsyncImage(poster, collection.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                                else Box(Modifier.fillMaxSize().background(YuberaSurfaceElevated), contentAlignment = Alignment.Center) { Icon(Icons.Default.BookmarkBorder, null, tint = YuberaMuted, modifier = Modifier.size(52.dp)) }
+                                ProfileCollectionPoster(poster, collection.title, Modifier.fillMaxSize())
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .9f)), startY = 0f, endY = 900f)))
                                 Column(Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(collection.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -327,7 +327,7 @@ private fun ProfileDestinationCard(icon: androidx.compose.ui.graphics.vector.Ima
     }
 }
 
-private fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>, catalog: List<com.yubera.app.core.catalog.AnimeCatalogItem>): String? {
+internal fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>, catalog: List<com.yubera.app.core.catalog.AnimeCatalogItem>): String? {
     val availableIds = catalog.asSequence()
         .filter { !it.posterUrl.isNullOrBlank() && it.id in animeIds }
         .map { it.id }
