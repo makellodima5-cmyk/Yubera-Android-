@@ -128,6 +128,21 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
+    fun concurrentArticleRefreshesFetchFullTextOnlyOnce() = runBlocking {
+        val api = FakeNewsApi()
+        val dao = FakeNewsDao(null)
+        val repository = RemoteNewsRepository(api, dao, FakeBookmarkDao())
+
+        kotlinx.coroutines.coroutineScope {
+            launch { repository.refreshArticle(55L) }
+            launch { repository.refreshArticle(55L) }
+        }
+
+        assertEquals(1, api.articleCalls)
+        assertTrue(!dao.article.value?.bodyText.isNullOrBlank())
+    }
+
+    @Test
     fun freshCachedFullArticleDoesNotFetchAgain() = runBlocking {
         val now = System.currentTimeMillis()
         val cached = NewsArticleEntity(
