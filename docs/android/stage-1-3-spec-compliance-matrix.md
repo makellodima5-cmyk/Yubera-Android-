@@ -1,6 +1,6 @@
 # Stage 1–3: atomic specification compliance matrix
 
-Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 440 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
+Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 441 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -594,6 +594,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 
 - Original main baseline Run #671 on SHA `1450c7717d0d324eab39fec2a7c7d560eb85541c`: 3/3 jobs passed.
 - PR #18 contains the fixes and code-level tests for profile counters/covers, actual Kodik telemetry and completion, Catalog filter animation/responsive height, bounded news payloads, and local voice-specific notifications.
-- CI for current branch HEAD must finish successfully before acceptance; latest code CI is tracked in GitHub Actions.
+- Run #794 on SHA `d9d264bf817c8254a6c0f606e240f97a79ed5d47` passed all 3 jobs (build/resources/lint/unit tests and navigation runtime tests on API 28 and API 36). It includes the offline-bookmark fallback change.
+- Follow-up code changes after #794 (optimistic bookmark removal and title-comment input visibility) are not covered by that run. No current-head CI result is available yet; validation remains required before acceptance.
 - Passing CI alone is not proof of specification compliance; the matrix records source evidence and tests.
 - Physical phone QA and screenshot reference comparison are deferred as requested.
