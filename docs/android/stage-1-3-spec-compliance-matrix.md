@@ -1415,3 +1415,47 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 - **Confirmed extras corrected:** removed unrequested numeric counts from “Watch Later/Subscriptions/History” tiles and removed unrequested type/year metadata from the central favorite card.
 - **Token gap corrected:** added shared secondary surface `#27282E` to Dark/Light palettes and exposed `YuberaSurfaceSecondary`; Catalog filter button now uses this token.
 - Global dark palette base values match the source targets. A complete hardcoded-color inventory, pressed-state color behavior, and physical visual acceptance remain NOT VERIFIED.
+
+
+## Atomic re-check — Telegram sign-in screen specification (document 9)
+
+Original `YUBERA_TelegramLoginScreen_TZ.txt` was read directly from `Архив 2.zip`. Android auth source was inspected in `AuthNavHost.kt`; it contains Welcome, Sign-in and Registration destinations, existing Telegram Authorization URL flow, duplicate-launch prevention and lifecycle retry behavior.
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| TGLOGIN-01 | Telegram sign-in is a separate auth destination after Welcome Login CTA | AuthNavHost route | PASS |
+| TGLOGIN-02 | Uses same yubera_login_background.webp asset as Welcome | AuthSignInScreen | PASS |
+| TGLOGIN-03 | Background remains static and is not replaced | AuthSignInScreen | PASS |
+| TGLOGIN-04 | Background cover/crop preserves aspect without stretch | ContentScale.Crop | PASS |
+| TGLOGIN-05 | Only a light local scrim/gradient added for readability | AuthSignInScreen | PASS |
+| TGLOGIN-06 | Vertical smartphone composition and adaptive layout | AuthSignInScreen | PASS |
+| TGLOGIN-07 | Vertical YUBERA logo/wordmark reused and centered | AuthSignInScreen | PASS |
+| TGLOGIN-08 | Logo shape is not redrawn/changed by UI | Shared asset reference | PASS |
+| TGLOGIN-09 | Title text exactly “Вход” | AuthSignInScreen | PASS |
+| TGLOGIN-10 | Title is white, semibold, centered and below branding | AuthSignInScreen | PASS |
+| TGLOGIN-11 | One primary CTA only, text exactly “Войти через Telegram” | TelegramActionButton | PASS |
+| TGLOGIN-12 | CTA uses Telegram blue and white text/icon | YuberaTelegramBlue | PASS |
+| TGLOGIN-13 | Recognizable white paper-plane icon appears left of text | TelegramPlane Canvas | PASS |
+| TGLOGIN-14 | Icon and text centered as one group | TelegramActionButton Row | PASS |
+| TGLOGIN-15 | CTA is nearly full width with 58dp height and rounded corners | TelegramActionButton | PASS |
+| TGLOGIN-16 | Registration link below CTA with compact muted prefix and highlighted underlined word | RegistrationLink | PASS |
+| TGLOGIN-17 | Registration link opens Registration destination | AuthNavHost | PASS |
+| TGLOGIN-18 | Back returns to Welcome/Login route | nav.popBackStack | PASS |
+| TGLOGIN-19 | CTA invokes existing Telegram auth flow; no new backend logic | AuthViewModel.createAuthorizationUrl | PASS |
+| TGLOGIN-20 | Double tap/repeated launch is blocked during external auth launch | launching state | PASS |
+| TGLOGIN-21 | External launch failure re-enables CTA | runCatching/onFailure | PASS |
+| TGLOGIN-22 | Return/resume resets launching state for retry | Lifecycle ON_RESUME observer | PASS |
+| TGLOGIN-23 | No email/password/phone/QR/other social login or extra actions | AuthSignInScreen controls | PASS |
+| TGLOGIN-24 | No background character/flower/parallax or decorative animation | AuthSignInScreen | PASS |
+| TGLOGIN-25 | Navigation transition is short fade/slide and honors Reduce Motion | AuthNavHost transitions | PASS |
+| TGLOGIN-26 | CTA press feedback is subtle and honors system motion settings | TelegramActionButton | PASS |
+| TGLOGIN-27 | Safe areas/system bars and low-height scrolling are handled | WindowInsets.safeDrawing/VerticalScroll | PASS |
+| TGLOGIN-28 | Touch target and accessibility semantics validated on device | Source only | NOT VERIFIED |
+| TGLOGIN-29 | Background/logo crop, contrast, spacing and reference appearance validated | Source only | NOT VERIFIED |
+| TGLOGIN-30 | Compact/tall viewport and large font-scale clipping validated | Source only | NOT VERIFIED |
+
+### Atomization results
+
+- Telegram sign-in: 30 criteria; PASS 27; NOT VERIFIED 3.
+- Existing Telegram auth flow is reused; no new authentication endpoints or server logic are added.
+- Physical/screenshot acceptance is deferred.
