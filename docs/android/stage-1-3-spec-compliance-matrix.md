@@ -1338,7 +1338,7 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 | MY-07 | Favorites uses central 3D carousel, not ordinary linear list | Carousel | PASS |
 | MY-08 | Central card largest and front-facing | scale/rotation | PASS |
 | MY-09 | Neighbor cards smaller and tilted | graphicsLayer | PASS |
-| MY-10 | Farther cards progressively scale/blur/darken | offset scale/blur/alpha | PARTIAL |
+| MY-10 | Farther cards progressively scale/blur/darken | `favoriteCarouselVisual`, `FavoriteCarouselPolicyTest.depthProgressivelyShrinksRotatesBlursAndFadesFarCards` | PASS | Depth values are centralized and unit-tested for center, near, far, and clamped distant cards; visual reference acceptance remains separately NOT VERIFIED under MY-48/MY-49. |
 | MY-11 | Three nearest cards clearly distinguishable | offset policy | PASS |
 | MY-12 | Circular wraparound works across first/last favorite | index modulo n | PASS |
 | MY-13 | Swipe left/right changes center cyclically | pointer drag policy | PASS |
@@ -1487,7 +1487,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Supplemental criterion rows currently recorded: **639** — **590 PASS, 5 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (633 applicable criteria; source/code and available automated-test evidence only).
+- Supplemental criterion rows currently recorded: **639** — **591 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (633 applicable criteria; source/code and available automated-test evidence only).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
@@ -1797,20 +1797,20 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (590 PASS, 5 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (591 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
 
 ### Reconciled atomic criteria count
 
-The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 590 PASS, 5 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 591 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
 
 ### Targeted re-audit and remediations
 
 | Area | Latest source evidence / change | Status after change |
 |---|---|---|
-| My favorites carousel depth | Farther items now use a stronger continuous hierarchy: scale reduces to 0.48 minimum, blur increases with distance up to 5dp, alpha fades to 0.28, rotation/perspective remains, translation follows the depth arc. Reduced-motion path disables blur and uses low rotation. | PARTIAL — implementation improved; exact visual shape still needs screenshot/device comparison. |
+| My favorites carousel depth | `favoriteCarouselVisual` centralizes progressive scale, rotation, blur, alpha and arc translation; unit tests verify center/near/far/clamp values and reduced-motion behavior. | PASS at source/policy level; screenshot/reference matching remains separately NOT VERIFIED. |
 | Catalog filter panel opening | Anchored scale/fade now expands from the filter button's top-right origin using 0.70 initial/target scale; opening duration increased to 220ms; closing to 160ms. Scrim remains in the grid area, so search row and grid geometry do not move. | PARTIAL — no shared-geometry shape morph; original remains a fade/scale, not a literal button-to-panel morph. |
 | Auth pressed feedback | Telegram auth CTA now transitions from Telegram blue to centralized `YuberaPressed` while pressed, alongside scale feedback. Registration link now also scales on press with the reactive reduced-motion gate. | PASS at code level for auth controls. |
 | Other interactive controls | News, News Detail, Profile, Home, Catalog, My, Title and Player primary interactions inspected; common `yuberaPressScale` is used on the source-reviewed controls. Semantic red/gold/Telegram colors remain intentional. | PARTIAL — this is a source inventory of identified components, not an exhaustive runtime/color contrast audit across every dynamic state. |
