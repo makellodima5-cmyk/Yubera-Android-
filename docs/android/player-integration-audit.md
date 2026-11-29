@@ -59,3 +59,14 @@ The previously connected website repository is accessible for read-only source i
 | Multiple Kodik seasons | `/api/kodik` can include `seasons[]` for WorldArt-backed records and keeps the first season in the backward-compatible top-level `episodes` field. | `KodikSourceDto` currently models only top-level `episodes`, not `seasons[]`. | The app can consume the first-season projection. Full season-list consumption and mapping each season/part to its own catalog card remain NOT VERIFIED. The title TЗ excludes a season picker inside the player. |
 
 A separate security follow-up was opened in website PR #278 to remove a credential-shaped static file from the current tree. The value is not reproduced here; it must be rotated/revoked and purged from Git history because deleting the current file alone does not invalidate it.
+
+
+## Scope clarification — season labels and player resume (2026-11-29)
+
+The user confirmed that season metadata on the anime information screen is not required and that no season picker is required inside the player. Therefore:
+- Do not add season badges/labels to the anime detail screen solely to surface upstream season metadata.
+- Do not add a season selector to the Android player.
+- Keep any existing positive seasonNumber already stored in progress/library sync; it is part of the cross-device sync record and should not be erased or guessed when the player changes episodes.
+- The Kodik response archive supplied on 2026-11-29 documents /search, with_episodes_data, with_seasons, the seasons response field and per-episode link data. It supports the existing server-side website integration; it does not create a need for an Android season selector.
+
+Player resume is implemented at source level: Android restores the unfinished position from local progress and builds the iframe URL with start_from seconds; the website route uses the same parameter. The website source warns Kodik may ignore this parameter on some player versions. The user will perform the actual resume/playback check on a physical device during final acceptance. This is a device acceptance item, not a reason to add a speculative fallback or block source-level audit closure.
