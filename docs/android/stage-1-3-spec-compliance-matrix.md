@@ -240,6 +240,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Reduce Motion reduces rotation/blur and transition duration | Updated `MyScreen.kt` | PASS | Rotation 18° → 4°, blur removed, duration 260ms → 0ms. |
 | Card shows rating/age/title overlay/filled red heart | `Poster` in `MyScreen.kt` | PASS | Rating/age/title/heart overlay implemented in poster component; narrow-screen visual QA deferred. |
 | Remove favorite and recenter after central deletion | `MyScreen.kt` | PASS | Center updates around remaining list. |
+| Removing a side favorite preserves the currently centered title | `centerIndexAfterFavoriteRemoval`, `FavoriteCarouselPolicyTest` | PASS | Adjusts center index when a removed item precedes it; central removal selects next item and wraps at the end. |
 | No three-dot menu | `MyScreen.kt` | PASS | No overflow menu in Favorites block. |
 | Watch Later/Subscriptions/History tiles route to separate lists | `MyScreen.kt`, `AppNavHost.kt` | PASS | Screens backed by Room list data. |
 | Bottom nav My active and repeat selection resets | `AppNavHost.kt` | PASS | Reset nonce logic. |
