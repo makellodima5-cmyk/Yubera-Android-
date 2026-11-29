@@ -5,7 +5,7 @@ internal fun buildKodikResumeUrl(playerUrl: String, resumeAtMillis: Long): Strin
     val withoutFragment = playerUrl.substringBefore('#')
     val base = withoutFragment.substringBefore('?')
     val existing = withoutFragment.substringAfter('?', "").takeIf { '?' in withoutFragment }
-        ?.split('&')?.filterNot { it.substringBefore('=') == "start_from" }
+        ?.split('&')?.filterNot { it.isBlank() || it.substringBefore('=') == "start_from" }
         .orEmpty()
     val query = existing.toMutableList()
     if (resumeAtMillis > 0L) query += "start_from=" + (resumeAtMillis / 1_000L)

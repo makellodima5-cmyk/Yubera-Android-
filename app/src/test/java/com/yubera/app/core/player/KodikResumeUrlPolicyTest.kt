@@ -29,6 +29,14 @@ class KodikResumeUrlPolicyTest {
     }
 
     @Test
+    fun removesEmptyQueryDelimiterWhenStartingAtBeginning() {
+        assertEquals(
+            "https://kodikplayer.com/embed/series",
+            buildKodikResumeUrl("https://kodikplayer.com/embed/series?", 0L)
+        )
+    }
+
+    @Test
     fun leavesUrlWithoutQueryOrFragmentUnchangedAtStart() {
         assertEquals(
             "https://kodikplayer.com/embed/series",

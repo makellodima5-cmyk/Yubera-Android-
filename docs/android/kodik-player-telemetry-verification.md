@@ -19,9 +19,8 @@ seek/pause/end, and marks completion on the explicit ended event or the
 existing 90% duration policy. Remote sync is throttled to once per 60 seconds
 except completion.
 
-Resume URL construction uses `start_from` in seconds; this parameter is
-confirmed in the ShikiPlayer community integration source, but not in an
-official Kodik API contract. The embed URL used in the sample currently
-returns a non-existent page, so this verification establishes the live event
-protocol, not playback success for every Kodik source or device. Phone QA
-remains deferred as requested.
+Resume URL construction uses `start_from` in seconds, but this is not
+verified against an official Kodik contract or a working embed in this audit.
+The sample embed URL currently returns a non-existent page, so this
+verification establishes the live event protocol, not playback success for
+every Kodik source or device. Phone QA remains deferred as requested.

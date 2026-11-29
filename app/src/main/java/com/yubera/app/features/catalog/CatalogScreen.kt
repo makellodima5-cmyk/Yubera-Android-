@@ -246,13 +246,13 @@ private fun CatalogFilterToggle(
     val interaction = rememberYuberaPressInteractionSource()
     Box(
         modifier = modifier
-            .size(48.dp)
+            .size(56.dp)
             .drawBehind {
                 if (glow > 0f) {
-                    val radius = size.maxDimension * 1.25f
+                    val radius = size.maxDimension * 0.72f
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(YuberaPrimary.copy(alpha = 0.35f * glow), Color.Transparent),
+                            colors = listOf(YuberaPrimary.copy(alpha = 0.42f * glow), Color.Transparent),
                             center = Offset(size.width / 2f, size.height / 2f),
                             radius = radius
                         ),
@@ -260,28 +260,34 @@ private fun CatalogFilterToggle(
                         center = Offset(size.width / 2f, size.height / 2f)
                     )
                 }
-            }
-            .background(background, shape)
-            .border(1.dp, borderColor, shape)
-            .yuberaPressScale(interaction),
+            },
         contentAlignment = Alignment.Center
     ) {
-        IconButton(onClick = onClick, interactionSource = interaction) {
-            AnimatedContent(
-                targetState = opened,
-                transitionSpec = {
-                    if (motionAllowed) {
-                        (androidx.compose.animation.fadeIn(tween(160)) + scaleIn(initialScale = 0.72f, animationSpec = tween(160))) togetherWith
-                            (androidx.compose.animation.fadeOut(tween(100)) + scaleOut(targetScale = 0.72f, animationSpec = tween(100)))
-                    } else EnterTransition.None togetherWith ExitTransition.None
-                },
-                label = "filter-toggle-icon"
-            ) { isOpened ->
-                Icon(
-                    if (isOpened) Icons.Default.Close else Icons.Default.FilterList,
-                    contentDescription = if (isOpened) "Закрыть фильтры" else "Открыть фильтры",
-                    tint = YuberaPrimary
-                )
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .background(background, shape)
+                .border(1.dp, borderColor, shape)
+                .yuberaPressScale(interaction),
+            contentAlignment = Alignment.Center
+        ) {
+            IconButton(onClick = onClick, interactionSource = interaction) {
+                AnimatedContent(
+                    targetState = opened,
+                    transitionSpec = {
+                        if (motionAllowed) {
+                            (androidx.compose.animation.fadeIn(tween(160)) + scaleIn(initialScale = 0.72f, animationSpec = tween(160))) togetherWith
+                                (androidx.compose.animation.fadeOut(tween(100)) + scaleOut(targetScale = 0.72f, animationSpec = tween(100)))
+                        } else EnterTransition.None togetherWith ExitTransition.None
+                    },
+                    label = "filter-toggle-icon"
+                ) { isOpened ->
+                    Icon(
+                        if (isOpened) Icons.Default.Close else Icons.Default.FilterList,
+                        contentDescription = if (isOpened) "Закрыть фильтры" else "Открыть фильтры",
+                        tint = YuberaPrimary
+                    )
+                }
             }
         }
     }
