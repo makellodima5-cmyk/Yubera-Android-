@@ -87,4 +87,11 @@ class NewsDetailViewModelTest {
             sourceUrl = "https://shikimori.one/forum/news/$id"
         )
     }
+
+    @Test
+    fun pendingBookmarkOverridesSupportBothAddingAndRemoving() {
+        assertEquals(setOf(1L, 2L), resolveBookmarkedIds(setOf(1L), mapOf(2L to true)))
+        assertEquals(setOf(2L), resolveBookmarkedIds(setOf(1L, 2L), mapOf(1L to false)))
+        assertEquals(setOf(2L), resolveBookmarkedIds(setOf(1L), mapOf(1L to false, 2L to true)))
+    }
 }
