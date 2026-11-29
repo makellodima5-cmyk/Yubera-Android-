@@ -41,6 +41,13 @@ class KodikPlaybackTelemetryTest {
     }
 
     @Test
+    fun parsesForceSaveFlagFromSeekOrPauseEvents() {
+        val snapshot = parseKodikPlaybackSnapshot("{\"time\":50,\"duration\":100,\"ended\":false,\"forceSave\":true}")
+        assertEquals(50_000L, snapshot?.positionMillis)
+        assertTrue(snapshot?.forceSave ?: false)
+    }
+
+    @Test
     fun acceptsTrustedKodikOriginsButRejectsUntrustedSuffixesAndHttp() {
         assertTrue(KodikLinkPolicy.isTrustedOrigin("https://kodikplayer.com"))
         assertTrue(KodikLinkPolicy.isTrustedOrigin("https://sub.kodikplayer.com"))

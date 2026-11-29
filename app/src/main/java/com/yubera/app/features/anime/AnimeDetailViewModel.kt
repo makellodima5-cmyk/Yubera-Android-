@@ -209,7 +209,7 @@ class AnimeDetailViewModel @Inject constructor(
                 val changedByEnough = lastSavedPositionMillis == Long.MIN_VALUE ||
                     abs(position - lastSavedPositionMillis) >= PROGRESS_SAVE_INTERVAL_MILLIS
                 val durationChanged = duration != lastSavedDurationMillis
-                if (!snapshot.ended && !changedByEnough && !durationChanged) return@withLock
+                if (!snapshot.ended && !snapshot.forceSave && !changedByEnough && !durationChanged) return@withLock
                 val syncRemote = snapshot.ended || now - lastRemoteSyncAtMillis >= REMOTE_SYNC_INTERVAL_MILLIS
                 libraryRepository.savePlaybackProgress(progress, syncRemote)
                 lastSavedPositionMillis = position

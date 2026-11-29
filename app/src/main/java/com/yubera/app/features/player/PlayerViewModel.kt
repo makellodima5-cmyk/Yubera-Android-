@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.yubera.app.core.catalog.CatalogRepository
 import com.yubera.app.core.database.entity.AnimeProgressEntity
 import com.yubera.app.core.domain.library.PersonalLibraryRepository
-import com.yubera.app.core.domain.library.EpisodeCompletionPolicy
 import com.yubera.app.core.player.KodikLinkPolicy
 import com.yubera.app.core.player.KodikRepository
 import com.yubera.app.core.player.KodikSource
@@ -190,7 +189,7 @@ class PlayerViewModel @Inject constructor(
                 val changedByEnough = lastSavedPositionMillis == Long.MIN_VALUE ||
                     abs(position - lastSavedPositionMillis) >= PROGRESS_SAVE_INTERVAL_MILLIS
                 val durationChanged = duration != lastSavedDurationMillis
-                if (!snapshot.ended && !changedByEnough && !durationChanged) return@withLock
+                if (!snapshot.ended && !snapshot.forceSave && !changedByEnough && !durationChanged) return@withLock
                 val syncRemote = snapshot.ended || now - lastRemoteSyncAtMillis >= REMOTE_SYNC_INTERVAL_MILLIS
                 libraryRepository.savePlaybackProgress(progress, syncRemote)
                 lastSavedPositionMillis = position

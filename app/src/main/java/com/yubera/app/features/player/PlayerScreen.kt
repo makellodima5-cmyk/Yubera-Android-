@@ -323,7 +323,7 @@ private fun WebView.loadEmbedWrapper(playerUrl: String, resumeAtMillis: Long) {
 <body><iframe id="kodik" src="$safeUrl" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div id="fallback">Не удалось загрузить встроенный плеер. Попробуйте перезагрузить.</div>
 <script>
 const f=document.getElementById('kodik'),e=document.getElementById('fallback');
-window.__yuberaKodikPlayback={time:0,duration:0,ended:false};
+window.__yuberaKodikPlayback={time:0,duration:0,ended:false,forceSave:false};
 const trustedHosts=$trustedHostsJson;
 function trustedOrigin(origin){try{const u=new URL(origin);return u.protocol==='https:'&&(u.port===''||u.port==='443')&&trustedHosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch(_){return false;}}
 window.addEventListener('message',event=>{
@@ -331,10 +331,12 @@ window.addEventListener('message',event=>{
  const data=event.data;if(!data||typeof data!=='object'||typeof data.key!=='string')return;
  const value=data.value;
  switch(data.key){
-  case 'kodik_player_time_update':if(typeof value==='number'&&Number.isFinite(value)&&value>=0)window.__yuberaKodikPlayback.time=value;break;
+  case 'kodik_player_time_update':if(typeof value==='number'&&Number.isFinite(value)&&value>=0){window.__yuberaKodikPlayback.time=value;window.__yuberaKodikPlayback.forceSave=false;}break;
   case 'kodik_player_duration_update':if(typeof value==='number'&&Number.isFinite(value)&&value>=0)window.__yuberaKodikPlayback.duration=value;break;
-  case 'kodik_player_video_started':window.__yuberaKodikPlayback.ended=false;break;
-  case 'kodik_player_video_ended':window.__yuberaKodikPlayback.ended=true;if(window.__yuberaKodikPlayback.duration>0)window.__yuberaKodikPlayback.time=window.__yuberaKodikPlayback.duration;break;
+  case 'kodik_player_seek':if(typeof value==='number'&&Number.isFinite(value)&&value>=0){window.__yuberaKodikPlayback.time=value;window.__yuberaKodikPlayback.forceSave=true;}break;
+  case 'kodik_player_pause':window.__yuberaKodikPlayback.forceSave=true;break;
+  case 'kodik_player_video_started':window.__yuberaKodikPlayback.ended=false;window.__yuberaKodikPlayback.forceSave=false;break;
+  case 'kodik_player_video_ended':window.__yuberaKodikPlayback.ended=true;window.__yuberaKodikPlayback.forceSave=true;if(window.__yuberaKodikPlayback.duration>0)window.__yuberaKodikPlayback.time=window.__yuberaKodikPlayback.duration;break;
  }
 });
 let done=false;f.addEventListener('load',()=>{done=true;e.style.display='none'});f.addEventListener('error',()=>{e.style.display='block'});setTimeout(()=>{if(!done)e.style.display='block'},20000);

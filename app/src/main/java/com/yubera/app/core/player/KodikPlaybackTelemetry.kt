@@ -7,7 +7,8 @@ import kotlinx.serialization.json.jsonPrimitive
 internal data class KodikPlaybackSnapshot(
     val positionMillis: Long,
     val durationMillis: Long,
-    val ended: Boolean
+    val ended: Boolean,
+    val forceSave: Boolean = false
 )
 
 private val playbackTelemetryJson = Json
@@ -31,10 +32,14 @@ internal fun parseKodikPlaybackSnapshot(rawJson: String?): KodikPlaybackSnapshot
     val ended = objectValue["ended"]?.let { element ->
         runCatching { element.jsonPrimitive.content.equals("true", ignoreCase = true) }.getOrDefault(false)
     } == true
-    if (position == null && duration == null && objectValue["ended"] == null) return null
+    val forceSave = objectValue["forceSave"]?.let { element ->
+        runCatching { element.jsonPrimitive.content.equals("true", ignoreCase = true) }.getOrDefault(false)
+    } == true
+    if (position == null && duration == null && objectValue["ended"] == null && objectValue["forceSave"] == null) return null
     return KodikPlaybackSnapshot(
         positionMillis = ((position ?: 0.0) * 1_000.0).toLong(),
         durationMillis = ((duration ?: 0.0) * 1_000.0).toLong(),
-        ended = ended
+        ended = ended,
+        forceSave = forceSave
     )
 }
