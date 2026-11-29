@@ -8,6 +8,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogFilterSortTest {
+    @Test
+    fun activeFilterStateIsDetectedForEmptyResultMessage() {
+        assertFalse(CatalogFilters().hasActiveFilters)
+        assertTrue(CatalogFilters(status = "Онгоинг").hasActiveFilters)
+        assertTrue(CatalogFilters(genres = setOf("Экшен")).hasActiveFilters)
+        assertTrue(CatalogFilters(yearFrom = 2020).hasActiveFilters)
+        assertTrue(CatalogFilters(minRating = 7.5).hasActiveFilters)
+    }
+
     private val titles = listOf(
         anime(
             id = "a",
