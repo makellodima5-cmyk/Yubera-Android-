@@ -186,6 +186,39 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Completion persists accurately at playback threshold | `EpisodeCompletionPolicy`, `PlayerViewModel`, telemetry tests | PASS | Completion is explicit ended signal or 90% of known duration; sequential-advance inference removed. |
 | Similar titles and comments/replies/likes | `relatedAnime`, `CommentsSection` | PASS | Client code supports these blocks. |
 | Responsive visual details of title screen | Compose layout only | NOT VERIFIED | Needs render/screenshot comparison. |
+| Main poster is large vertical and uses crop without distortion | `TitleHero` | PASS | Poster area is vertical and `ContentScale.Crop`. |
+| Rating and age badges appear only when available and avoid poster center | `TitleHero` | PASS | Top-left rating, bottom-right nonblank age. |
+| Localized title and optional original/romanized title are displayed | `TitleHero` | PASS | Original title hidden when unavailable. |
+| Long title wraps rather than being arbitrarily truncated | `TitleHero` | PASS | Text layout supports multiple lines. |
+| Favorite and Watch Later controls toggle persisted local state | `AnimeDetailViewModel`, library repository | PASS | Account-scoped Room flows. |
+| Subscription control is restricted to eligible ongoing/upcoming title states | `AnimeDetailScreen`, `AnimeDetailViewModel` | PASS | Availability policy. |
+| Rating block is separate and displays overall rating with star | `RatingSection` | PASS | Uses API/catalog rating. |
+| User rating is 1–10 stars, saved value can be changed, and auth/loading states are shown | `RatingSection`, `AnimeDetailViewModel` | PASS | Star controls and saving/auth state. |
+| Description block is omitted when empty and expands only on actual overflow | `AnimeDetailScreen` | PASS | `hasVisualOverflow` drives button. |
+| Screenshot strip is horizontal, selected title-specific frames only, and up to source count | `AnimeDetailScreen` | PASS | Up to 10 from source. |
+| Screenshot tap opens viewer with next/previous, close, and returns to prior scroll | `FrameViewer` | PASS | Dialog state does not reset parent scroll. |
+| Video block appears only when episodes or trailer exist | `AnimeDetailScreen` | PASS | Block hidden if neither. |
+| Watch Anime mode shown only when available episodes exist | `AnimeDetailScreen` | PASS | Source availability. |
+| Trailer mode shown only when a real trailer is available | `AnimeDetailScreen` | PASS | YouTube ID from catalog. |
+| Only one available video mode is shown without redundant mode switch | `AnimeDetailScreen` | PASS | Mode chips appear only when both modes exist. |
+| Voice list contains only available Kodik sources for selected title | `AnimeDetailViewModel`, `KodikRepository` | PASS | Source list is title-bound. |
+| Episode list is horizontal, selectable, and uses real episode numbers | `AnimeDetailScreen` | PASS | LazyRow with episode number keys. |
+| Episode progress uses persisted playhead/completion and no time text in cards | `EpisodeProgressPresentation`, tests | PASS | Progress bar/check marker. |
+| Replaying completed episode does not automatically erase completed status | `PlayerViewModel`, completion policy | PASS | Progress merge preserves completion marker. |
+| Preferred source/voice and selected episode restore from local progress | `AnimeDetailScreen`, `PlayerViewModel` | PASS | Source/episode preference. |
+| WebView player remains the existing player; no third-party replacement | `KodikEmbedWebView` | PASS | Existing embedded source. |
+| Player completion uses actual ended event or known-duration threshold | `KodikPlaybackTelemetry`, `EpisodeCompletionPolicy` | PASS | Explicit end or 90% of known duration. |
+| Exact external player resume parameter contract | `KodikResumeUrlPolicy` | NOT VERIFIED | Parameter is injected; official embed contract and physical playback confirmation are unavailable. |
+| Related titles are horizontal, larger vertical cards, and include poster/rating/age/title | `RelatedAnimeCard` | PASS | Blank age badges are now omitted. |
+| Related titles include genre and franchise/continuation relations, exclude current title, and hide if empty | `AnimeDetailViewModel`, tests | PASS | Local related selection. |
+| No See All route/button for related titles | `AnimeDetailScreen` | PASS | No separate related route. |
+| Comments block is final section and displays count when available | `CommentsSection` | PASS | Source order and count. |
+| Comment input/send remains available when list is empty | `CommentsSection` | PASS | Empty state and input. |
+| Comment rows display avatar, author, date, text, likes, and replies | `CommentsSection` | PASS | Threaded comments/replies. |
+| Likes toggle for root and reply comments | `CommentsSection`, `AnimeDetailViewModel` | PASS | API-backed toggles. |
+| Delete menu appears only for own comments/replies and confirms before deletion | `CommentHeader`, AlertDialog | PASS | Own-author check and confirmation. |
+| Comments pagination/load-more and error/empty states | `CommentsSection`, `AnimeDetailViewModel` | PASS | Has-more, retry, loading, empty. |
+| Title screen vertical/horizontal scroll and visual layout across viewport sizes | Compose source only | NOT VERIFIED | Screenshot/layout acceptance deferred. |
 
 ## 5. Catalog
 
