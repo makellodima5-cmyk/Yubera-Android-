@@ -27,6 +27,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
    bookmarkDao.save(NewsBookmarkEntity(articleId, System.currentTimeMillis()))
   } else {
    bookmarkDao.remove(articleId)
+   newsDao.deleteIfNotInFeedOrBookmarked(articleId)
   }
  }
  override suspend fun refresh(force: Boolean) = withContext(Dispatchers.IO) {
@@ -36,7 +37,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
   if (found.isEmpty()) return@withContext
   val rows = found.values.map { topic ->
    val text = cleanText(topic.body.orEmpty()); val previous = newsDao.getById(topic.id)
-   NewsArticleEntity(topic.id, topic.topicTitle.trim(), text.take(MAX_SUMMARY), topic.createdAt, topic.commentsCount?.coerceAtLeast(0) ?: 0, topic.user?.nickname.orEmpty(), topic.linked?.russian?.takeIf(String::isNotBlank) ?: topic.linked?.name, NewsCategory.classify(topic.topicTitle, text).name, sourceUrl(topic.id), imageFrom(topic.body.orEmpty()) ?: previous?.imageUrl, extractNewsVideoUrl(topic.body.orEmpty()) ?: previous?.videoUrl, previous?.bodyText, topic.linkedId ?: topic.linked?.id ?: previous?.linkedAnimeId, previous?.lastFetchedAtEpochMillis, now)
+   NewsArticleEntity(topic.id, topic.topicTitle.trim(), text.take(MAX_SUMMARY), topic.createdAt, topic.commentsCount?.coerceAtLeast(0) ?: 0, topic.user?.nickname.orEmpty(), topic.linked?.russian?.takeIf(String::isNotBlank) ?: topic.linked?.name, NewsCategory.classify(topic.topicTitle, text).name, sourceUrl(topic.id), imageFrom(topic.body.orEmpty()) ?: previous?.imageUrl, extractNewsVideoUrl(topic.body.orEmpty()) ?: previous?.videoUrl, previous?.bodyText, topic.linkedId ?: topic.linked?.id ?: previous?.linkedAnimeId, previous?.lastFetchedAtEpochMillis, now, isInFeed = true)
   }
   newsDao.replaceFeed(rows)
  }
@@ -44,7 +45,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
   val cached = newsDao.getById(articleId); val now = System.currentTimeMillis()
   if (cached?.bodyText?.isNotBlank() == true && cached.lastFetchedAtEpochMillis?.let { now - it < ARTICLE_TTL } == true) return@withContext
   val remote = api.getTopic(articleId); val text = cleanText(remote.body.orEmpty()).take(MAX_BODY); val raw = remote.body.orEmpty()
-  newsDao.upsert(NewsArticleEntity(remote.id, remote.topicTitle.ifBlank { cached?.title.orEmpty() }, text.take(MAX_SUMMARY).ifBlank { cached?.summary.orEmpty() }, remote.createdAt.ifBlank { cached?.createdAt.orEmpty() }, remote.commentsCount?.coerceAtLeast(0) ?: cached?.commentsCount ?: 0, remote.user?.nickname?.takeIf(String::isNotBlank) ?: cached?.authorName.orEmpty(), remote.linked?.russian?.takeIf(String::isNotBlank) ?: remote.linked?.name ?: cached?.linkedTitle, NewsCategory.classify(remote.topicTitle, text).name, sourceUrl(remote.id), imageFrom(raw) ?: cached?.imageUrl, extractNewsVideoUrl(raw) ?: cached?.videoUrl, text.ifBlank { cached?.bodyText }, remote.linkedId ?: remote.linked?.id ?: cached?.linkedAnimeId, now, cached?.feedFetchedAtEpochMillis))
+  newsDao.upsert(NewsArticleEntity(remote.id, remote.topicTitle.ifBlank { cached?.title.orEmpty() }, text.take(MAX_SUMMARY).ifBlank { cached?.summary.orEmpty() }, remote.createdAt.ifBlank { cached?.createdAt.orEmpty() }, remote.commentsCount?.coerceAtLeast(0) ?: cached?.commentsCount ?: 0, remote.user?.nickname?.takeIf(String::isNotBlank) ?: cached?.authorName.orEmpty(), remote.linked?.russian?.takeIf(String::isNotBlank) ?: remote.linked?.name ?: cached?.linkedTitle, NewsCategory.classify(remote.topicTitle, text).name, sourceUrl(remote.id), imageFrom(raw) ?: cached?.imageUrl, extractNewsVideoUrl(raw) ?: cached?.videoUrl, text.ifBlank { cached?.bodyText }, remote.linkedId ?: remote.linked?.id ?: cached?.linkedAnimeId, now, cached?.feedFetchedAtEpochMillis, cached?.isInFeed ?: false))
  }
  private fun sourceUrl(id: Long) = "https://shikimori.one/forum/news/" + id
  private fun cleanText(raw: String): String = cleanNewsHtmlText(raw)
