@@ -135,7 +135,7 @@ fun HomeAnnouncementTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
                     }
                 }
                 if (anime.genres.isNotEmpty()) Text(anime.genres.take(2).joinToString(" · "), color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(anime.year.takeIf { it > 0 }?.toString(), anime.kind).joinToString(" · ")
+                val meta = listOfNotNull(anime.year.takeIf { it > 0 }?.toString(), anime.kind?.takeIf(String::isNotBlank)).joinToString(" · ")
                 if (meta.isNotBlank()) Text(meta, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
