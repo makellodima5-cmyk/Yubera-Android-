@@ -174,7 +174,8 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
     val interaction=remember{MutableInteractionSource()}
     val motionAllowed=rememberMotionAllowed()
     val pressed by interaction.collectIsPressedAsState()
-    Row(modifier.fillMaxWidth().heightIn(min=48.dp).clickable(interactionSource=interaction,indication=null,role=Role.Button,onClick=onClick).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+    val pressedScale by animateFloatAsState(if (pressed && motionAllowed) 0.975f else 1f,tween(if(pressed)140 else 180),label="authLinkPressScale")
+    Row(modifier.fillMaxWidth().heightIn(min=48.dp).scale(pressedScale).clickable(interactionSource=interaction,indication=null,role=Role.Button,onClick=onClick).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
         Text(prefix,color=YuberaMuted,fontSize=15.sp)
         Text(linkText,color=if(pressed) YuberaPressed else YuberaPrimary,fontSize=15.sp,textDecoration=TextDecoration.Underline,fontWeight=FontWeight.Medium)
     }
