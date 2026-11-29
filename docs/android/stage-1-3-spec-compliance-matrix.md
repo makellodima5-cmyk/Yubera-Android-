@@ -1616,3 +1616,31 @@ Mapping is grounded in the exact 74-line `YUBERA_Profile_Edit_TZ.txt`. Existing 
 | 60–62 | System/arrow/cancel confirmation, discard reset, successful-save dirty-state clearing | EDIT-06–EDIT-08, EDIT-42–EDIT-44 |
 | 65–69 | Theme, moderate glow, smartphone adaptation, scroll and reference styling | EDIT-45–EDIT-48 |
 | 71–74 | Explicit out-of-scope items and no extra frame categories | EDIT-49 |
+
+
+## Source-line mapping — Personal Profile (document 1)
+
+Mapping is grounded in the exact 521-line `YUBERA_Android_Profile_TZ.txt`. Criterion groups point to source clauses; acceptance-summary lines are also mapped. Compound clauses remain subject to further splitting.
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 11–27 | Purpose, app scope and research boundaries | PROF-01–PROF-60 (scope guard) |
+| 28–48 | Shared background, mobile adaptation and no whole-page horizontal scroll | PROF-01, PROF-58–PROF-60 |
+| 49–75 | Header logo, bell, title and notification indicator | PROF-02–PROF-05 |
+| 76–94 | Main user card placement and content hierarchy | PROF-06, PROF-10–PROF-20 |
+| 95–107 | Avatar image/fallback, circular crop and frame overlay | PROF-07–PROF-09 |
+| 108–125 | Display name, Plus badge and username fallback/visibility | PROF-10–PROF-14 |
+| 126–137 | Bio preview, truncation and expansion behavior | PROF-15–PROF-18 |
+| 138–146 | Compact edit action and route | PROF-19–PROF-20 |
+| 147–193 | Combined level/support card, level/title, support status, XP progress, thresholds and exclusions | PROF-21–PROF-29 |
+| 194–239 | Three counters and exact aggregation policies for collections, titles and likes | PROF-30–PROF-34 |
+| 240–299 | Collections heading, horizontal carousel, local cover selection/rotation, placeholder, gradient, privacy/likes, detail route | PROF-35–PROF-48 |
+| 300–337 | Friends destination card and separate route | PROF-49 |
+| 338–356 | About-project card and installed app version | PROF-51–PROF-52 |
+| 357–378 | Shared five-item bottom navigation, active Profile, reset-on-reselect | PROF-53–PROF-54 |
+| 379–418 | Data freshness, cache/account handling, source updates and current data | PROF-11, PROF-26–PROF-34, PROF-42–PROF-43, PROF-55, PROF-57 |
+| 419–445 | Loading, empty bio/collections, offline/cache, update errors and retry | PROF-15, PROF-38–PROF-39, PROF-57 |
+| 446–458 | Animation/microinteraction limits and behavior | PROF-01, PROF-18, PROF-36, PROF-44, PROF-48 |
+| 459–471 | Accessibility and UX | PROF-58–PROF-60 |
+| 472–502 | Acceptance checklist and exact functional summary | PROF-01–PROF-57 |
+| 503–520 | Explicit out-of-scope items | PROF-56 (scope guard) |
