@@ -1842,3 +1842,26 @@ The previous document mixed summary tables, supplemental checklists and repeated
 Added `app/src/androidTest/java/com/yubera/app/core/database/AnimeEpisodeNotificationDaoTest.kt`. The in-memory Room instrumentation test covers composite-key deduplication within an account, the same episode being independently stored for another account, delivered timestamp bookkeeping, unread delivered count, mark-as-read behavior, and account isolation after delivery/read transitions.
 
 This is **database integration coverage only**. It does not run `EpisodeNotificationWorker`, execute the network polling sequence, call Android `NotificationManager`, verify notification permission/channel behavior, or prove notification tap navigation. Those worker/system-notification end-to-end checks remain NOT VERIFIED. The new instrumentation test requires a fresh Android CI result before it is marked verified.
+
+## User scope decisions and final device-only gates — 2026-11-29
+
+### Season metadata
+
+The user explicitly removed season display from the Android anime information screen and confirmed no season chooser is required in the player. Do not add either feature. Do not infer season ordinal values from text labels. This is a product scope exclusion, not an unresolved backend contract. Preserve already-known positive seasonNumber values in existing progress/library sync records; that field is part of sync continuity, not a UI season picker. Any season-related requirement row (including TITLE-16) must be marked OUT OF SCOPE BY USER DECISION and excluded from acceptance denominators rather than counted as FAIL or NOT VERIFIED.
+
+### Kodik resume acceptance
+
+Android source constructs start_from in seconds from saved unfinished progress, and the connected website route uses the same parameter. This confirms source-level parameter propagation and integration path. The website itself warns that Kodik may ignore start_from on some player versions. The user will validate actual playback/resume on a physical phone after the app is otherwise ready; do not hold the source-level audit open on this provider behavior, and do not invent another resume API or player.
+
+### Notification worker integration-test gap
+
+Current evidence includes pure EpisodeNotificationPolicy tests and a Room DAO instrumentation test. EpisodeNotificationWorker itself is not currently executed by an automated test with controlled collaborators. The missing test should exercise the sequence that reads the session/account, settings and subscriptions; polls the source; inserts the episode record; attempts Android notification delivery; marks delivered only after success; and advances the subscription watermark. Required scenarios: permission denied/revoked before delivery, successful notify, notify failure returning retry without marking delivered/advancing watermark, account change during polling aborting further delivery, and repeated retry not duplicating an episode. Existing source guards and DAO tests are useful but do not replace this worker orchestration coverage.
+
+### Visual and adaptive QA: what is deferred
+
+NOT VERIFIED visual criteria do not mean the screens have no responsive code. They mean no rendered comparison has been captured across a representative viewport matrix. The checks include compact and tall phone aspect ratios, narrow widths, large system font scale, display scaling, system bars/cutouts/safe areas, text wrapping, card/strip clipping, keyboard-induced resize, vertical/horizontal scroll interaction, tap target appearance, contrast and comparison with approved source screenshots. These can be partially automated with emulator screenshot/layout tests at multiple Android sizes/font scales; they cannot be claimed as physical-device acceptance. The user has reserved the final physical-phone and actual Kodik playback check for after all implementation work.
+
+### API archive
+
+The additional archive uploaded 2026-11-29 contains 26 HEIC screenshots of Kodik API documentation (bd.kodikres.com). It documents /search and response fields including link, translation, seasons and episodes; with_episodes_data and with_seasons control the detailed episode/season data included. The existing architecture remains correct: Android calls the existing Yubera website endpoint /api/kodik; that website worker calls the authenticated Kodik API server-side using KODIK_API_TOKEN and returns validated player links; Android hosts the returned Kodik link in a WebView. Do not expose the Kodik API token in Android or duplicate the authenticated provider call in the app.
+
