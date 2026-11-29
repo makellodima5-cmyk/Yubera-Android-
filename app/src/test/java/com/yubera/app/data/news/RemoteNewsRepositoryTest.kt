@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -205,7 +206,8 @@ private class FakeNewsApi : ShikimoriNewsApi {
     override suspend fun getNews(forum: String, type: String, page: Int, limit: Int) = if (page == 1) feedItems else emptyList()
     override suspend fun getTopic(id: Long): ShikimoriTopicDto {
         articleCalls++
-        check(!failArticle) { "Simulated offline failure" }
+        delay(10)
+        check(!failArticle { "Simulated offline failure" }
         return ShikimoriTopicDto(id = id, topicTitle = "Remote topic", body = "<p>Full saved article $id</p>")
     }
 }
