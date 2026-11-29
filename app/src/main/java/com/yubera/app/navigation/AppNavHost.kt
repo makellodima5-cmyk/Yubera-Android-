@@ -38,6 +38,7 @@ import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.features.anime.AnimeDetailScreen
 import com.yubera.app.features.catalog.CatalogScreen
+import com.yubera.app.features.home.RandomAnimeScreen
 import com.yubera.app.features.home.HomeScreen
 import com.yubera.app.features.home.HomeCategoryScreen
 import com.yubera.app.features.home.HomeViewModel
@@ -78,7 +79,7 @@ fun AppNavHost(
     var catalogResetNonce by remember { mutableIntStateOf(0) }
     var myResetNonce by remember { mutableIntStateOf(0) }
     var profileResetNonce by remember { mutableIntStateOf(0) }
-    val isDetailRoute = currentRoute == "notifications" || currentRoute?.startsWith("anime/") == true ||
+    val isDetailRoute = currentRoute == "notifications" || currentRoute == "random-anime" || currentRoute?.startsWith("anime/") == true ||
         currentRoute?.startsWith("player/") == true || currentRoute?.startsWith("news/") == true || currentRoute?.startsWith("my-list/") == true || currentRoute == "news-bookmarks"
 
     Scaffold(
@@ -143,6 +144,7 @@ fun AppNavHost(
                         val route = "player/${Uri.encode(id)}" + (episode?.let { "?episode=$it" } ?: "")
                         navController.navigate(route)
                     },
+                    onRandomAnimeClick = { navController.navigate("random-anime") },
                     onCollectionsClick = { navController.navigate("collections") },
                     onNotificationsClick = { navController.navigate("notifications") },
                     onViewAll = { category -> navController.navigate("home-list/${Uri.encode(category)}") },
@@ -165,6 +167,12 @@ fun AppNavHost(
                     },
                     onBack = { navController.popBackStack() },
                     viewModel = sharedHomeViewModel
+                )
+            }
+            composable("random-anime") {
+                RandomAnimeScreen(
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
                 )
             }
             composable("collections") {

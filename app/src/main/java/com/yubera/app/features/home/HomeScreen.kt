@@ -67,6 +67,7 @@ fun HomeScreen(
     onAnimeClick:(String)->Unit,
     onContinueClick:(String,Int?)->Unit={id,_->onAnimeClick(id)},
     onNotificationsClick:()->Unit={},
+    onRandomAnimeClick:()->Unit={},
     onCollectionsClick:()->Unit={},
     onViewAll:(String)->Unit={},
     onSupportClick:()->Unit={},
@@ -153,7 +154,7 @@ fun HomeScreen(
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal=18.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     val randomInteraction = rememberYuberaPressInteractionSource()
-                    Card(onClick={state.catalogue.filter { it.kodikAvailable == true }.randomOrNull()?.let{onAnimeClick(it.id)}},modifier=Modifier.weight(1f).yuberaPressScale(randomInteraction),interactionSource=randomInteraction,colors=CardDefaults.cardColors(containerColor=YuberaSurface)) {
+                    Card(onClick=onRandomAnimeClick,modifier=Modifier.weight(1f).yuberaPressScale(randomInteraction),interactionSource=randomInteraction,colors=CardDefaults.cardColors(containerColor=YuberaSurface)) {
                         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Default.Casino,contentDescription="Случайный выбор",tint=YuberaPrimary)
                             Text("Случайное аниме",fontWeight=FontWeight.Bold,color=YuberaOnBackground)
