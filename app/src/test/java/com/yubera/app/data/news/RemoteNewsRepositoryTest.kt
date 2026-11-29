@@ -18,6 +18,26 @@ import org.junit.Test
 
 class RemoteNewsRepositoryTest {
     @Test
+    fun feedCacheStoresAllDistinctVideoLinks() = runBlocking {
+        val body = """
+            <p>Videos:</p>
+            <a href="https://www.youtube.com/watch?v=abc123">First</a>
+            <a href="https://youtu.be/def456">Second</a>
+            <a href="https://www.youtube.com/embed/abc123">Duplicate first</a>
+        """.trimIndent()
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(ShikimoriTopicDto(19L, "Multiple videos", body = body, createdAt = "2026-11-29"))
+        }
+        val dao = FakeNewsDao(null)
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
+        assertEquals(
+            """["https://www.youtube.com/watch?v=abc123","https://www.youtube.com/watch?v=def456"]""",
+            dao.article.value?.videoUrlsJson
+        )
+        assertEquals("https://www.youtube.com/watch?v=abc123", dao.article.value?.videoUrl)
+    }
+
+    @Test
     fun feedSummaryIsCappedToCompactLength() = runBlocking {
         val api = FakeNewsApi().apply {
             feedItems = listOf(ShikimoriTopicDto(8L, "Compact news summary", body = "Summary text ".repeat(100), createdAt = "2026-11-28"))
