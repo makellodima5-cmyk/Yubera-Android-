@@ -52,6 +52,8 @@ import com.yubera.app.features.notifications.NotificationsScreen
 import com.yubera.app.features.player.PlayerScreen
 import com.yubera.app.features.profile.AboutScreen
 import com.yubera.app.features.profile.FriendsScreen
+import com.yubera.app.features.profile.PublicProfileScreen
+import com.yubera.app.features.profile.PublicCollectionDetailScreen
 import com.yubera.app.features.profile.ProfileScreen
 import com.yubera.app.features.profile.ProfileEditScreen
 import com.yubera.app.features.profile.ProfileCollectionsScreen
