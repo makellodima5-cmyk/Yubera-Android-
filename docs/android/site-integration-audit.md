@@ -25,3 +25,18 @@
 ## Boundary
 
 This audit is read-only. Changes to website UI, user-facing behavior, backend routes, migrations, D1, Workers or production configuration were not necessary for the work in this stage and were not performed.
+
+
+## Contract detail verification — 2026-11-29
+
+Read-only source evidence from `makellodima5-cmyk/-YUME-Website` `main`:
+
+- `src/routes/api.mobile.catalog.ts` returns the published catalogue records directly from the website `Anime` data shape. That type has year/episode/type/status metadata but no `seasonNumber`; therefore Android cannot fill the optional title-screen season badge from the mobile catalog today.
+- The authenticated `/api/telegram/library/sync` contract carries `seasonNumber` in progress payloads. The server validates the field and projects it into the viewing-history row. Android's sync DTO and worker already send and restore it. This confirms the cross-device progress path.
+- The website catalog importer may create IDs in the form `wa-cinema-<WorldArt ID>` for cinema items without a Shikimori ID. The website `/api/kodik` route accepts that ID and resolves it through Kodik's `worldart_cinema_id` query parameter. Android's numeric-only guard was incompatible; it has been fixed in the Android PR branch and a regression test has been added. A fresh CI run is required before treating the fix as verified.
+- The website `/api/kodik` response may carry an optional multi-season array for WorldArt-backed records, while the top-level `episodes` list remains the first season for backwards compatibility. Android currently decodes only that top-level list. The title-screen TЗ says seasons/parts are separate catalog cards and explicitly excludes an in-player season picker; until the upstream catalog has a verified per-season identity/mapping, full multi-season coverage remains NOT VERIFIED. Do not flatten repeated episode numbers across seasons.
+- Website `migrations-clean/0014_yubera_episode_watch_season.sql` adds `season_number` to ephemeral website watch sessions for XP ledger uniqueness. It is not the same contract as Android's synced Room progress, which already transports `seasonNumber` through the library-sync API.
+
+## Security follow-up
+
+A credential-shaped value was found in the website repository's public static directory. A draft security PR (#278) removes the current public file; it does not rotate the value or erase historical commits. Treat it as exposed, rotate/revoke it with Kodik, then coordinate Git-history cleanup and cache/deployment invalidation. No secret value is copied into this repository or report.
