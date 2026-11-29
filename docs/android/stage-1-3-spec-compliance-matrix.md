@@ -1798,3 +1798,40 @@ Code review found the My header logo was positioned in a weighted Row beside the
 ## Audit accounting correction — current register totals (2026-11-29)
 
 The older correction note above contains stale supplemental totals. Recounting requirement-ID rows directly from this file gives **635 supplemental criteria: 586 PASS, 5 PARTIAL, 44 NOT VERIFIED, 0 FAIL, 0 BLOCKED**. The 451-check tracked summary table remains a distinct subset (**423 PASS, 28 NOT VERIFIED**) and must not be added to the 634 supplemental register. These counts are source/code audit evidence only; deferred visual, physical-device and external-contract checks remain open. The latest register includes the catalog filter-only empty-state fix (CAT-41) and non-positive episode-number filtering (notification criterion); the counts do not imply visual/device acceptance.
+
+
+## Audit correction and closure — 2026-11-29 (latest verified pass)
+
+### Reconciled atomic criteria count
+
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **388 unique IDs: 358 PASS, 3 PARTIAL, 27 NOT VERIFIED, 0 FAIL, 0 BLOCKED**. Repeated lines that describe the same criterion in older/summary tables are not added again. These counts are a distinct-ID register count, not a claim of complete source clause atomization.
+
+### Targeted re-audit and remediations
+
+| Area | Latest source evidence / change | Status after change |
+|---|---|---|
+| My favorites carousel depth | Farther items now use a stronger continuous hierarchy: scale reduces to 0.48 minimum, blur increases with distance up to 5dp, alpha fades to 0.28, rotation/perspective remains, translation follows the depth arc. Reduced-motion path disables blur and uses low rotation. | PARTIAL — implementation improved; exact visual shape still needs screenshot/device comparison. |
+| Catalog filter panel opening | Anchored scale/fade now expands from the filter button's top-right origin using 0.70 initial/target scale; opening duration increased to 220ms; closing to 160ms. Scrim remains in the grid area, so search row and grid geometry do not move. | PARTIAL — no shared-geometry shape morph; original remains a fade/scale, not a literal button-to-panel morph. |
+| Auth pressed feedback | Telegram auth CTA now transitions from Telegram blue to centralized `YuberaPressed` while pressed, alongside scale feedback. Registration link now also scales on press with the reactive reduced-motion gate. | PASS at code level for auth controls. |
+| Other interactive controls | News, News Detail, Profile, Home, Catalog, My, Title and Player primary interactions inspected; common `yuberaPressScale` is used on the source-reviewed controls. Semantic red/gold/Telegram colors remain intentional. | PARTIAL — this is a source inventory of identified components, not an exhaustive runtime/color contrast audit across every dynamic state. |
+
+### CI for this remediation batch
+
+- Commit `cdb5a8ad1868b7940abaaac9aa65ac2b461910d4` triggered Android CI run **#872** (run ID `46274681831`) on the open Draft PR branch.
+- On the previously completed pre-remediation build commit `cdb5a8ad1868b7940abaaac9aa65ac2b461910d4`, the three CI jobs succeeded: build/resources/lint/unit tests, navigation runtime API 28, navigation runtime API 36.
+- Later source changes to carousel depth, filter motion and auth pressed states are on the same PR branch and trigger a subsequent CI run; acceptance of those exact latest changes depends on that newer run.
+- The previous build-fix commit `21276109a3f7e0eefcf320eec8a1069a35e130336` is verified in CI run #867 with all 3 jobs passing; it includes the required `fillMaxHeight` import fix for the screenshot viewer.
+
+### Remaining non-code proof boundaries
+
+1. **Season metadata:** the Android `AnimeCatalogDto` and `AnimeCatalogItem` do not currently include a season or season-number field. Do not infer an ordinal from Shikimori's season label. A production backend/mobile contract update or authoritative sample payload is needed before implementation can be safely claimed.
+2. **Kodik resume:** Android passes saved unfinished position through `buildKodikResumeUrl(...)`, generating `start_from` seconds in the iframe URL. Unit tests verify URL construction and preservation/replacement of parameters. This proves parameter construction, not that every deployed Kodik player version honors the parameter. Keep actual playback resume acceptance unverified until playback can be checked.
+3. **Notifications:** the worker itself has account/token change guards, subscription and global setting checks, Android notification permission/channel checks, source-specific episode polling, retry behavior, insert-if-new delivery bookkeeping, and only advances the watermark after notification delivery. Current automated tests cover policy functions (permission gate, baseline, watermark, stale responses, voice-specific actual episode numbers, invalid numbers/deduplication), but do not execute WorkManager/NotificationManager end-to-end. The integration-test gap remains NOT VERIFIED.
+4. **Visual assets:** horizontal/vertical WebP alpha flags and file format are source/binary verified. The logo/background content's visual comparison, crops, rendered contrast and actual on-device positioning remain unverified pending image rendering/screenshot QA.
+5. **Physical phone acceptance:** intentionally left for the user, as instructed. CI emulators are not physical-device QA and do not replace it.
+6. **All original source clauses:** grouped source-line maps now exist for all 14 text files. These maps still group source ranges and reuse criterion groups; they do not yet prove strict one-source-clause-to-one-unique-ID traceability for every requirement-bearing sentence, table cell, heading, bullet and acceptance clause. This remains an open audit task, not PASS.
+
+### Branch hygiene
+
+- Target remains Draft PR #18 against `main`.
+- No merge was performed and `main` was not modified.
