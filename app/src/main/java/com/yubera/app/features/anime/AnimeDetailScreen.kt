@@ -511,7 +511,7 @@ private fun RelatedAnimeCard(anime: AnimeCatalogItem, onClick: () -> Unit) {
             AsyncImage(model = anime.posterUrl, contentDescription = anime.title, modifier = Modifier.fillMaxWidth().height(206.dp), contentScale = ContentScale.Crop)
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(YuberaBackground.copy(alpha = 0.92f)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 anime.rating?.let { Text("★ %.1f".format(it), color = YuberaPrimary, style = MaterialTheme.typography.labelSmall) }
-                anime.ageRating?.let { Text(it, color = YuberaMuted, style = MaterialTheme.typography.labelSmall) }
+                anime.ageRating?.takeIf(String::isNotBlank)?.let { Text(it, color = YuberaMuted, style = MaterialTheme.typography.labelSmall) }
                 Text(anime.title, color = YuberaOnBackground, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
