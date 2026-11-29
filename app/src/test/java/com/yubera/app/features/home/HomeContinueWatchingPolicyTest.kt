@@ -13,9 +13,10 @@ class HomeContinueWatchingPolicyTest {
     }
 
     @Test
-    fun includesIncompleteAndOngoingTitles() {
+    fun includesIncompleteTitlesButExcludesCompletedOngoingEpisode() {
         assertTrue(isContinueWatchingEligible(anime(12, "Вышел"), progress(5, 4)))
-        assertTrue(isContinueWatchingEligible(anime(12, "Онгоинг"), progress(12, 12)))
+        assertFalse(isContinueWatchingEligible(anime(12, "Онгоинг"), progress(12, 12)))
+        assertTrue(isContinueWatchingEligible(anime(12, "Онгоинг"), progress(12, 11)))
     }
 
     @Test

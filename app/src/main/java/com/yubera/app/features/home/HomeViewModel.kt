@@ -170,12 +170,12 @@ class HomeViewModel @Inject constructor(
 
 internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: AnimeProgressEntity): Boolean {
     val episodeNumber = progress.episodeNumber ?: return false
+    if (EpisodeCompletionPolicy.isEpisodeCompleted(progress)) return false
     val status = anime.status.lowercase(Locale.ROOT)
     val ongoing = listOf("ongoing", "airing", "онгоинг", "выходит", "анонс", "upcoming", "planned", "not yet aired")
         .any(status::contains)
-    if (!ongoing && EpisodeCompletionPolicy.isEpisodeCompleted(progress)) return false
     if (!ongoing && anime.episodes > 0 && (progress.completedEpisodeNumber ?: 0) >= anime.episodes) return false
-    return ongoing || (progress.completedEpisodeNumber ?: 0) < episodeNumber
+    return (progress.completedEpisodeNumber ?: 0) < episodeNumber
 }
 
 private fun String.toReleaseDate(): LocalDate? {
