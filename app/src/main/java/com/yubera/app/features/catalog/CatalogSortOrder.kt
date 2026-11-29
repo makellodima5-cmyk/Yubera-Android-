@@ -44,7 +44,7 @@ fun List<AnimeCatalogItem>.sortedForCatalog(order: CatalogSortOrder): List<Anime
 }
 
 internal fun catalogCardMetadata(anime: AnimeCatalogItem): String = listOfNotNull(
-    anime.kind.takeIf(String::isNotBlank),
+    anime.kind.toString().takeIf(String::isNotBlank),
     anime.year.takeIf { it > 0 }?.toString(),
     anime.episodes.takeIf { it > 0 }?.let { "$it сер." }
 ).joinToString(" · ")
