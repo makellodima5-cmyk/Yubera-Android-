@@ -60,6 +60,21 @@ class EpisodeNotificationPolicyTest {
     }
 
     @Test
+    fun releasedEpisodePolicyIgnoresNonPositiveNumbersAndDeduplicates() {
+        val sources = listOf(
+            KodikSource("voice", "Voice", listOf(
+                KodikEpisode(-2, "Invalid", "https://kodik.info/negative"),
+                KodikEpisode(0, "Invalid", "https://kodik.info/zero"),
+                KodikEpisode(1, "One", "https://kodik.info/1"),
+                KodikEpisode(1, "Duplicate", "https://kodik.info/1-duplicate"),
+                KodikEpisode(3, "Three", "https://kodik.info/3")
+            ))
+        )
+        assertEquals(listOf(1, 3), EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes("voice", sources, -1))
+        assertEquals(3, EpisodeNotificationPolicy.selectedVoiceEpisodeCount("voice", sources))
+    }
+
+    @Test
     fun sourceSpecificEpisodeCountDoesNotUseAnotherVoice() {
         val sources = listOf(
             KodikSource("voice-a", "Voice A", listOf(KodikEpisode(1, "", "https://kodik.info/a"), KodikEpisode(2, "", "https://kodik.info/b"))),
