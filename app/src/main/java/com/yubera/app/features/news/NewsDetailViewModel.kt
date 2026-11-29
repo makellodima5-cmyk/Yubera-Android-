@@ -31,7 +31,7 @@ class NewsDetailViewModel @Inject constructor(savedState: SavedStateHandle, priv
     throw cancelled
    } catch (_: Exception) {
     error.value = if (!uiState.value.isBookmarked) {
-     "Не удалось сохранить закладку. Полный текст публикации недоступен."
+     "Не удалось сохранить закладку. Попробуйте снова."
     } else {
      "Не удалось удалить закладку. Повторите попытку."
     }
