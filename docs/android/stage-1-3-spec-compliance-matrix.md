@@ -64,7 +64,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 12 | Filter Overlay | 61 | 29 | 28 | 1 |
 | 13 | Splash | 62 | 18 | 16 | 2 |
 | 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **452** | **422** | **30** |
+| **Total** | **14 original documents** | **1,534** | **452** | **423** | **29** |
 
 This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
 
@@ -81,7 +81,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Level and support share one card | `ProfileLevelSupportCard` | PASS | XP, title, support title displayed together. |
 | Support card omits donation amount | `ProfileLevelSupportCard` | PASS | Displays support title only. |
 | XP total, level/title, next threshold, remaining XP, maximum-level state | `ProfileLevelSupportCard`, `YuberaXpStatus` | PASS | Displays the corresponding API fields. |
-| Server XP progress percentage scale and meaning match the displayed bar | `ProfileLevelSupportCard` reads `xp.progress` as 0–100 | NOT VERIFIED | No authenticated API sample or backend contract is available in this audit to confirm units/semantics; code maps 0–100 to 0–1. |
+| Server XP progress percentage scale and meaning match the displayed bar | `ProfileLevelSupportCard` reads `xp.progress` as 0–100; read-only website `xpState` contract | PASS | Website backend calculates progress as clamped 0–100 percentage between current and next level thresholds; Android maps 0–100 to 0–1. Live deployed response/device display remains unverified. |
 | Counters show collections, total entries, collection likes | `ProfileCounterPolicy.kt`, `ProfileCounterPolicyTest.kt`, `ProfileScreen.kt` | PASS | Locally derived collection/title counts and public likes; tested with private/public collections and missing title IDs. |
 | Collections render horizontally | `ProfileScreen.kt:196-236` | PASS | Card opens by collection ID. |
 | Cover comes only from a title inside the collection | `chooseCollectionCover` | PASS | Candidate IDs filtered against `collection.animeIds`. |
@@ -774,3 +774,79 @@ The source `YUBERA_Profile_Edit_TZ.txt` was re-read directly from `Архив 2.
 - 47 PASS, 2 NOT VERIFIED (visual/device acceptance only).
 - The frame registry mismatch concern is resolved by read-only cross-repository verification; exact frame IDs, server lists, assets and Android resource mapping match.
 - No website changes were made.
+
+
+## Atomic re-check — original personal-profile specification (document 1)
+
+The source `YUBERA_Android_Profile_TZ.txt` was re-read directly from `Архив 2.zip`. The backend XP calculation was also inspected read-only in `src/data/yubera-community.server.ts`: progress is clamped to 0–100 using current/next level thresholds. This resolves the previous XP percentage semantics NOT VERIFIED item to PASS at source-contract level; live production response remains untested.
+
+| ID | Atomic criterion | Android/backend evidence | Status | Acceptance boundary |
+|---|---|---|---|---|
+| PROF-01 | Profile screen uses the approved dark graphite theme and neutral surfaces | ProfileScreen/theme tokens | PASS | Code evidence; screenshot QA deferred |
+| PROF-02 | Centered horizontal YUBERA logo in header | ProfileScreen header | PASS | Code-level |
+| PROF-03 | Notification bell at top right | ProfileScreen | PASS | Code-level |
+| PROF-04 | Unread notifications show compact indicator/count per app style | Unread count state and dot | PASS | Code-level |
+| PROF-05 | Header title is “Профиль” below logo | Screen Text | PASS | Code-level |
+| PROF-06 | Profile main block follows header/title | Screen order | PASS | Code-level |
+| PROF-07 | Avatar is circular and uses Telegram/account image when available | Avatar fallback chain | PASS | Code-level |
+| PROF-08 | Fallback avatar appears when no image is available | AccountCircle fallback | PASS | Code-level |
+| PROF-09 | Selected frame overlays avatar and is hidden if absent/unavailable | Frame resource policy and Box | PASS | Code-level; visual comparison deferred |
+| PROF-10 | Display name is prominent and not combined with support status | Profile name Text | PASS | Code-level |
+| PROF-11 | Name fallback uses current account/profile data | ProfileScreen fallback chain | PASS | Code-level |
+| PROF-12 | Active Plus displays compact orange/accent text badge without crown | ProfileScreen PLUS Text | PASS | Code-level |
+| PROF-13 | Plus badge is hidden when subscription inactive | profile.isPlus condition | PASS | Code-level |
+| PROF-14 | Username appears beneath name, smaller and muted, only if available | ProfileScreen | PASS | Code-level |
+| PROF-15 | Bio is compact and omitted when blank | ProfileScreen | PASS | Code-level |
+| PROF-16 | Bio preview is capped at 3 lines and overflow is detected | Text layout callback | PASS | Code-level |
+| PROF-17 | Overflow bio indicates expansion and opens full bio bottom sheet | Clickable bio/Read full | PASS | Code-level |
+| PROF-18 | Full bio sheet scrolls and dismisses by X/outside/swipe/system Back | ModalBottomSheet | PASS | Framework/code evidence; physical gesture QA deferred |
+| PROF-19 | Edit button is pencil-only, compact and accessible | 44dp IconButton | PASS | Code-level |
+| PROF-20 | Profile edit opens existing route | Navigation callback | PASS | Code-level |
+| PROF-21 | XP and support status occupy one combined card | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-22 | Level icon, level number and official current title are displayed | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-23 | Support icon/heading and current support title are displayed | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-24 | Support card excludes donation totals/history/financial amounts | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-25 | XP progress bar is orange filled with neutral track | ProfileLevelSupportCard/theme | PASS | Code-level; visual comparison deferred |
+| PROF-26 | Progress percentage is interpreted as 0–100 between level thresholds | Android DTO plus website xpState source | PASS | Read-only backend contract confirms percentage semantics; production/live response not tested |
+| PROF-27 | Total XP and next threshold are shown where applicable | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-28 | Remaining XP to next level is shown | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-29 | Maximum level has distinct state instead of remaining-to-next | ProfileLevelSupportCard | PASS | Code-level |
+| PROF-30 | Counters are three compact equal cards: collections, titles, likes | ProfileCounter row | PASS | Code-level; screenshot QA deferred |
+| PROF-31 | Collection count includes public and private existing collections | ProfileCounterPolicy + tests | PASS | Code-level/test evidence |
+| PROF-32 | Title count sums collection items, counting duplicate title additions across collections | ProfileCounterPolicy + tests | PASS | Code-level/test evidence |
+| PROF-33 | Likes counter sums public collection likes and excludes private likes | ProfileCounterPolicy + tests | PASS | Code-level/test evidence |
+| PROF-34 | Counter values refresh from current collection response | Profile screen response binding | PASS | Code-level |
+| PROF-35 | My Collections heading and All Collections action exist | ProfileScreen | PASS | Code-level |
+| PROF-36 | Collection cards use horizontal swipe carousel, with partial next card implied by sizing | HorizontalScroll row, 210dp card | PASS | Code-level; visual acceptance deferred |
+| PROF-37 | Collection cover is selected only from title IDs belonging to that collection | chooseCollectionCover | PASS | Policy tests |
+| PROF-38 | Empty collection uses neutral placeholder, not unrelated catalog poster | ProfileCollectionPoster fallback | PASS | Code-level |
+| PROF-39 | Unavailable cover is replaced from remaining collection entries | Cover policy | PASS | Policy tests |
+| PROF-40 | Cover rotation is at most hourly per collection and avoids immediate repeat | SharedPreferences cover ID/time + policy | PASS | Policy tests |
+| PROF-41 | Cover selection is local; no special server task/worker/request is created | Local policy and preferences | PASS | Code-level |
+| PROF-42 | Selected cover ID/time persists locally and offline fallback retains cached selection | SharedPreferences and poster fallback | PASS | Code-level; offline runtime deferred |
+| PROF-43 | Cover selection is independent per collection | Preference keys include collection ID | PASS | Code-level |
+| PROF-44 | Collection card has dark bottom gradient and title inside poster | ProfileScreen card overlay | PASS | Code-level; visual QA deferred |
+| PROF-45 | Long collection title wraps up to 3 lines and truncates reasonably | Text maxLines/ellipsis | PASS | Code-level |
+| PROF-46 | Collection privacy is data-driven with globe/lock and Public/Private text | Collection card | PASS | Code-level |
+| PROF-47 | Collection like icon and count are shown; no overflow menu | Collection card | PASS | Code-level |
+| PROF-48 | Collection card opens collection detail; tap target separated from horizontal scroll | Card onClick | PASS | Code-level; gesture QA deferred |
+| PROF-49 | Friends destination card appears below collections | ProfileDestinationCard | PASS | Code-level |
+| PROF-50 | Legal Information destination card appears below Friends | ProfileDestinationCard | PASS | Code-level |
+| PROF-51 | About Project card displays installed app version, not hardcoded sample | BuildConfig.VERSION_NAME | PASS | Code-level |
+| PROF-52 | All three destination cards are compact horizontal cards with icon/title/description/arrow | ProfileDestinationCard | PASS | Code-level; visual QA deferred |
+| PROF-53 | Bottom navigation uses shared app design and Profile is selected | AppNavHost | PASS | Code-level |
+| PROF-54 | Re-tapping Profile resets scroll and child state to initial profile position | AppNavHost reset nonce and ProfileScreen scroll | PASS | Code-level |
+| PROF-55 | Returning from child route restores profile and previous scroll position | Navigation saved-state behavior | PASS | Code-level; runtime QA deferred |
+| PROF-56 | Profile page has no admin panel, admin links or hidden admin actions | ProfileScreen route | PASS | Code-level |
+| PROF-57 | Loading, empty collections, offline/cache, error and retry states are implemented | ProfileScreen/ViewModel | PASS | Code-level; network runtime deferred |
+| PROF-58 | Responsive layout avoids clipping and whole-page horizontal scrolling at phone widths | Compose source only | NOT VERIFIED | Screenshot/layout matrix deferred per user |
+| PROF-59 | Exact approved spacing, sizing, contrast and card appearance match reference | Source only | NOT VERIFIED | Screenshot comparison deferred per user |
+| PROF-60 | Touch targets, large font scales and accessibility appearance are validated across devices | Source/semantics only | NOT VERIFIED | Physical and multi-viewport QA deferred per user |
+
+### Current profile-screen atomization result
+
+- 60 additional atomic criteria.
+- 57 PASS, 3 NOT VERIFIED (visual/device acceptance only).
+- XP progress semantics are now source-contract verified; Android maps percentage to the correct fraction.
+- The original 452 tracked checks remain a separate progress summary; the 60 atomized profile criteria are supplemental until the full 14-document register is consolidated.
+- Website inspection was read-only; no website changes made.
