@@ -27,6 +27,9 @@ import com.yubera.app.core.ui.theme.*
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.data.news.extractNewsLinks
+import com.yubera.app.data.news.extractNewsVideoUrls
+import com.yubera.app.data.news.newsYoutubeVideoId
+import org.json.JSONArray
 import com.yubera.app.data.news.isSafeNewsLink
 import java.net.URI
 
@@ -96,8 +99,41 @@ fun NewsDetailScreen(
                     }
                 }
 
-                val videoId = article.videoUrl?.let(::youtubeId)
+                val articleVideoUrls = remember(article.id, article.videoUrlsJson, article.videoUrl, article.bodyText) {
+                    val stored = runCatching {
+                        JSONArray(article.videoUrlsJson ?: "[]").let { array ->
+                            (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
+                        }
+                    }.getOrDefault(emptyList())
+                    (stored + extractNewsVideoUrls(article.bodyText.orEmpty()) + listOfNotNull(article.videoUrl))
+                        .mapNotNull { url -> newsYoutubeVideoId(url)?.let { id -> "https://www.youtube.com/watch?v=$id" } }
+                        .distinct()
+                }
+                var selectedVideoIndex by remember(article.id) { mutableIntStateOf(0) }
+                LaunchedEffect(article.id, articleVideoUrls) { selectedVideoIndex = 0 }
+                val videoId = articleVideoUrls.getOrNull(selectedVideoIndex)?.let(::newsYoutubeVideoId)
                 if (videoId != null) {
+                    if (articleVideoUrls.size > 1) {
+                        var videoMenuExpanded by remember(article.id) { mutableStateOf(false) }
+                        Box {
+                            val videoInteraction = rememberYuberaPressInteractionSource()
+                            OutlinedButton(
+                                onClick = { videoMenuExpanded = true },
+                                modifier = Modifier.yuberaPressScale(videoInteraction),
+                                interactionSource = videoInteraction
+                            ) {
+                                Text("Видео ${selectedVideoIndex + 1} из ${articleVideoUrls.size}")
+                            }
+                            DropdownMenu(expanded = videoMenuExpanded, onDismissRequest = { videoMenuExpanded = false }) {
+                                articleVideoUrls.indices.forEach { index ->
+                                    DropdownMenuItem(
+                                        text = { Text("Видео ${index + 1}") },
+                                        onClick = { selectedVideoIndex = index; videoMenuExpanded = false }
+                                    )
+                                }
+                            }
+                        }
+                    }
                     val player = remember(videoId) {
                         WebView(context).apply {
                             settings.apply {
