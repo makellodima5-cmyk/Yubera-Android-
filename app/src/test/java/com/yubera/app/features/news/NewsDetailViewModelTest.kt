@@ -7,15 +7,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -36,29 +35,29 @@ class NewsDetailViewModelTest {
     fun bookmarkFailureIsReportedInsteadOfEscapingViewModelScope() = runBlocking {
         val repository = FakeNewsRepository().apply { failBookmark = true }
         val viewModel = NewsDetailViewModel(SavedStateHandle(mapOf("articleId" to "42")), repository)
-        val collector = launch { viewModel.uiState.collect {} }
 
         viewModel.toggleBookmark()
 
+        val state = viewModel.uiState.first {
+            it.error == "Не удалось сохранить закладку. Полный текст публикации недоступен."
+        }
         assertEquals(
             "Не удалось сохранить закладку. Полный текст публикации недоступен.",
-            viewModel.uiState.value.error
+            state.error
         )
         assertTrue(repository.bookmarkedIds.value.isEmpty())
-        collector.cancel()
     }
 
     @Test
     fun successfulBookmarkUpdatesStateAndClearsPreviousError() = runBlocking {
         val repository = FakeNewsRepository()
         val viewModel = NewsDetailViewModel(SavedStateHandle(mapOf("articleId" to "42")), repository)
-        val collector = launch { viewModel.uiState.collect {} }
 
         viewModel.toggleBookmark()
 
-        assertTrue(viewModel.uiState.value.isBookmarked)
-        assertEquals(null, viewModel.uiState.value.error)
-        collector.cancel()
+        val state = viewModel.uiState.first { it.isBookmarked }
+        assertTrue(state.isBookmarked)
+        assertEquals(null, state.error)
     }
 
     private class FakeNewsRepository : NewsRepository {
