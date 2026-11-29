@@ -16,6 +16,9 @@ data class CatalogFilters(
     val minRating: Double = 0.0
 )
 
+val CatalogFilters.hasActiveFilters: Boolean
+    get() = status != null || kind != null || genres.isNotEmpty() || ageRating != null || yearFrom != null || yearTo != null || minRating > 0.0
+
 fun List<AnimeCatalogItem>.filterForCatalog(query: String, genre: String?, year: Int?, status: String?): List<AnimeCatalogItem> =
     filterForCatalog(query, CatalogFilters(status=status, genres=genre?.let(::setOf) ?: emptySet(), yearFrom=year, yearTo=year))
 
