@@ -164,6 +164,10 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Header uses horizontal orange symbol + white YUBERA wordmark | `yubera_logo_transparent.webp`, `YuberaLogo.kt` | PASS | Asset is the project's horizontal variant. |
 | Transparent WebP asset | Binary WebP inspection | PASS | VP8L alpha-is-used bit verified for asset SHA `d7d7b7dbe77f1cafee70b79389e1000107827f81`. |
 | Centered and sized consistently in headers | Home/Profile/News/title screen components | PASS | Source/layout inspection. |
+| Horizontal mark is left and wordmark is right with required orange/white colors | `YuberaLogo.kt`, horizontal asset | PASS | Component preserves horizontal asset ratio and source colors. |
+| Horizontal logo is not recreated with text/icons and has no background container | `YuberaLogo.kt` | PASS | Single image resource. |
+| Horizontal logo scales proportionally and does not stretch | `YuberaLogo.kt` | PASS | `ContentScale.Fit`. |
+| Horizontal logo used consistently in Home/Catalog/My/Profile/News/Title headers | Header component references | PASS | Shared component. |
 | Clipping and contrast at all supported sizes | Visual evidence absent | NOT VERIFIED | No screenshot-based viewport audit. |
 
 ## 4. Anime title detail and player
@@ -346,6 +350,10 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Correct logo only, no embedded background/extra design | Asset binary visual semantics | NOT VERIFIED | Alpha confirmed; visual content not independently rendered here. |
 | Used on Splash/Welcome/Login/Registration | Resource references | PASS | Code uses vertical logo. |
 | Scaling/position on supported sizes | Layout source only | NOT VERIFIED | Requires screenshots at multiple viewport sizes. |
+| Vertical asset places orange symbol above white wordmark | Resource visual semantics | NOT VERIFIED | Binary alpha/format verified, but asset content not independently rendered. |
+| Vertical asset contains no additional background or decorations | Resource binary visual semantics | NOT VERIFIED | Requires rendering/source reference comparison. |
+| Vertical logo is used for Splash/Welcome/Login/Registration | Drawable references | PASS | All four screen references inspected. |
+| Vertical logo scales proportionally with no stretching | Screen `Image` usage | PASS | Fit contentScale. |
 
 ## 9. Telegram login
 
@@ -485,6 +493,16 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Decorative motion disabled under Reduce Motion | Updated branch `StartupScreen.kt` | PASS | Infinite transition is not created when reduceMotion=true. |
 | No blank/black transition frame | `StartupScreen.kt`, `AppNavHost.kt`, emulator navigation tests | PASS | Source keeps the startup surface through ready/navigation; API28/API36 navigation tests; frame-level visual QA deferred. |
 | Visual mascot composition on all screen ratios | Resource and adaptive layout | NOT VERIFIED | No rendered screenshot QA. |
+| Splash background fills screen with correct resource | `StartupScreen.kt` | PASS | Background resource used. |
+| Splash logo remains centered and sized proportionally | `StartupScreen.kt` | PASS | Vertical logo, fit scaling. |
+| Splash minimum display duration is at least 3 seconds from first visible frame | `StartupScreen`, coordinator | PASS | Monotonic elapsed time. |
+| Splash waits for startup readiness and does not navigate early | `StartupCoordinator`, `StartupScreen` | PASS | Ready state controls navigation. |
+| Loading indicator remains visible while initialization runs | `StartupScreen` | PASS | Spinner/static reduced-motion indicator. |
+| Wave lines are orange, curved, and placed in lower background | `SplashWaves` | PASS | Canvas path and gradient. |
+| Wave highlight moves along the curve rather than a full-screen animation | `SplashWaves` | PASS | Phase changes horizontal gradient position. |
+| Wave motion is stopped when system Reduce Motion is enabled | `SplashWaves`, animation-scale observer | PASS | No infinite transition when disabled. |
+| Splash remains visible through readiness/navigation without blank frame | `StartupScreen`, `AppNavHost`, runtime tests | PASS | Source and API28/API36 runtime evidence. |
+| Splash wave/logo composition across viewport ratios | Source only | NOT VERIFIED | No screenshot/layout tests for aspect-ratio matrix. |
 
 ## 14. My section and global color system
 
