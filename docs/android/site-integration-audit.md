@@ -37,6 +37,6 @@ Read-only source evidence from `makellodima5-cmyk/-YUME-Website` `main`:
 - The website `/api/kodik` response may carry an optional multi-season array for WorldArt-backed records, while the top-level `episodes` list remains the first season for backwards compatibility. Android currently decodes only that top-level list. The title-screen TЗ says seasons/parts are separate catalog cards and explicitly excludes an in-player season picker; until the upstream catalog has a verified per-season identity/mapping, full multi-season coverage remains NOT VERIFIED. Do not flatten repeated episode numbers across seasons.
 - Website `migrations-clean/0014_yubera_episode_watch_season.sql` adds `season_number` to ephemeral website watch sessions for XP ledger uniqueness. It is not the same contract as Android's synced Room progress, which already transports `seasonNumber` through the library-sync API.
 
-## Security follow-up
+## Website scope correction — 2026-11-29
 
-A credential-shaped value was found in the website repository's public static directory. A draft security PR (#278) removes the current public file; it does not rotate the value or erase historical commits. Treat it as exposed, rotate/revoke it with Kodik, then coordinate Git-history cleanup and cache/deployment invalidation. No secret value is copied into this repository or report.
+The earlier security note about `public/kodik.txt` was a false positive. The user confirmed this file is required for player/site verification and must remain present. It was restored to match the website `main` branch. Website PR #278 was closed without merge and has no file changes. Do not remove, rotate, or treat this file as a credential based on the earlier mistaken assessment.
