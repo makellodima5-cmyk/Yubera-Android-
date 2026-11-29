@@ -87,6 +87,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | Favorite and Watch Later actions | `AnimeDetailViewModel` and local library repo | PASS | Local library state. |
 | Subscription for ongoing titles | `AnimeDetailScreen`, `AnimeDetailViewModel`, local library repository | PASS | Subscription is limited to ongoing title controls. |
 | Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity.voiceId`, Room migration 14→15, `AnimeDetailViewModel`, `EpisodeNotificationWorker` | PASS | The selected Kodik source ID is persisted locally; the worker uses only that source's episode list and never falls back to another voice. Tests cover exact voice selection and watermark reset on voice change. |
+| Episode notifications use only actual episode numbers from selected Kodik voice (no fabricated gaps) | `EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes`, `EpisodeNotificationWorker`, `EpisodeNotificationPolicyTest` | PASS | Added gap-safe selection; missing/duplicate numbers are not synthesized, and baseline/source selection are tested. |
 | Community and personal rating controls | `RatingSection`, `AnimeDetailViewModel` | PASS | API-backed rating state. |
 | Description expands based on actual visual overflow | `onTextLayout.hasVisualOverflow` | PASS | Replaced fixed character-count heuristic. |
 | Screenshots horizontal and open larger viewer | `FrameViewer` in `AnimeDetailScreen` | PASS | Up to 10 screenshots. |
