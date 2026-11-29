@@ -71,7 +71,7 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
-    fun bookmarkingFetchesFullArticleBeforePersistingBookmark() = runBlocking {
+    fun bookmarkPersistsCachedSummaryAndRefreshesFullArticleWhenAvailable() = runBlocking {
         val api = FakeNewsApi().apply {
             feedItems = listOf(ShikimoriTopicDto(91L, "Offline story", body = "Compact teaser"))
         }
