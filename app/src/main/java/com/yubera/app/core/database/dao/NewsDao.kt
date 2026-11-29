@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface NewsDao {
- @Query("SELECT * FROM news_articles ORDER BY createdAt DESC") fun observeFeed(): Flow<List<NewsArticleEntity>>
+ @Query("SELECT * FROM news_articles WHERE isInFeed = 1 ORDER BY createdAt DESC") fun observeFeed(): Flow<List<NewsArticleEntity>>
  @Query("SELECT news_articles.* FROM news_articles INNER JOIN news_bookmarks ON news_articles.id = news_bookmarks.articleId ORDER BY news_bookmarks.savedAtEpochMillis DESC") fun observeBookmarked(): Flow<List<NewsArticleEntity>>
  @Query("SELECT * FROM news_articles ORDER BY createdAt DESC") fun observeAll(): Flow<List<NewsArticleEntity>>
  @Query("SELECT * FROM news_articles WHERE id = :id LIMIT 1") suspend fun getById(id: Long): NewsArticleEntity?
- @Query("SELECT MAX(feedFetchedAtEpochMillis) FROM news_articles") suspend fun getLastFetchTime(): Long?
+ @Query("SELECT MAX(feedFetchedAtEpochMillis) FROM news_articles WHERE isInFeed = 1") suspend fun getLastFetchTime(): Long?
  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(items: List<NewsArticleEntity>)
  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsert(item: NewsArticleEntity)
  @Query("UPDATE news_articles SET isInFeed = 0 WHERE id NOT IN (:currentFeedIds)") suspend fun markOutsideFeed(currentFeedIds: List<Long>)
