@@ -151,7 +151,12 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
     val motionAllowed=rememberMotionAllowed(); val interaction=remember{MutableInteractionSource()}
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if(pressed && motionAllowed).975f else 1f,tween(if(pressed)150 else 190),label="telegramActionPress")
-    Row(Modifier.fillMaxWidth().height(58.dp).scale(scale).background(YuberaTelegramBlue,RoundedCornerShape(18.dp)).clickable(interactionSource=interaction,indication=null,enabled=enabled,role=Role.Button,onClick=onClick).padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+    val buttonColor by androidx.compose.animation.animateColorAsState(
+        targetValue = if (pressed && enabled) YuberaPressed else YuberaTelegramBlue,
+        animationSpec = if (motionAllowed) tween(120) else androidx.compose.animation.core.snap(),
+        label = "telegramActionPressedColor"
+    )
+    Row(Modifier.fillMaxWidth().height(58.dp).scale(scale).background(buttonColor,RoundedCornerShape(18.dp)).clickable(interactionSource=interaction,indication=null,enabled=enabled,role=Role.Button,onClick=onClick).padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
         TelegramPlane(Modifier.size(22.dp).semantics { contentDescription = "Telegram" })
         Spacer(Modifier.width(11.dp))
         Text(text,color=Color.White,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
