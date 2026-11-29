@@ -850,3 +850,108 @@ The source `YUBERA_Android_Profile_TZ.txt` was re-read directly from `Архив
 - XP progress semantics are now source-contract verified; Android maps percentage to the correct fraction.
 - The original 452 tracked checks remain a separate progress summary; the 60 atomized profile criteria are supplemental until the full 14-document register is consolidated.
 - Website inspection was read-only; no website changes made.
+
+
+## Atomic re-check — Welcome/Login and Registration specifications (documents 10 and 7)
+
+Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were read directly from `Архив 2.zip`. Android implementation was inspected in `AuthNavHost.kt`. The internal test-build registration consent behavior remains the explicit user-approved exception; it is not treated as a defect for this test scope.
+
+### Welcome + Login
+
+| ID | Criterion | Evidence | Status | Acceptance boundary |
+|---|---|---|---|---|
+| WELCOME-01 | Welcome screen uses separate static login background asset | AuthNavHost WelcomeScreen | PASS | Code-level |
+| WELCOME-02 | Background covers screen without stretching | Image ContentScale.Crop | PASS | Code-level; viewport crop QA deferred |
+| WELCOME-03 | UI controls are separate Compose elements, not baked into background | AuthNavHost | PASS | Code-level |
+| WELCOME-04 | Smartphone vertical composition only | AuthNavHost | PASS | Code-level; visual QA deferred |
+| WELCOME-05 | Vertical logo/wordmark is centered and uses approved asset | yubera_logo_vertical.webp | PASS | Source asset usage; image semantic/render verification deferred |
+| WELCOME-06 | Logo is compact and readable, not excessively tall | 156dp width | PASS | Source sizing; visual QA deferred |
+| WELCOME-07 | Wordmark YUBERA is uppercase, white, centered in asset | Vertical logo asset | PASS | Asset content render not independently verified |
+| WELCOME-08 | Slogan exact: “Твой мир аниме в одном приложении” | WelcomeScreen Text | PASS | Code-level |
+| WELCOME-09 | Slogan centered, muted gray, naturally wraps | Text style/center alignment | PASS | Code-level; visual QA deferred |
+| WELCOME-10 | Login CTA is first, primary, orange gradient, white text/icon | WelcomeButton primary | PASS | Code-level |
+| WELCOME-11 | Login CTA text is exactly “Войти” | WelcomeButton | PASS | Code-level |
+| WELCOME-12 | Login icon and text are centered as one group | WelcomeButton Row | PASS | Code-level |
+| WELCOME-13 | Registration CTA is second, same width, secondary glass/outline style | WelcomeButton secondary | PASS | Code-level |
+| WELCOME-14 | Registration CTA text is exactly “Регистрация” with user-plus icon | WelcomeButton | PASS | Code-level |
+| WELCOME-15 | Buttons have large rounded corners and adequate height | 58dp, 22dp rounded | PASS | Code-level |
+| WELCOME-16 | Content order/vertical positioning preserves background composition | Column space-between | PASS | Source layout; visual QA deferred |
+| WELCOME-17 | Content uses adaptive spacing and system safe-drawing insets | WindowInsets.safeDrawing + maxHeight | PASS | Code-level |
+| WELCOME-18 | Compact height may scroll; buttons remain accessible | VerticalScroll | PASS | Code-level; device QA deferred |
+| WELCOME-19 | Welcome Login navigates to Sign-in destination | AuthNavHost route | PASS | Navigation code |
+| WELCOME-20 | Welcome Registration navigates to Register destination | AuthNavHost route | PASS | Navigation code |
+| WELCOME-21 | Repeated navigation taps avoid duplicate destination stacking | launchSingleTop | PASS | Code-level |
+| WELCOME-22 | Background is static; no decorative animation | No background animation | PASS | Code-level |
+| WELCOME-23 | Press feedback is subtle scale around 0.975 with responsive timing | animateFloatAsState | PASS | Code-level |
+| WELCOME-24 | Press motion is reduced/disabled when system animations are off | rememberMotionAllowed | PASS | Code-level |
+| WELCOME-25 | No extra fields, social-login, or unrelated actions appear | WelcomeScreen controls | PASS | Code-level |
+| WELCOME-26 | Different smartphone aspect ratios and visual reference composition are validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
+| WELCOME-27 | Background subject crop is visually safe across compact/tall phones | ContentScale.Crop, top alignment | NOT VERIFIED | Visual crop comparison deferred |
+| WELCOME-28 | Contrast, exact spacing, and visual hierarchy match approved reference | Source only | NOT VERIFIED | Screenshot comparison deferred |
+
+| ID | Criterion | Evidence | Status | Acceptance boundary |
+|---|---|---|---|---|
+| SIGNIN-01 | Sign-in screen reuses same static login background asset | AuthSignInScreen | PASS | Code-level |
+| SIGNIN-02 | Background covers screen with crop, not distortion | ContentScale.Crop | PASS | Code-level; crop QA deferred |
+| SIGNIN-03 | Vertical logo asset centered and preserved | AuthSignInScreen | PASS | Code-level; asset render QA deferred |
+| SIGNIN-04 | Sign-in title is “Вход”, centered, white, semibold | AuthSignInScreen | PASS | Code-level |
+| SIGNIN-05 | Only smartphone vertical composition | AuthSignInScreen | PASS | Code-level; visual QA deferred |
+| SIGNIN-06 | Telegram login CTA is Telegram blue with white icon/text | TelegramActionButton | PASS | Code-level |
+| SIGNIN-07 | CTA text exactly “Войти через Telegram” | TelegramActionButton | PASS | Code-level |
+| SIGNIN-08 | Telegram icon and label are centered as a group | Row horizontalArrangement Center | PASS | Code-level |
+| SIGNIN-09 | CTA is wide and adequate height with rounded corners | 58dp, fill width, 18dp shape | PASS | Code-level |
+| SIGNIN-10 | Registration link appears below CTA with muted prefix and accent link | RegistrationLink | PASS | Code-level |
+| SIGNIN-11 | Registration link opens Register destination, not Welcome | AuthNavHost | PASS | Navigation code |
+| SIGNIN-12 | CTA opens existing Telegram login authorization flow | AuthViewModel URL | PASS | Code-level |
+| SIGNIN-13 | Repeated taps are blocked while external flow is launching | launching state/disabled CTA | PASS | Code-level |
+| SIGNIN-14 | External activity return resets launching state for retry | Lifecycle ON_RESUME observer | PASS | Code-level |
+| SIGNIN-15 | Failed external launch re-enables CTA | runCatching failure | PASS | Code-level |
+| SIGNIN-16 | No new authentication endpoints or login UI fields | Existing auth URL flow | PASS | Code-level |
+| SIGNIN-17 | Background remains static; no parallax/decorative animation | AuthSignInScreen | PASS | Code-level |
+| SIGNIN-18 | Button press feedback is subtle and respects system animation setting | scale .975 and motion policy | PASS | Code-level |
+| SIGNIN-19 | Safe areas/system bars are respected | WindowInsets.safeDrawing | PASS | Code-level |
+| SIGNIN-20 | Compact screen scrolls without hiding CTA/link | VerticalScroll | PASS | Code-level |
+| SIGNIN-21 | Accessibility role and text provide actionable control semantics | Button role/Text | PASS | Code-level |
+| SIGNIN-22 | Background crop, spacing, contrast and visual reference are validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
+| SIGNIN-23 | Large font scale and compact/tall viewport avoid clipping | Source only | NOT VERIFIED | Multi-viewport QA deferred |
+| SIGNIN-24 | Exact logo visual content and sizing are independently rendered/compared | Source only | NOT VERIFIED | Asset render/reference QA deferred |
+
+### Registration
+
+| ID | Criterion | Evidence | Status | Acceptance boundary |
+|---|---|---|---|---|
+| REGISTER-01 | Registration uses same static background asset as Welcome/Sign-in | RegistrationScreen | PASS | Code-level |
+| REGISTER-02 | Background covers screen with crop, without stretching | ContentScale.Crop | PASS | Code-level; visual crop QA deferred |
+| REGISTER-03 | Logo/wordmark uses approved vertical asset and is centered | RegistrationScreen | PASS | Code-level; asset render QA deferred |
+| REGISTER-04 | Title text is exactly “Регистрация”, centered and white | RegistrationScreen | PASS | Code-level |
+| REGISTER-05 | No explanatory subtitle is added | Screen content | PASS | Code-level |
+| REGISTER-06 | Only smartphone vertical layout | Screen layout | PASS | Code-level; visual QA deferred |
+| REGISTER-07 | Single primary CTA is Telegram blue with white plane icon | TelegramActionButton | PASS | Code-level |
+| REGISTER-08 | CTA label is exactly “Зарегистрироваться” (no “через Telegram”) | RegistrationScreen | PASS | Code-level |
+| REGISTER-09 | CTA width/style matches sign-in Telegram button | Shared TelegramActionButton | PASS | Code-level |
+| REGISTER-10 | CTA height is 58dp and has soft rounded corners | Shared button | PASS | Code-level |
+| REGISTER-11 | “Или войти” link uses muted prefix and accent underlined link | RegistrationLink | PASS | Code-level |
+| REGISTER-12 | Sign-in link opens Telegram Sign-in destination, not Welcome | AuthNavHost | PASS | Navigation code |
+| REGISTER-13 | Welcome registration CTA opens registration destination | AuthNavHost | PASS | Navigation code |
+| REGISTER-14 | Sign-in screen registration link opens registration destination | AuthNavHost | PASS | Navigation code |
+| REGISTER-15 | CTA invokes existing Telegram registration flow, no new auth API | AuthViewModel.createAuthorizationUrl("register") | PASS | Code-level |
+| REGISTER-16 | Rapid repeated taps are prevented during external launch | launching/disabled state | PASS | Code-level |
+| REGISTER-17 | External flow return resets state so cancellation can be retried | Lifecycle ON_RESUME | PASS | Code-level |
+| REGISTER-18 | Failed external launch restores enabled state | runCatching failure | PASS | Code-level |
+| REGISTER-19 | Background static; no character/parallax/other decorative animation | Screen implementation | PASS | Code-level |
+| REGISTER-20 | Subtle button press animation and system reduced-motion handling | Shared button/motion policy | PASS | Code-level |
+| REGISTER-21 | Safe areas, compact height, vertical scroll and CTA visibility handled | Insets + VerticalScroll | PASS | Code-level |
+| REGISTER-22 | No email/password/phone/QR/other registration options/extra fields | Screen controls | PASS | Code-level |
+| REGISTER-23 | Loading/error states reuse existing auth flow; no new standalone auth state | AuthViewModel/existing flow | PASS | Code-level |
+| REGISTER-24 | Internal test-build consent behavior is the user-approved exception | Previously accepted project scope | PASS | User-approved test-build scope; public-release legal/consent work remains future scope |
+| REGISTER-25 | Background crop, spacing, contrast and approved visual reference validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
+| REGISTER-26 | Logo asset content and scale independently rendered/compared | Source only | NOT VERIFIED | Asset/reference QA deferred |
+| REGISTER-27 | Compact/tall phones and large font scale avoid clipping | Source only | NOT VERIFIED | Multi-viewport QA deferred |
+
+### Atomization results
+
+- Welcome: 28 criteria; PASS 25; NOT VERIFIED 3.
+- Sign-in: 24 criteria; PASS 21; NOT VERIFIED 3.
+- Registration: 27 criteria; PASS 24; NOT VERIFIED 3.
+- All visual/device acceptance is explicitly deferred. Code-level navigation, CTA labels, existing Telegram flow wiring, duplicate-launch prevention, safe areas, scrolling and reduced-motion behavior are verified.
+- Registration consent behavior in the internal test build remains the user-approved exception; legal documents and explicit consent UI are a future public-release requirement.
