@@ -145,7 +145,18 @@ fun CatalogScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     when {
                         state.isRefreshing -> CircularProgressIndicator(color = YuberaPrimary)
-                        state.errorMessage != null -> Text("Каталог пока недоступен", color = YuberaMuted)
+                        state.errorMessage != null -> Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text("Каталог пока недоступен", color = YuberaMuted)
+                            Button(
+                                onClick = viewModel::refresh,
+                                enabled = !state.isRefreshing
+                            ) {
+                                Text(if (state.isRefreshing) "Загрузка…" else "Повторить")
+                            }
+                        }
                         state.query.isNotBlank() -> Text("Ничего не найдено", color = YuberaMuted)
                         else -> Text("Каталог пуст", color = YuberaMuted)
                     }
