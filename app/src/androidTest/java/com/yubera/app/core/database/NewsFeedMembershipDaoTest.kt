@@ -32,6 +32,8 @@ class NewsFeedMembershipDaoTest {
 
             assertTrue(newsDao.getById(1L)?.isInFeed == true)
             assertTrue(newsDao.getById(2L)?.isInFeed == false)
+            assertEquals(listOf(1L), newsDao.observeFeed().first().map { it.id })
+            assertEquals(100L, newsDao.getLastFetchTime())
             assertEquals(listOf(2L), bookmarks.observeBookmarkedIds().first())
 
             bookmarks.remove(2L)
