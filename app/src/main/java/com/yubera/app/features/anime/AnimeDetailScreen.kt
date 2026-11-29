@@ -556,23 +556,22 @@ private fun CommentsSection(
         }
         if (!hasSession) {
             Text("Читать обсуждение можно без входа. Войдите через Telegram, чтобы писать комментарии и ставить лайки.", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
-        } else {
-            OutlinedTextField(
-                value = draft,
-                onValueChange = onDraftChange,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Написать комментарий…") },
-                supportingText = { Text("${draft.length}/1000") },
-                maxLines = 4,
-                enabled = !submitting,
-                trailingIcon = {
-                    val sendInteraction = rememberYuberaPressInteractionSource()
-                    IconButton(onClick = onSend, enabled = draft.isNotBlank() && !submitting, modifier = Modifier.yuberaPressScale(sendInteraction), interactionSource = sendInteraction) {
-                        Icon(Icons.Default.Send, contentDescription = "Опубликовать комментарий", tint = YuberaPrimary)
-                    }
-                }
-            )
         }
+        OutlinedTextField(
+            value = draft,
+            onValueChange = onDraftChange,
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Написать комментарий…") },
+            supportingText = { Text(if (hasSession) "${draft.length}/1000" else "Войдите через Telegram, чтобы отправить комментарий.") },
+            maxLines = 4,
+            enabled = hasSession && !submitting,
+            trailingIcon = {
+                val sendInteraction = rememberYuberaPressInteractionSource()
+                IconButton(onClick = onSend, enabled = hasSession && draft.isNotBlank() && !submitting, modifier = Modifier.yuberaPressScale(sendInteraction), interactionSource = sendInteraction) {
+                    Icon(Icons.Default.Send, contentDescription = "Опубликовать комментарий", tint = YuberaPrimary)
+                }
+            }
+        )
         error?.let {
             Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
