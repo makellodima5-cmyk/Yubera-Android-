@@ -43,6 +43,12 @@ fun List<AnimeCatalogItem>.sortedForCatalog(order: CatalogSortOrder): List<Anime
     CatalogSortOrder.TITLE -> sortedBy{it.title.lowercase()}
 }
 
+internal fun catalogCardMetadata(anime: AnimeCatalogItem): String = listOfNotNull(
+    anime.kind.takeIf(String::isNotBlank),
+    anime.year.takeIf { it > 0 }?.toString(),
+    anime.episodes.takeIf { it > 0 }?.let { "$it сер." }
+).joinToString(" · ")
+
 fun CatalogFilters.validate(maxYear: Int): String? {
     if (yearFrom != null && yearFrom !in 1900..maxYear) return "Укажите корректный год «От»."
     if (yearTo != null && yearTo !in 1900..maxYear) return "Укажите корректный год «До»."
