@@ -119,9 +119,10 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
     Box(
         Modifier.fillMaxWidth().height(350.dp).pointerInput(n) {
             detectHorizontalDragGestures(
+                onDragStart = { pendingNavigation?.cancel(); pendingNavigation = null; drag = 0f },
                 onHorizontalDrag = { change, delta -> change.consume(); drag += delta },
                 onDragEnd = { if (abs(drag) > 48 && n > 1) { center = (center + (if (drag < 0) 1 else -1) + n) % n; onCenter(center) }; drag = 0f },
-                onDragCancel = { drag = 0f }
+                onDragCancel = { pendingNavigation?.cancel(); pendingNavigation = null; drag = 0f }
             )
         },
         contentAlignment = Alignment.Center
@@ -145,7 +146,7 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
                 }.blur(blur.dp).zIndex(-abs(visualOffset).toFloat()),
                 offset == 0,
                 click = {
-                    if (offset == 0) onOpen(item.anime.id)
+                    if (offset == 0) { pendingNavigation?.cancel(); pendingNavigation = null; onOpen(item.anime.id) }
                     else {
                         pendingNavigation?.cancel()
                         val selectedAnimeId = item.anime.id
@@ -160,6 +161,7 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
                     }
                 },
                 remove = {
+                    pendingNavigation?.cancel(); pendingNavigation = null
                     val removedIndex = fav.indexOfFirst { it.anime.id == item.anime.id }
                     if (removedIndex >= 0) {
                         val next = centerIndexAfterFavoriteRemoval(center, removedIndex, fav.size)
@@ -181,7 +183,7 @@ private fun Poster(a: AnimeCatalogItem, modifier: Modifier, central: Boolean, cl
             if (!a.posterUrl.isNullOrBlank()) AsyncImage(a.posterUrl, "Постер: ${a.title}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Box(Modifier.fillMaxSize().background(YuberaSurfaceElevated), contentAlignment = Alignment.Center) { Text(a.title.take(1), color = YuberaPrimary, style = MaterialTheme.typography.displayLarge) }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, YuberaScrim))))
-            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.let { Badge(it, Color.White) } }
+            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.takeIf(String::isNotBlank)?.let { Badge(it, Color.White) } }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 48.dp, bottom = 12.dp)) {
                 Text(a.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 if (central) Text(listOfNotNull(a.kind, a.year.takeIf { it > 0 }?.toString()).joinToString(" · "), color = Color.White.copy(.7f), style = MaterialTheme.typography.labelSmall)
