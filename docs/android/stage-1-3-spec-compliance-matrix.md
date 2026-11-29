@@ -1681,7 +1681,7 @@ The following grouped mappings were added from the exact original UTF-8 TXT sour
 | 231–244 | Responsive behavior and scrolling | TITLE-57–TITLE-58 |
 | 245–255 | Explicit out-of-scope boundaries | TITLE-01–TITLE-58 (scope guard) |
 
-Player contract note: Android intentionally embeds the website player through WebView. Website-side resume/telemetry contract is still NOT VERIFIED because the website source repository is not currently available in the connected GitHub access.
+Player contract note: Android intentionally embeds the website player through WebView. The linked website repository is now source-inspected read-only: its player route validates iframe source/origin and exposes Kodik progress event parsing; the Android wrapper uses the same observed event protocol. This verifies source/protocol parity, not successful playback on every Kodik source/device. The external `start_from` resume parameter remains PARTIAL because the website code itself warns Kodik may ignore it on some player versions, and Android's Kodik DTO currently consumes only the top-level first-season episode projection. See `docs/android/player-integration-audit.md` for exact cross-repository blob evidence and remaining boundaries.
 
 ### Document 7 — Registration
 
