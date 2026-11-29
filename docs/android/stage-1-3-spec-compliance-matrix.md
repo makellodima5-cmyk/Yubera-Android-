@@ -1644,3 +1644,145 @@ Mapping is grounded in the exact 521-line `YUBERA_Android_Profile_TZ.txt`. Crite
 | 459–471 | Accessibility and UX | PROF-58–PROF-60 |
 | 472–502 | Acceptance checklist and exact functional summary | PROF-01–PROF-57 |
 | 503–520 | Explicit out-of-scope items | PROF-56 (scope guard) |
+
+
+## Source-line mapping — remaining original documents (3, 4, 7, 8, 9, 10, 13, 14)
+
+The following grouped mappings were added from the exact original UTF-8 TXT source files. These are section-level traceability mappings, not yet one-row-per-source-clause atomization; compound requirements and acceptance-summary clauses remain a follow-up audit task.
+
+### Document 3 — Header logo
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–12 | Purpose and list of app sections using the shared horizontal logo | HLOGO-01–HLOGO-04 |
+| 14–21 | Placement in shared header, horizontal center alignment, sign left and wordmark right, balance with edge controls | HLOGO-05–HLOGO-10 |
+| 23–30 | No overlap with controls; bell may be present on Home; logo remains centered when bell is absent | HLOGO-05–HLOGO-12 |
+| 32–38 | Responsive dimensions, readable mobile size, preserve aspect ratio, no cropping, maximum-width handling | HLOGO-13–HLOGO-17 |
+| 40–46 | Orange sign, white wordmark, transparent background, one shared asset and placement rule | HLOGO-18–HLOGO-20 |
+
+### Document 4 — Title detail / embedded player
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–10 | Scope: open selected title from any section; data is tied to the selected title; no unrelated page design | TITLE-01–TITLE-04 |
+| 11–24 | Dark theme, no decorative background, neutral surfaces, orange accents, restrained styling | TITLE-05–TITLE-10 |
+| 26–33 | Top panel, Back and shared logo, header behavior | TITLE-11–TITLE-14 |
+| 34–83 | Main title block: poster, title text, badges, metadata and layout | TITLE-15–TITLE-25 |
+| 84–99 | Aggregate and user rating display and missing-value handling | TITLE-26–TITLE-30 |
+| 100–110 | Description, collapsed/expanded behavior and text handling | TITLE-31–TITLE-35 |
+| 111–121 | Anime screenshots strip and enlarged viewing | TITLE-36–TITLE-40 |
+| 122–156 | Embedded player, anime/trailer modes, episode/voice selection and playback UI constraints | TITLE-41–TITLE-50 |
+| 157–173 | Similar titles and navigation | TITLE-51–TITLE-54 |
+| 174–197 | Comments, input, list, likes and deleting own comments | TITLE-55–TITLE-58 |
+| 198–215 | Acceptance-summary order and section composition | TITLE-11–TITLE-58 (summary trace) |
+| 216–230 | Missing data and error states | TITLE-31–TITLE-50 |
+| 231–244 | Responsive behavior and scrolling | TITLE-05–TITLE-58 (layout trace) |
+| 245–255 | Explicit out-of-scope boundaries | TITLE-01–TITLE-58 (scope guard) |
+
+Player contract note: Android intentionally embeds the website player through WebView. Website-side resume/telemetry contract is still NOT VERIFIED because the website source repository is not currently available in the connected GitHub access.
+
+### Document 7 — Registration
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–9 | Purpose, entry routes and reuse of existing registration/auth logic | REGISTER-01–REGISTER-03 |
+| 10–22 | Existing background asset, no replacement/redesign, responsive crop, UI separate from background | REGISTER-04–REGISTER-06 |
+| 23–34 | Smartphone-only composition, dark palette, Telegram-blue primary action, no extra login fields/providers | REGISTER-07–REGISTER-10 |
+| 35–44 | Vertical brand sign and logo asset usage | REGISTER-11–REGISTER-13 |
+| 45–52 | White uppercase wordmark, centered, readable scale | REGISTER-14–REGISTER-16 |
+| 53–59 | Exact heading «Регистрация», centered, no extra subtitle | REGISTER-17–REGISTER-19 |
+| 60–76 | Single CTA, exact label, Telegram-blue, white text/icon, group alignment, rounded shape, adaptive height | REGISTER-20–REGISTER-23 |
+| 77–85 | Compact «Или войти» link, muted prefix, orange underlined action, navigation | REGISTER-24–REGISTER-26 |
+| 87–103 | Welcome/Login and Telegram sign-in route behavior, existing auth logic, Back | REGISTER-01–REGISTER-03, REGISTER-24–REGISTER-27 |
+| 104–117 | Static background, subtle press/transition feedback, reduced-motion behavior | REGISTER-08–REGISTER-10, REGISTER-25–REGISTER-27 |
+| 118–130 | Safe areas, compact-screen adaptation, touch target and accessibility labels | REGISTER-09–REGISTER-10, REGISTER-26–REGISTER-27 |
+| 131–142 | Existing loading/error states only; no new auth state or backend logic | REGISTER-02–REGISTER-03, REGISTER-27 |
+| 143–166 | Acceptance checklist | REGISTER-01–REGISTER-27 |
+| 167–174 | Implementation boundary and no extra fields/actions | REGISTER-01–REGISTER-27 (scope guard) |
+
+### Document 8 — Vertical logo
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–14 | Purpose, intended Android screens and second-logo-version boundary | VLOGO-01–VLOGO-03 |
+| 15–24 | Exact asset name, WebP format, alpha transparency, no background/frame/decor/UI/slogan | VLOGO-04–VLOGO-07 |
+| 25–35 | Orange sign above white wordmark; centered geometry, spacing and composition | VLOGO-08–VLOGO-10 |
+| 36–46 | Brand colors, clean minimal style, smooth geometry and legibility on dark surfaces | VLOGO-11–VLOGO-13 |
+| 47–59 | Transparency, dark-background validation, proportional scaling and no crop/distortion | VLOGO-14–VLOGO-16 |
+| 60–73 | Responsive sizing and screen-specific logo size guidance | VLOGO-14–VLOGO-16 |
+| 74–81 | Variant rules and reuse boundary | VLOGO-01–VLOGO-16 |
+| 82–103 | Acceptance criteria and implementation principle | VLOGO-01–VLOGO-16 (summary trace) |
+
+### Document 9 — Telegram Login
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–10 | Screen purpose, entry from Welcome and reuse of existing Telegram auth | TGLOGIN-01, TGLOGIN-19 |
+| 11–24 | Existing login background, static image and responsive crop | TGLOGIN-02–TGLOGIN-05 |
+| 25–36 | Dark visual system, restrained contrast and smartphone composition | TGLOGIN-06, TGLOGIN-24 |
+| 37–47 | Vertical logo/wordmark placement and asset reuse | TGLOGIN-07–TGLOGIN-08 |
+| 48–53 | Exact «Вход» heading, centered, white, semibold | TGLOGIN-09–TGLOGIN-10 |
+| 54–70 | Single Telegram CTA, exact label, blue, white paper-plane, centered grouping and adaptive size | TGLOGIN-11–TGLOGIN-15 |
+| 71–85 | Compact registration link and route | TGLOGIN-16–TGLOGIN-17 |
+| 86–105 | Welcome-to-login flow, existing auth, success boundary, registration and Back | TGLOGIN-18–TGLOGIN-23 |
+| 106–124 | Subtle animation and reduced-motion behavior; no decorative motion | TGLOGIN-24–TGLOGIN-26 |
+| 125–140 | Safe areas, smartphone adaptation, touch and accessibility | TGLOGIN-27–TGLOGIN-30 |
+| 141–152 | Loading/error/resume states and existing-flow constraints | TGLOGIN-19–TGLOGIN-23 |
+| 153–177 | Acceptance checklist and no extra login methods/fields | TGLOGIN-01–TGLOGIN-30 (summary trace) |
+| 178–183 | Implementation boundary | TGLOGIN-01–TGLOGIN-30 (scope guard) |
+
+### Document 10 — Welcome/Login
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–11 | Purpose, UI-over-background asset contract, no duplicated background decorations | WELCOME-01–WELCOME-04 |
+| 12–27 | Background asset, static/crop behavior and composition boundary | WELCOME-05–WELCOME-08 |
+| 28–40 | Dark palette, restrained style, smartphone composition | WELCOME-09–WELCOME-12 |
+| 41–52 | Logo/sign placement and shared asset | WELCOME-13–WELCOME-16 |
+| 53–61 | White centered YUBERA wordmark | WELCOME-17–WELCOME-19 |
+| 62–71 | Slogan/subtitle content, placement and style | WELCOME-20–WELCOME-22 |
+| 72–86 | Primary «Войти» CTA visual, icon, label and responsive dimensions | WELCOME-23–WELCOME-25 |
+| 87–100 | Secondary «Регистрация» CTA, visual hierarchy and route | WELCOME-26–WELCOME-28 |
+| 101–125 | Smartphone layout, positioning, safe areas and responsive constraints | WELCOME-09–WELCOME-28 |
+| 126–143 | Press feedback and reduced-motion behavior | WELCOME-23–WELCOME-28 |
+| 144–154 | CTA navigation and existing auth flow boundary | WELCOME-23–WELCOME-28 |
+| 155–165 | Accessibility, touch and performance requirements | WELCOME-09–WELCOME-28 |
+| 166–189 | Acceptance checklist | WELCOME-01–WELCOME-28 (summary trace) |
+| 190–195 | Implementation boundary | WELCOME-01–WELCOME-28 (scope guard) |
+
+### Document 13 — Splash Screen
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–10 | Splash purpose, reference-based composition and phone adaptation | SPLASH-01–SPLASH-03 |
+| 11–22 | Full-screen portrait composition, dark palette, anime/sakura atmosphere and no extra UI | SPLASH-04–SPLASH-06 |
+| 23–41 | Background characters, background crop, contrast layer and composition | SPLASH-07–SPLASH-09 |
+| 42–54 | Orange logo, centered white wordmark, separate UI elements and hierarchy | SPLASH-10–SPLASH-12 |
+| 55–65 | Circular spinner, smooth continuous rotation, no numeric percentage | SPLASH-13–SPLASH-15 |
+| 66–85 | Minimum 3-second display, readiness condition, no artificial delay beyond minimum, smooth exit and timing origin | SPLASH-16–SPLASH-18 |
+| 87–112 | Animated lower orange curves, moving light highlight, restrained base line, smooth frame-rate-independent animation | SPLASH-19–SPLASH-21 |
+| 114–129 | Performance, reduced motion, flicker, system bars and cutouts | SPLASH-04–SPLASH-22 |
+| 130–140 | Responsive portrait layout, proportional positions, safe margins and no clipping | SPLASH-04–SPLASH-22 |
+| 141–166 | Acceptance checklist and important boundary notes | SPLASH-01–SPLASH-22 (summary trace) |
+
+### Document 14 — My section and Global Color
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 4–8 | Purpose, shared visual principles and scope | MY-01–MY-50, COLOR-01–COLOR-25 (scope trace) |
+| 9–45 | Global color tokens: background, accent, text, borders, application-wide use | COLOR-01–COLOR-25 |
+| 46–57 | My screen structure, header, title and spacing | MY-01–MY-08 |
+| 58–69 | Favorite carousel placement, central 3D composition, nearby cards and restrained depth | MY-09–MY-16 |
+| 70–77 | Circular navigation and wraparound behavior | MY-17–MY-21 |
+| 78–86 | Animation, rapid gestures and Reduce Motion | MY-22–MY-27 |
+| 87–92 | Title click/navigation and stable ID contract | MY-28–MY-31 |
+| 93–106 | Card geometry, badges, title overlay, heart/remove action, side-card perspective | MY-32–MY-40 |
+| 107–112 | Position indicator behavior and limits | MY-41–MY-43 |
+| 113–139 | Watch Later, Subscriptions and History destination tiles and their content/actions | MY-44–MY-48 |
+| 140–149 | Shared tile surface, hierarchy, tap feedback | MY-44–MY-48 |
+| 150–157 | Shared bottom navigation, active My, reselect reset | MY-49–MY-50 |
+| 158–165 | Smartphone adaptation, safe areas, no clipping and scroll | MY-01–MY-50 |
+| 166–172 | Loading, error, empty, deletion-last-item and poster fallback states | MY-09–MY-48 |
+| 173–182 | Stable IDs, circular calculations, gesture priority, performance and animation completion | MY-17–MY-43 |
+| 183–192 | Explicit exclusions and design guardrails | MY-01–MY-50 (scope guard) |
+| 193–206 | Acceptance summary and shared color-system requirement | MY-01–MY-50, COLOR-01–COLOR-25 (summary trace) |
