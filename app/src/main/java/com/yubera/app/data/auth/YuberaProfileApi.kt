@@ -81,7 +81,8 @@ data class YuberaCommunityProfile(
     val following: Int = 0,
     val support: YuberaSupportStatus? = null,
     val xp: YuberaXpStatus? = null,
-    val stats: YuberaProfileStats? = null
+    val stats: YuberaProfileStats? = null,
+    val isFollowing: Boolean = false
 )
 
 @Serializable
@@ -98,6 +99,7 @@ data class YuberaCollectionSummary(
     val description: String = "",
     val cover_key: String? = null,
     val is_public: Int = 0,
+    val is_pinned: Int = 0,
     val title_count: Int = 0,
     val like_count: Int = 0,
     val liked: Boolean = false,
@@ -195,8 +197,12 @@ data class YuberaCommunityActionRequest(
     val title: String? = null,
     val description: String? = null,
     val coverKey: String? = null,
+    val customName: String? = null,
     val isPublic: Boolean? = null,
     val animeId: String? = null,
     val pinned: Boolean? = null,
-    val liked: Boolean? = null
+    val liked: Boolean? = null,
+    val customName: String? = null,
+    val avatarAnimeId: String? = null,
+    val avatarDataUrl: String? = null
 )
