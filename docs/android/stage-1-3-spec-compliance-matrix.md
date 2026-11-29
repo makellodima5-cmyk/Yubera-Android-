@@ -1,6 +1,6 @@
-# Stage 1–3: atomic specification compliance matrix
+# Stage 1–3: tracked specification compliance checks
 
-Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 451 table rows are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
+Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`. The original archive contains 2,818 source lines (2,353 non-empty lines), 367 headings and 1,534 bullet/numbered lines under the explicit counting rule documented below. The current matrix contains 1,097 tracked checks (not a one-row-per-original-requirement inventory); every source line still needs clause-level atomization and exact traceability before 100% acceptance. Code evidence is distinguished from visual/runtime evidence; audit remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -46,27 +46,13 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 
 The bullet/numbered-line count is a source coverage indicator, not an exact count of atomic requirements (some bullets contain several requirements and some paragraphs contain requirements). The original source text must be read and atomized section-by-section; this summary matrix cannot be used as a substitute.
 
-### Tracked-check distribution by original document
+### Current tracked-check status (2026-11-29)
 
-| # | Original document | Bullet/numbered source lines | Tracked checks (table rows) | PASS | NOT VERIFIED |
-|---:|---|---:|---:|---:|---:|
-| 1 | Profile | 314 | 61 | 59 | 2 |
-| 2 | Profile Edit | 58 | 42 | 40 | 2 |
-| 3 | Header Logo | 28 | 8 | 7 | 1 |
-| 4 | Title | 106 | 51 | 46 | 5 |
-| 5 | Catalog | 136 | 34 | 32 | 2 |
-| 6 | Home | 108 | 41 | 39 | 2 |
-| 7 | Registration | 81 | 14 | 14 | 0 |
-| 8 | Vertical Logo | 47 | 10 | 6 | 4 |
-| 9 | Telegram Login | 81 | 10 | 9 | 1 |
-| 10 | Welcome/Login | 75 | 26 | 24 | 2 |
-| 11 | News | 223 | 61 | 59 | 2 |
-| 12 | Filter Overlay | 61 | 29 | 28 | 1 |
-| 13 | Splash | 62 | 18 | 16 | 2 |
-| 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **451** | **423** | **28** |
+| Total tracked checks | PASS | PARTIAL | NOT VERIFIED | FAIL | BLOCKED |
+|---:|---:|---:|---:|---:|---:|
+| 1,097 | 1,023 | 4 | 70 | 0 | 0 |
 
-This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
+The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 70 NOT VERIFIED checks include visual, viewport/font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 4 PARTIAL checks identify implementation or proof gaps still actionable without physical-phone QA. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
