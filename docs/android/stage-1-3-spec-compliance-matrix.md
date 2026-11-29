@@ -1791,3 +1791,8 @@ Player contract note: Android intentionally embeds the website player through We
 ## My section header correction (2026-11-29)
 
 Code review found the My header logo was positioned in a weighted Row beside the notification control, so it was not horizontally centered as required. Replaced that header with a Box: the horizontal logo is aligned Center and the notification action is aligned CenterEnd. The unread indicator remains conditional. CI is required to validate this change.
+
+
+## Audit accounting correction — current register totals (2026-11-29)
+
+The older correction note above contains stale supplemental totals. Recounting requirement-ID rows directly from this file gives **633 supplemental criteria: 584 PASS, 5 PARTIAL, 44 NOT VERIFIED, 0 FAIL, 0 BLOCKED**. The 451-check tracked summary table remains a distinct subset (**423 PASS, 28 NOT VERIFIED**) and must not be added to the 633 supplemental register. These counts are source/code audit evidence only; deferred visual, physical-device and external-contract checks remain open. This correction is accounting-only and does not increase implementation coverage.
