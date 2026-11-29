@@ -176,8 +176,8 @@ fun CatalogScreen(
                 contentAlignment = Alignment.TopEnd,
                 transitionSpec = {
                     if (motionAllowed) {
-                        (fadeIn(tween(180)) + scaleIn(initialScale = .92f, animationSpec = tween(180))) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(targetScale = .92f, animationSpec = tween(120)))
+                        (fadeIn(tween(180)) + scaleIn(initialScale = .92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f), animationSpec = tween(180))) togetherWith
+                            (fadeOut(tween(120)) + scaleOut(targetScale = .92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f), animationSpec = tween(120)))
                     } else EnterTransition.None togetherWith ExitTransition.None
                 },
                 label = "catalog-filter-panel"
