@@ -49,6 +49,9 @@ jobs:
           sdkmanager --list_installed | grep "platforms;android-37.0"
           test -d "$ANDROID_HOME/platforms/android-37.0"
 
+      - name: Inventory hardcoded color literals outside the centralized theme
+        run: bash scripts/audit-hardcoded-colors.sh
+
       - name: Build debug and release APKs and run unit tests
         run: |
           chmod +x ./gradlew
