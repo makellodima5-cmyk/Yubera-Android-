@@ -1041,3 +1041,112 @@ Source documents `YUBERA_logo_header_spec.txt`, `YUBERA_Logo_Vertical_TZ.txt` an
 - Splash: 22 criteria; PASS 20; NOT VERIFIED 2.
 - Code-level asset usage, sizing/contain behavior, minimum splash duration, readiness gating, transition, spinner, wave motion and reduced-motion behavior are verified.
 - Artwork content, exact visual composition, viewport crop and on-device performance remain deferred visual/device acceptance.
+
+
+## Atomic re-check — Catalog and Filter Overlay specifications (documents 5 and 12)
+
+Original `ТЗ_Каталог_Yubera.txt` and `YUBERA_ТЗ_Панель_фильтров.txt` were read directly from `Архив 2.zip`. Android source was inspected in `CatalogScreen.kt`, `CatalogViewModel.kt`, `CatalogSortOrder.kt`, `CatalogPaginationPolicy.kt` and existing tests.
+
+### Catalog
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| CAT-01 | No background banners/illustrations/decorative catalog background | CatalogScreen standard theme background | PASS |
+| CAT-02 | Uses common dark graphite/near-black theme | Yubera theme | PASS |
+| CAT-03 | Muted secondary text and orange accents | Theme tokens | PASS |
+| CAT-04 | Catalog header reuses horizontal YUBERA logo | YuberaLogo | PASS |
+| CAT-05 | Notification bell at right opens notification route | CatalogScreen callback | PASS |
+| CAT-06 | Two poster cards per smartphone row | GridCells.Fixed(2) | PASS |
+| CAT-07 | Symmetric side padding and consistent column gap | LazyVerticalGrid padding/spacing | PASS |
+| CAT-08 | Vertical row spacing prevents card/title overlap | Grid verticalArrangement | PASS |
+| CAT-09 | Poster is portrait and not stretched | PosterCard aspectRatio .68 + ContentScale.Crop | PASS |
+| CAT-10 | Poster width derives from available grid width | GridCells.Fixed(2) | PASS |
+| CAT-11 | Poster title and metadata are below image, not overlaid | PosterCard | PASS |
+| CAT-12 | Poster rating badge is top-left, data-derived, star and number | PosterCard | PASS |
+| CAT-13 | Age rating badge is top-right and hidden if blank/missing | PosterCard | PASS |
+| CAT-14 | No title/type/year/episode count inside poster | PosterCard | PASS |
+| CAT-15 | Title uses light text and max two lines with ellipsis | PosterCard | PASS |
+| CAT-16 | Metadata contains available type, year and episode count only | catalogCardMetadata | PASS |
+| CAT-17 | Metadata separators are compact and missing values omitted | catalogCardMetadata tests | PASS |
+| CAT-18 | Cards share approved size/proportion with Home Popular/New | shared width policy | PASS |
+| CAT-19 | Announcements use separate horizontal layout | HomeScreen announcement card | PASS |
+| CAT-20 | Catalog contains exactly 50 items per page except last | CatalogPaginationPolicy | PASS |
+| CAT-21 | Catalog preserves API/source order by default | CatalogSortOrder.CATALOG policy | PASS |
+| CAT-22 | No unrequested sort UI is added | CatalogScreen after fix | PASS |
+| CAT-23 | Pagination compactly displays current and nearby pages/ellipsis | PaginationNumbers | PASS |
+| CAT-24 | Previous/next controls are bounded | CatalogScreen | PASS |
+| CAT-25 | Page-number selection is bounded to existing pages | PaginationNumbers | PASS |
+| CAT-26 | No nonexistent pages are shown | actualPageCount | PASS |
+| CAT-27 | Last page can contain fewer than 50 titles | catalogPageItems | PASS |
+| CAT-28 | Search is local to the loaded catalog; no external title results | CatalogViewModel | PASS |
+| CAT-29 | Search uses existing variants and priority policy, not new remote search | filterForCatalog/searchPriority | PASS |
+| CAT-30 | Search is in upper catalog area and filter button in same row | CatalogScreen | PASS |
+| CAT-31 | Whole poster/title card is clickable | PosterCard | PASS |
+| CAT-32 | Card click passes exact selected catalog item to detail route | PosterCard callback | PASS |
+| CAT-33 | Returning from title retains current catalog page and grid position | Nav state + rememberLazyGridState | PASS |
+| CAT-34 | Catalog tab reselect resets query, filters, page and scroll to start | resetKey + resetCatalog | PASS |
+| CAT-35 | Loading state is distinct from empty results | CatalogScreen | PASS |
+| CAT-36 | Empty search state says no results | CatalogScreen | PASS |
+| CAT-37 | Catalog error state and refresh retry exist | CatalogViewModel/Screen | PASS |
+| CAT-38 | Posters lazy load with placeholder/error fallback | Coil PosterCard | PASS |
+| CAT-39 | Responsive clipping/font-scale at supported smartphone sizes validated | Source only | NOT VERIFIED |
+| CAT-40 | Exact poster proportions, card spacing and visual reference validated | Source only | NOT VERIFIED |
+
+### Filter overlay
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| FLT-01 | Filter button is placed at right of search row | CatalogScreen | PASS |
+| FLT-02 | Overlay opens above grid, does not shift or resize grid/cards | Box overlay | PASS |
+| FLT-03 | Search row remains visible and is not covered | Overlay in grid area below search | PASS |
+| FLT-04 | Overlay is top-right aligned/fixed while grid scrolls behind | Box alignment | PASS |
+| FLT-05 | Grid behind overlay can be dimmed without geometry change | Dim scrim | PASS |
+| FLT-06 | Panel has compact rounded dark surface, border and elevation | FilterPanel Surface | PASS |
+| FLT-07 | Header includes filter icon/title and close X | FilterPanel | PASS |
+| FLT-08 | Panel adapts width and scrolls controls at compact height | widthIn/max height/verticalScroll | PASS |
+| FLT-09 | Filter toggle has pressed/open visual state and glow | CatalogFilterToggle | PASS |
+| FLT-10 | Open panel enters with fade/scale without layout shift | AnimatedContent overlay | PASS |
+| FLT-11 | Panel scale transition originates from top-right filter button area | TransformOrigin(1,0) added | PASS |
+| FLT-12 | Open/close animation is a true morph/shape expansion from button | Fade+scale only; no shared morph | PARTIAL |
+| FLT-13 | Reduce Motion disables panel enter/exit transition | rememberSystemAnimationsEnabled | PASS |
+| FLT-14 | Close X closes panel | FilterPanel onClose | PASS |
+| FLT-15 | Tapping filter toggle again closes panel | CatalogScreen panel state | PASS |
+| FLT-16 | Close preserves unapplied draft filters | Draft filters in ViewModel | PASS |
+| FLT-17 | Pagination automatically closes panel | Page callbacks set panel=false | PASS |
+| FLT-18 | Panel remains closed after page change/return | State reset on pagination | PASS |
+| FLT-19 | Status dropdown uses actual catalog statuses and default None | SelectFilter | PASS |
+| FLT-20 | Type dropdown uses actual supported kinds and default None | SelectFilter | PASS |
+| FLT-21 | Genres support multiple selections | GenreFilter Checkbox | PASS |
+| FLT-22 | Selected genres shown compactly as count | GenreFilter label | PASS |
+| FLT-23 | Age dropdown uses actual catalog age categories and default None | SelectFilter | PASS |
+| FLT-24 | Year-from and year-to inputs are separate fields | FilterPanel | PASS |
+| FLT-25 | Year inputs accept numeric values only | Digit filtering | PASS |
+| FLT-26 | Year range validates allowed bounds | CatalogFilters.validate | PASS |
+| FLT-27 | Year range validates lower <= upper | CatalogFilters.validate | PASS |
+| FLT-28 | Year errors display inline | FilterPanel | PASS |
+| FLT-29 | Minimum rating slider range is 0.0–10.0 | Slider | PASS |
+| FLT-30 | Minimum rating step is 0.5 and current value shown | 19 steps/label | PASS |
+| FLT-31 | 0.0 minimum rating leaves results unrestricted | filterForCatalog | PASS |
+| FLT-32 | Reset clears both draft and applied filters | resetDraft/resetFilters | PASS |
+| FLT-33 | Reset stays in panel and does not trigger network search | Callback and local state | PASS |
+| FLT-34 | Reset button remains safe when already reset | Policy | PASS |
+| FLT-35 | Apply validates year fields before applying | FilterPanel + validate | PASS |
+| FLT-36 | Apply persists draft values as applied filters | ViewModel.applyFilters | PASS |
+| FLT-37 | Apply returns to page 1 and scroll top | CatalogScreen callback | PASS |
+| FLT-38 | Apply closes overlay after valid application | Callback | PASS |
+| FLT-39 | Invalid values keep panel open and show inline errors | Apply validation | PASS |
+| FLT-40 | Dropdown menus are compact, bounded and not full-screen | DropdownMenu maxHeight | PASS |
+| FLT-41 | Only one dropdown can be open at a time | expandedFilter single state | PASS |
+| FLT-42 | Dropdown selection and outside dismissal close menu, not panel | DropdownMenu | PASS |
+| FLT-43 | Genre menu has explicit Done action and retains multiple choices | GenreFilter | PASS |
+| FLT-44 | Touch targets and visual control states are accessibility-appropriate | Source only | NOT VERIFIED |
+| FLT-45 | Overlay viewport clipping, safe areas and exact visual reference validated | Source only | NOT VERIFIED |
+| FLT-46 | Compact phone/large-font panel layout validated | Source only | NOT VERIFIED |
+
+### Atomization results
+
+- Catalog: 40 criteria; PASS 38; NOT VERIFIED 2.
+- Filter overlay: 46 criteria; PASS 42; PARTIAL 1; NOT VERIFIED 3.
+- **Confirmed mismatch corrected:** Catalog had visible sort chips for Rating, Year and Title, which are not requested in the original catalog or filter-overlay specifications. Removed those controls; default catalog order remains API/source order. Existing sort-policy tests remain, but no user-facing sort controls are present.
+- Filter panel expansion is now anchored to its top-right corner (the filter button side) instead of center-scaling. This improves origin alignment, but is still a fade/scale transition rather than the full button-to-panel morph requested by the filter specification; this remains PARTIAL.
+- Device/screenshot acceptance remains deferred.
