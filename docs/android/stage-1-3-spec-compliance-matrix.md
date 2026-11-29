@@ -374,6 +374,23 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | No additional fields/providers | Auth screen code | PASS | Only two actions. |
 | Static background / subtle button press only | `WelcomeScreen` and button state | PASS | Background itself does not animate. |
 | Small-phone clipping/visual similarity | Source only | NOT VERIFIED | No screenshot QA. |
+| Welcome screen has static background, vertical logo, and exact slogan | `WelcomeScreen` | PASS | Uses shared background/logo; slogan source inspected. |
+| Welcome Login and Register actions are equal-width, primary/secondary, and full-width in content | `WelcomeButton` | PASS | 58dp buttons, primary orange and secondary outline. |
+| Welcome screen has no additional fields or providers | `WelcomeScreen` | PASS | Only Login and Registration. |
+| Welcome buttons use subtle press feedback, no background animation | `WelcomeScreen`, `YuberaPressMotion` | PASS | Background static; press scale follows Reduce Motion. |
+| Sign-in screen has static background, vertical logo, and heading | `AuthSignInScreen` | PASS | Shared resources. |
+| Telegram sign-in button is full-width, blue, and contains white plane icon | `TelegramActionButton`, `TelegramPlane` | PASS | Button style and icon source. |
+| Registration link appears below CTA and routes to Register | `AuthSignInScreen`, `AuthNavHost` | PASS | Correct route. |
+| Back arrow returns to Welcome | `AuthNavHost` | PASS | Pop navigation. |
+| Registration screen has static background, vertical logo, and heading | `RegistrationScreen` | PASS | Shared resources. |
+| Registration CTA is full-width Telegram-blue and has white plane icon | `TelegramActionButton`, `TelegramPlane` | PASS | Shared CTA. |
+| “Или войти” link below CTA routes to Telegram sign-in | `RegistrationScreen`, `AuthNavHost` | PASS | Correct route. |
+| No email/password, extra social, or consent form is added in test flow | Auth screen code | PASS | User-directed test flow has no consent UI or extra inputs. |
+| External OAuth CTA disables repeat launch while intent is in flight | `AuthSignInScreen`, `RegistrationScreen` | PASS | `launching` state disables button. |
+| OAuth cancellation/return restores retry action | Lifecycle observer | PASS | `ON_RESUME` resets `launching`. |
+| Browser/app launch failure restores retry action | `runCatching` | PASS | Failure resets state. |
+| Welcome/Login/Registration compact-height content is scrollable | `BoxWithConstraints`, `verticalScroll` | PASS | Adaptive scroll added to all three screens. |
+| Auth visual spacing and touch-target appearance across screen sizes | Source only | NOT VERIFIED | Screenshot/reference acceptance deferred. |
 
 ## 11. News
 
