@@ -63,24 +63,46 @@ class KodikRepositoryTest {
     }
 
     @Test
-    fun rejectsNonNumericAnimeIdsBeforeNetworkCall() = runTest {
+    fun acceptsWorldArtCinemaCatalogIdsAndPassesThemToTheWebsiteApi() = runTest {
         val api = FakeKodikApi(KodikResponseDto())
-        var failed = false
+
+        RemoteKodikRepository(api).getSources("wa-cinema-73880")
+
+        assertTrue(api.called)
+        assertEquals("wa-cinema-73880", api.requestedAnimeId)
+    }
+
+    @Test
+    fun rejectsMalformedAndZeroAnimeIdsBeforeNetworkCall() = runTest {
+        val malformedApi = FakeKodikApi(KodikResponseDto())
+        var malformedFailed = false
         try {
-            RemoteKodikRepository(api).getSources("../123")
+            RemoteKodikRepository(malformedApi).getSources("../123")
         } catch (_: IllegalArgumentException) {
-            failed = true
+            malformedFailed = true
         }
-        assertTrue(failed)
-        assertFalse(api.called)
+        assertTrue(malformedFailed)
+        assertFalse(malformedApi.called)
+
+        val zeroApi = FakeKodikApi(KodikResponseDto())
+        var zeroFailed = false
+        try {
+            RemoteKodikRepository(zeroApi).getSources("wa-cinema-0")
+        } catch (_: IllegalArgumentException) {
+            zeroFailed = true
+        }
+        assertTrue(zeroFailed)
+        assertFalse(zeroApi.called)
     }
 
     private class FakeKodikApi(
         private val response: KodikResponseDto
     ) : KodikApi {
         var called = false
+        var requestedAnimeId: String? = null
         override suspend fun getSources(animeId: String): KodikResponseDto {
             called = true
+            requestedAnimeId = animeId
             return response
         }
     }
