@@ -23,6 +23,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.InputStream
+import java.io.ByteArrayOutputStream
 
 data class ProfileEditState(
     val profile: YuberaCommunityProfile? = null,
@@ -101,8 +103,7 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         var cropped: Bitmap? = null
         var resized: Bitmap? = null
         try {
-            val raw = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@withContext null
-            if (raw.size > 2 * 1024 * 1024) return@withContext null
+            val raw = context.contentResolver.openInputStream(uri)?.use(::readAvatarInputBounded) ?: return@withContext null
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(raw, 0, raw.size, bounds)
             var sampleSize = 1
