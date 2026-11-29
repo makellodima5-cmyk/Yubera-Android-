@@ -465,6 +465,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Related title opens catalog detail only when linked ID is available | `NewsDetailScreen`, `AppNavHost` | PASS | Otherwise displays non-actionable title text. |
 | External publication links are normalized, HTTPS-validated, credential/port checked, and opened safely | `RemoteNewsRepository`, `NewsDetailScreen`, tests | PASS | Explicit chooser action. |
 | Bookmark screen sorts by saved time and removes item immediately after delete | `NewsDao.observeBookmarked`, `NewsScreen` | PASS | DAO order savedAt descending; Flow refresh. |
+| Bookmark add/remove state updates optimistically and pending removal overrides persisted IDs | `NewsViewModel.resolveBookmarkedIds`, `NewsDetailViewModelTest` | PASS | Policy test covers add, removal and mixed overrides; pending state is keyed by ID and desired boolean. |
 | Empty bookmarks show explanatory state and route back to news | `NewsBookmarksScreen` | PASS | Back action to feed. |
 | News states include loading, cache, error, empty feed/category/search/bookmarks, unavailable article, no image/video | `NewsScreen`, `NewsDetailScreen` | PASS | Code paths inspected. |
 | Feed context (query/category/scroll) is preserved across article/bookmark routes | Shared NewsViewModel and navigation back stack | PASS | State scoped to News navigation graph; scroll remembered. |
