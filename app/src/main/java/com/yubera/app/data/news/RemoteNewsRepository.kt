@@ -87,7 +87,7 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
 }
 
 internal fun extractNewsVideoUrls(raw: String): List<String> {
-    val regex = Regex("""(?i)(https?://(?:www\\.)?(?:youtube\\.com/(?:watch\\?v=[^\\s&<>]+|embed/[^\\s?<>]+|shorts/[^\\s?<>]+)|youtu\\.be/[^\\s?<>]+))""")
+    val regex = Regex("""(?i)(https?://(?:www\.)?(?:youtube\.com/(?:watch\?v=[^\s&<>]+|embed/[^\s?<>]+|shorts/[^\s?<>]+)|youtu\.be/[^\s?<>]+))""")
     return regex.findAll(raw)
         .map { it.groupValues[1].replace("http://", "https://").trimEnd('.', ',', ')', ']') }
         .mapNotNull { url -> newsYoutubeVideoId(url)?.let { id -> "https://www.youtube.com/watch?v=$id" } }
