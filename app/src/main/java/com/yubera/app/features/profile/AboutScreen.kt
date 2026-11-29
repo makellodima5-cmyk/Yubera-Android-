@@ -3,11 +3,11 @@ package com.yubera.app.features.profile
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,11 +16,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,19 +63,38 @@ fun AboutScreen(
 ) {
     val context = LocalContext.current
     val update by viewModel.appUpdate.collectAsState()
-    val updateStatus = when (val result = update.checkResult) {
-        AppUpdateCheckResult.UpToDate -> "У вас установлена последняя версия"
-        is AppUpdateCheckResult.Available -> "Доступно обновление ${result.update.versionName}"
-        is AppUpdateCheckResult.Failed -> "Не удалось проверить обновления. Повторите попытку."
-        null -> null
+    val downloadState = update.downloadWorkInfo?.state
+    val isDownloading = downloadState == WorkInfo.State.ENQUEUED ||
+        downloadState == WorkInfo.State.RUNNING ||
+        downloadState == WorkInfo.State.BLOCKED
+    val updateReadyToInstall = downloadState == WorkInfo.State.SUCCEEDED
+    val updateStatus = when {
+        update.isChecking -> "Проверяем наличие обновлений…"
+        isDownloading -> "Скачиваем обновление…"
+        updateReadyToInstall -> "Обновление загружено и готово к установке."
+        else -> when (val result = update.checkResult) {
+            AppUpdateCheckResult.UpToDate -> "У вас установлена последняя версия"
+            is AppUpdateCheckResult.Available -> "Доступно обновление ${result.update.versionName}"
+            is AppUpdateCheckResult.Failed -> "Не удалось проверить обновления. Повторите попытку."
+            null -> null
+        }
     }
-    val updateReadyToInstall = update.downloadWorkInfo?.state == WorkInfo.State.SUCCEEDED
+    val updateButtonLabel = when {
+        update.isChecking -> "Проверка"
+        isDownloading -> "Скачивание"
+        updateReadyToInstall -> "Установить"
+        update.availableUpdate != null -> if (downloadState == WorkInfo.State.FAILED) "Повторить" else "Скачать"
+        else -> "Проверить"
+    }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             YuberaLogo(width = 126.dp)
         }
         Row(
@@ -80,97 +107,171 @@ fun AboutScreen(
                 onClick = onBack,
                 modifier = Modifier.yuberaPressScale(backInteraction),
                 interactionSource = backInteraction
-            ) { Text("‹", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall) }
-            Text("О проекте", color = YuberaOnBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            ) {
+                Text("‹", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall)
+            }
+            Text(
+                "О проекте",
+                color = YuberaOnBackground,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
         }
         Image(
             painter = painterResource(R.drawable.yubera_about_project_banner),
-            contentDescription = null,
+            contentDescription = "YUBERA — Твоя платформа для мира аниме",
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(164.dp).clip(RoundedCornerShape(18.dp)),
             contentScale = ContentScale.Crop
         )
-        AboutCard(title = "Что такое YUBERA?") {
+        AboutCard(
+            title = "Что такое YUBERA?",
+            icon = { Icon(Icons.Default.Info, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(20.dp)) }
+        ) {
             Text(
                 "YUBERA — это единая платформа для всех, кто любит аниме. Здесь ты можешь находить и отслеживать тайтлы, создавать собственные подборки, делиться ими с сообществом, читать новости и быть в курсе новых релизов.",
                 color = YuberaMuted,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-        AboutCard(title = "Версия приложения") {
-            Text("Версия ${BuildConfig.VERSION_NAME}", color = YuberaOnBackground, fontWeight = FontWeight.SemiBold)
-            updateStatus?.let { Text(it, color = YuberaMuted, style = MaterialTheme.typography.bodySmall) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        AboutCard(
+            title = "Версия приложения",
+            icon = { Icon(Icons.Default.Layers, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(20.dp)) }
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        "Версия ${BuildConfig.VERSION_NAME}",
+                        color = YuberaOnBackground,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    updateStatus?.let {
+                        Text(it, color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (update.isMandatory) {
+                        Text(
+                            "Обновление обязательно",
+                            color = YuberaPrimary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 Button(
                     onClick = {
                         when {
-                            updateReadyToInstall -> viewModel.createInstallIntent()?.let(context::startActivity)
+                            updateReadyToInstall -> {
+                                val installIntent = viewModel.createInstallIntent()
+                                if (installIntent != null) context.startActivity(installIntent)
+                                else Toast.makeText(context, "Не удалось подготовить установку. Повторите проверку.", Toast.LENGTH_SHORT).show()
+                            }
                             update.availableUpdate != null -> viewModel.downloadUpdate()
                             else -> viewModel.checkForUpdates()
                         }
                     },
-                    enabled = !update.isChecking && (update.availableUpdate == null || updateReadyToInstall || update.downloadWorkInfo?.state != WorkInfo.State.RUNNING),
+                    enabled = !update.isChecking && !isDownloading,
                     colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary),
-                    modifier = Modifier.weight(1f)
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 10.dp)
                 ) {
-                    if (update.isChecking || update.downloadWorkInfo?.state == WorkInfo.State.RUNNING) {
+                    if (update.isChecking || isDownloading) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = YuberaOnBackground)
                     } else {
-                        Text(
-                            when {
-                                updateReadyToInstall -> "Установить"
-                                update.availableUpdate != null -> "Скачать обновление"
-                                else -> "Проверить обновления"
-                            }
+                        Icon(
+                            if (updateReadyToInstall) Icons.Default.Layers else Icons.Default.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
                         )
+                        Text(updateButtonLabel, modifier = Modifier.padding(start = 6.dp), maxLines = 1)
                     }
-                }
-                if (update.availableUpdate != null && !updateReadyToInstall && update.downloadWorkInfo?.state == WorkInfo.State.FAILED) {
-                    TextButton(onClick = viewModel::downloadUpdate) { Text("Повторить") }
                 }
             }
         }
-        AboutCard(title = "Полезные ссылки") {
-            AboutExternalLink("Наш Telegram", "Новости, анонсы и обновления", "https://t.me/yuberanime_news")
-            AboutExternalLink("Telegram-сообщество", "Общение и сообщество", "https://t.me/Yubera_fandom")
+        AboutCard(
+            title = "Полезные ссылки",
+            icon = { Icon(Icons.Default.Link, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(20.dp)) }
+        ) {
+            AboutExternalLink(
+                title = "Наш Telegram",
+                subtitle = "Новости, анонсы и обновления",
+                url = "https://t.me/yuberanime_news",
+                icon = { Icon(Icons.Default.Send, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(20.dp)) }
+            )
+            AboutExternalLink(
+                title = "Telegram-сообщество",
+                subtitle = "Общение и сообщество",
+                url = "https://t.me/Yubera_fandom",
+                icon = { Icon(Icons.Default.Group, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(20.dp)) }
+            )
         }
     }
 }
 
 @Composable
-private fun AboutCard(title: String, content: @Composable () -> Unit) {
+private fun AboutCard(
+    title: String,
+    icon: @Composable () -> Unit,
+    content: @Composable () -> Unit
+) {
     Card(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = YuberaSurface)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, color = YuberaOnBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                icon()
+                Text(
+                    title,
+                    color = YuberaOnBackground,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             content()
         }
     }
 }
 
 @Composable
-private fun AboutExternalLink(title: String, subtitle: String, url: String) {
+private fun AboutExternalLink(
+    title: String,
+    subtitle: String,
+    url: String,
+    icon: @Composable () -> Unit
+) {
     val context = LocalContext.current
     val interaction = rememberYuberaPressInteractionSource()
     TextButton(
         onClick = {
             val uri = Uri.parse(url)
-            try {
+            runCatching {
                 context.startActivity(Intent(Intent.ACTION_VIEW, uri).setPackage("org.telegram.messenger"))
-            } catch (_: ActivityNotFoundException) {
+            }.recoverCatching {
                 context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-            } catch (_: SecurityException) {
-                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            }.onFailure {
+                Toast.makeText(context, "Не удалось открыть ссылку. Проверьте доступные приложения.", Toast.LENGTH_SHORT).show()
             }
         },
         modifier = Modifier.fillMaxWidth().yuberaPressScale(interaction),
-        interactionSource = interaction
+        interactionSource = interaction,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 8.dp)
     ) {
-        Column(Modifier.fillMaxWidth()) {
-            Text(title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            icon()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold)
+                Text(subtitle, color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }
