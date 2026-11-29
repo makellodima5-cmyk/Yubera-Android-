@@ -7,6 +7,7 @@ import com.yubera.app.core.database.entity.NewsBookmarkEntity
 import com.yubera.app.core.news.NewsCategory
 import com.yubera.app.core.news.NewsRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -23,12 +24,28 @@ class RemoteNewsRepository @Inject constructor(private val api: ShikimoriNewsApi
  override fun observeNewsArticle(articleId: Long): Flow<NewsArticleEntity?> = newsDao.observeAll().map { it.firstOrNull { row -> row.id == articleId } }
  override suspend fun setBookmarked(articleId: Long, bookmarked: Boolean) = withContext(Dispatchers.IO) {
   if (bookmarked) {
-   // Do not create an offline bookmark that only contains a feed teaser.
-   val cached = newsDao.getById(articleId)
-   if (cached?.bodyText.isNullOrBlank()) refreshArticle(articleId)
-   val saved = newsDao.getById(articleId)
-   require(!saved?.bodyText.isNullOrBlank()) { "Не удалось сохранить полный текст публикации для офлайн-чтения." }
+   // Persist the bookmark using the local feed/cache row immediately; full article is best-effort.
+   val cached = newsDao.getById(articleId) ?: run {
+    try {
+     refreshArticle(articleId)
+    } catch (cancelled: CancellationException) {
+     throw cancelled
+    } catch (_: Exception) {
+     // A network failure must not prevent saving a bookmark when local article metadata exists.
+    }
+    newsDao.getById(articleId)
+   }
+   requireNotNull(cached) { "Публикация недоступна для сохранения." }
    bookmarkDao.save(NewsBookmarkEntity(articleId, System.currentTimeMillis()))
+   if (cached.bodyText.isNullOrBlank()) {
+    try {
+     refreshArticle(articleId)
+    } catch (cancelled: CancellationException) {
+     throw cancelled
+    } catch (_: Exception) {
+     // Keep the saved teaser so the bookmarked publication can still be opened offline.
+    }
+   }
   } else {
    bookmarkDao.remove(articleId)
    newsDao.deleteIfNotInFeedOrBookmarked(articleId)
