@@ -73,6 +73,43 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Offline/error/loading/empty states | `ProfileScreen.kt`, `ProfileViewModel.kt` | PASS | Cache-first state, retry and empty/error presentation implemented; runtime network matrix deferred. |
 | Cached community profile is isolated per account and cleared on account switch/logout | `SettingsViewModel`, `ProfileAccountScopePolicy`, `ProfileAccountScopePolicyTest` | PASS | Prevents stale previous-account profile data from remaining visible when the current account has no cache or refresh fails. |
 | No admin panel/links/buttons on profile page | `ProfileScreen.kt` and profile route | PASS | Profile itself has no admin panel; admin frame editing is separately entitlement-gated. |
+| Avatar is circular and selected frame overlays without replacing avatar image | `ProfileScreen.kt` avatar Box/Image/Frame | PASS | Avatar is 78dp circle inside 92dp frame layer. |
+| Telegram photo/avatar fallback is shown when no image exists | `ProfileScreen.kt` | PASS | Account avatar data, URL, photo URL fallbacks then AccountCircle. |
+| Profile name prefers custom name/display name/account name fallback | `ProfileScreen.kt` | PASS | Uses customName, displayName, Telegram user name, then fallback. |
+| Username is optional and displayed only when available | `ProfileScreen.kt` | PASS | Blank username omitted. |
+| PLUS text badge is shown only for active Plus and has no crown | `ProfileScreen.kt` | PASS | `profile.isPlus` controls text badge. |
+| Bio block is omitted when empty and compact when present | `ProfileScreen.kt` | PASS | Blank bio creates no block. |
+| Long bio preview is capped and opens full text | `ProfileScreen.kt` | PASS | Three-line preview; overflow triggers bottom sheet. |
+| Full bio remains scrollable and can close via swipe/outside/system Back | Material3 `ModalBottomSheet` | PASS | Framework dismissal behavior; physical gesture QA deferred. |
+| Edit-profile control has a sufficient accessible touch target | `ProfileScreen.kt` | PASS | IconButton is 44dp. |
+| Level title is sourced from current API status, not invented | `YuberaXpStatus`, `ProfileLevelSupportCard` | PASS | Displays API title or explicit unavailable state. |
+| Support block displays only support title and no financial amounts/history | `ProfileLevelSupportCard` | PASS | `supportTitle` only. |
+| XP bar is present and animates short updates | `ProfileLevelSupportCard` | PASS | 280ms animation; progress API scale separately NOT VERIFIED. |
+| Maximum level shows maximum-level state instead of next-level remaining XP | `ProfileLevelSupportCard` | PASS | Branch on `xp.nextLevel == null`. |
+| Collection count includes public and private collections | `profileCounterSummary`, tests | PASS | Counts all supplied collections. |
+| Title counter sums per-collection entries including duplicates across collections | `profileCounterSummary`, tests | PASS | Uses `max(animeIds.size,title_count)` per collection; API count semantics not independently live-verified. |
+| Likes counter excludes private collections and sums public likes | `profileCounterSummary`, tests | PASS | Private likes excluded. |
+| Collection card cover is selected only from anime IDs in that collection | `chooseCollectionCover` | PASS | Candidate filter intersects collection IDs and catalog. |
+| Collection cover selection is local and does not create a server request | `chooseCollectionCoverId`, SharedPreferences | PASS | Only local preferences; no API call. |
+| Empty collection or unavailable poster shows themed placeholder | `ProfileCollectionPoster`, `ProfileScreen` | PASS | Poster fallback used when URL missing/loading/error. |
+| Collection cards show title, privacy label, and like count | `ProfileScreen.kt` | PASS | Source inspected. |
+| Collection card opens its own detail route by ID | `ProfileScreen.kt`, `AppNavHost.kt` | PASS | Click callback uses collection ID. |
+| Friends, Legal, and About are compact destination cards and routes | `ProfileScreen.kt`, `AppNavHost.kt` | PASS | Internal page details are outside this original profile TЗ. |
+| About row uses installed app version, not example text | `BuildConfig.VERSION_NAME` | PASS | Version source inspected. |
+| Profile tab is active and uses shared bottom navigation | `AppNavHost.kt` | PASS | Shared nav component, active route. |
+| Profile reset restores initial scroll on tab reselect | `AppNavHost.kt`, `ProfileScreen.kt` | PASS | Reset nonce scrolls to top. |
+| Profile refreshes after returning from child route and after successful edit | `ProfileScreen.kt` lifecycle observer, `AppNavHost.kt` | PASS | Refresh on resume and parent callback. |
+| Cached profile survives offline refresh failure for same account | `SettingsViewModel` | PASS | Cache-first profile state remains visible. |
+| Profile cache is isolated when active account changes | `SettingsViewModel`, `ProfileAccountScopePolicyTest` | PASS | Old community profile is cleared before reading new account cache. |
+| Loading state does not display zero counters as final data | `ProfileScreen.kt` | PASS | Profile skeleton and `—` states while data is absent. |
+| No-description state creates no empty bio block | `ProfileScreen.kt` | PASS | Blank bio omitted. |
+| No-collection state shows compact empty message | `ProfileScreen.kt` | PASS | Empty state text. |
+| Offline state preserves cache and does not clear selected covers | `SettingsViewModel`, SharedPreferences | PASS | Cache and cover preferences remain local. |
+| Profile refresh error has retry affordance | `ProfileScreen.kt`, `SettingsViewModel` | PASS | Retry button/text action. |
+| Profile press/transition motion follows system reduced-motion setting | `YuberaPressMotion.kt`, `rememberSystemAnimationsEnabled` | PASS | Reactive observer and snap path. |
+| Profile content uses vertical scroll with only local horizontal carousels | `ProfileScreen.kt` | PASS | Main page is vertical; collection strip horizontal. |
+| Text/icon semantics are available and color is not the sole Plus/privacy cue | `ProfileScreen.kt` | PASS | PLUS text and public/private icon+label; source evidence. |
+| Small-screen and large-text layout remains unclipped | Compose layout source | NOT VERIFIED | Requires visual/layout tests across screen widths and font scales; physical QA deferred. |
 | Mobile no clipping/no whole-page horizontal scroll | Compose scroll/layout source | NOT VERIFIED | Requires visual tests across device widths; phone QA deferred. |
 
 ## 2. Profile edit
