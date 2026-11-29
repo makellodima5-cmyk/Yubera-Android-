@@ -172,6 +172,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
 }
 @Composable private fun RegistrationLink(onClick:()->Unit,modifier:Modifier=Modifier,prefix:String="Или ",linkText:String="зарегистрироваться") {
     val interaction=remember{MutableInteractionSource()}
+    val motionAllowed=rememberMotionAllowed()
     val pressed by interaction.collectIsPressedAsState()
     Row(modifier.fillMaxWidth().heightIn(min=48.dp).clickable(interactionSource=interaction,indication=null,role=Role.Button,onClick=onClick).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
         Text(prefix,color=YuberaMuted,fontSize=15.sp)
