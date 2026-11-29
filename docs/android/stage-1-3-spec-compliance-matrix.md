@@ -1494,7 +1494,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
-A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **634 unique IDs: 586 PASS, 5 PARTIAL, 42 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 633 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
+A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 590 PASS, 5 PARTIAL, 43 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
 
 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
@@ -1804,7 +1804,7 @@ The older correction notes above contain stale and overlapping summary totals. F
 
 ### Reconciled atomic criteria count
 
-The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **634 unique IDs: 586 PASS, 5 PARTIAL, 42 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 633 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 590 PASS, 5 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
 
 ### Targeted re-audit and remediations
 
