@@ -1597,3 +1597,22 @@ Mapping is grounded in the exact 332-line `YUBERA_Android_News_TZ.txt`. Criteria
 | 285–294 | Navigation context preservation and tab reselect reset | NEWS-67–NEWS-68 |
 | 295–307 | Payload/performance constraints, source limitations and bounded feed coverage | NEWS-27, NEWS-31, NEWS-70–NEWS-72 |
 | 308–327 | Readiness criteria summary, source scope, offline and navigation acceptance | NEWS-01–NEWS-69 |
+
+
+## Source-line mapping — Profile Edit (document 2)
+
+Mapping is grounded in the exact 74-line `YUBERA_Profile_Edit_TZ.txt`. Existing criteria are grouped by source clause; compound requirements still need further splitting.
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 5 | Purpose, fields affected and explicit-save-only contract | EDIT-01, EDIT-15, EDIT-19, EDIT-23, EDIT-34, EDIT-38 |
+| 8–13 | Header logo/title, no bell/subtitle, simple Back and dirty-state confirmation | EDIT-02–EDIT-08 |
+| 16–21 | Current avatar/frame and account text, non-editable name/username, separate picker, 2MB cap, preview/draft | EDIT-09–EDIT-15 |
+| 24–28 | Bio card, exact placeholder, 250-char cap, live counter, save-only persistence | EDIT-16–EDIT-19 |
+| 31–35 | Compact public/private toggle, exact explanatory copy, draft behavior and initial saved value | EDIT-20–EDIT-24 |
+| 38–50 | Frame categories/admin access, horizontal cards, no-frame option, locks, entitlements, Plus, selection and preview | EDIT-25–EDIT-35 |
+| 53–57 | Save/cancel button design, request fields, success/error handling, repeated-save guard | EDIT-36–EDIT-41 |
+| 55–56 | Cancel/discard behavior and no-confirmation when unchanged | EDIT-42–EDIT-44 |
+| 60–62 | System/arrow/cancel confirmation, discard reset, successful-save dirty-state clearing | EDIT-06–EDIT-08, EDIT-42–EDIT-44 |
+| 65–69 | Theme, moderate glow, smartphone adaptation, scroll and reference styling | EDIT-45–EDIT-48 |
+| 71–74 | Explicit out-of-scope items and no extra frame categories | EDIT-49 |
