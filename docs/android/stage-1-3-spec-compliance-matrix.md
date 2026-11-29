@@ -1,6 +1,6 @@
 # Stage 1–3: atomic specification compliance matrix
 
-Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 451 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
+Audit basis: the 14 original TXT specifications supplied in `Архив 2.zip`, read individually. **Important coverage limitation:** this is currently a tracked-check summary matrix, not yet a complete one-row-per-original-requirement inventory. The original archive contains 2,818 source lines (2,353 non-empty lines) and 1,534 bullet/numbered lines; all must be atomized and mapped before this matrix can support a 100% claim. The current 452 checks are only the audited subset. This matrix distinguishes code-level evidence from visual/runtime evidence and remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -60,11 +60,11 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 8 | Vertical Logo | 47 | 10 | 6 | 4 |
 | 9 | Telegram Login | 81 | 10 | 9 | 1 |
 | 10 | Welcome/Login | 75 | 26 | 24 | 2 |
-| 11 | News | 223 | 59 | 56 | 3 |
+| 11 | News | 223 | 60 | 58 | 2 |
 | 12 | Filter Overlay | 61 | 29 | 28 | 1 |
 | 13 | Splash | 62 | 18 | 16 | 2 |
 | 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **451** | **419** | **32** |
+| **Total** | **14 original documents** | **1,534** | **452** | **421** | **31** |
 
 This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
 
@@ -143,7 +143,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Public/private selector updates draft | `ProfileEditViewModel.setVisibility` | PASS | State held in ViewModel. |
 | Frame groups separated by entitlement (support/Plus/admin) | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | Admin frames require admin entitlement; Plus requires Plus. |
 | Avatar input maximum 2 MiB | `readAvatarInputBounded`, `compressAvatar` | PASS | Streaming read stops at 2 MiB + 1 byte before bitmap decode; exact-limit and over-limit unit tests. |
-| Oversized avatar files are rejected without unbounded memory reads | `readAvatarInputBounded`, `ProfileAccountScopePolicyTest` | PASS | Bounded 8 KiB streaming loop avoids `readBytes()` on arbitrarily large selected files.
+| Oversized avatar files are rejected without unbounded memory reads | `readAvatarInputBounded`, `ProfileAccountScopePolicyTest` | PASS | Bounded 8 KiB streaming loop avoids `readBytes()` on arbitrarily large selected files. |
 | Avatar center-cropped and resized to 512×512 | `compressAvatar` | PASS | Samples, center-crops, scales, JPEG compresses. |
 | Avatar upload payload bounded | `compressAvatar` | PASS | Quality loop and 150,000-byte rejection. |
 | Invalid/unavailable frame cannot be saved | `isProfileFrameAvailable`, `save` | PASS | Checked before API update. |
@@ -200,7 +200,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 |---|---|---|---|
 | Header back action and YUBERA logo | `AnimeDetailScreen.kt` | PASS | Shared logo component. |
 | Main poster/title/status/year/episode/genres and action controls | `TitleHero`, `AnimeDetailScreen` | PASS | Data-bound to catalog model. |
-| Season number metadata, when available from the source | `AnimeCatalogItem`, `AnimeCatalogDto` | NOT VERIFIED | Neither Android catalog model nor DTO currently carries a season-number field; upstream contract availability must be checked before implementing. |
+| Season/season-number metadata, when available from the source | `AnimeCatalogItem`, `AnimeCatalogDto`, mobile catalog contract | NOT VERIFIED | The Yubera mobile DTO omits season metadata. Shikimori's upstream model has a season label, but it is not an ordinal season number; backend/mobile-contract availability and semantics must be confirmed before mapping. See upstream model: https://github.com/shikimori/shikimori/blob/master/app/models/anime.rb. |
 | Favorite and Watch Later actions | `AnimeDetailViewModel` and local library repo | PASS | Local library state. |
 | Subscription for ongoing titles | `AnimeDetailScreen`, `AnimeDetailViewModel`, local library repository | PASS | Subscription is limited to ongoing title controls. |
 | Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity.voiceId`, Room migration 14→15, `AnimeDetailViewModel`, `EpisodeNotificationWorker` | PASS | The selected Kodik source ID is persisted locally; the worker uses only that source's episode list and never falls back to another voice. Tests cover exact voice selection and watermark reset on voice change. |
@@ -470,7 +470,8 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Trailer tag is shown only for real extracted YouTube URL | `extractNewsVideoUrl`, `NewsScreen` | PASS | No ID-based video fabrication. |
 | YouTube WebView navigation is restricted to HTTPS, trusted host, standard port, exact embed path, valid ID | `isAllowedYoutubeEmbed`, `NewsVideoExtractionTest` | PASS | Added strict allowlist tests. |
 | No-video articles omit player; video articles use privacy-enhanced embed | `NewsDetailScreen` | PASS | `youtube-nocookie.com`, media requires user gesture. |
-| Multiple-video publication handling chooses or displays all without duplicates | `extractNewsVideoUrl` returns first URL only | NOT VERIFIED | Only one video is stored/rendered; multiple-video selection is not implemented. |
+| Multiple-video publication handling uses a compact selector only when needed | `NewsDetailScreen`, `videoUrlsJson`, migration 16→17 | PASS | All detected video URLs are stored locally; selector appears only when the publication has more than one video and only one WebView is active at a time. |
+| Extracted video links are canonicalized and deduplicated by video ID | `extractNewsVideoUrls`, `NewsVideoExtractionTest`, `RemoteNewsRepositoryTest` | PASS | Supported YouTube watch/short/embed links normalize to canonical watch URLs; duplicates by video ID are removed; stale video links are cleared on refresh when the current body contains none. |
 | Article detail shows title/date/category/author/image/body/links/video/bookmark/original source | `NewsDetailScreen` | PASS | Fields conditional when unavailable. |
 | Related title opens catalog detail only when linked ID is available | `NewsDetailScreen`, `AppNavHost` | PASS | Otherwise displays non-actionable title text. |
 | External publication links are normalized, HTTPS-validated, credential/port checked, and opened safely | `RemoteNewsRepository`, `NewsDetailScreen`, tests | PASS | Explicit chooser action. |
@@ -603,7 +604,10 @@ This distribution is a **progress indicator only**. It does not imply each origi
 
 - Original main baseline Run #671 on SHA `1450c7717d0d324eab39fec2a7c7d560eb85541c`: 3/3 jobs passed.
 - PR #18 contains the fixes and code-level tests for profile counters/covers, actual Kodik telemetry and completion, Catalog filter animation/responsive height, bounded news payloads, and local voice-specific notifications.
-- Run #794 on SHA `d9d264bf817c8254a6c0f606e240f97a79ed5d47` passed all 3 jobs (build/resources/lint/unit tests and navigation runtime tests on API 28 and API 36). It includes the offline-bookmark fallback change.
-- Follow-up code changes after #794 (optimistic bookmark removal and title-comment input visibility) are not covered by that run. No current-head CI result is available yet; validation remains required before acceptance.
+- Run #794 on SHA `d9d264bf817c8254a6c0f606e240f97a79ed5d47` passed all 3 jobs; it predates later changes.
+- Run #808 failed compilation because the avatar bounded-read `const val` was placed inside the ViewModel; fixed by moving the helper and constant to top-level.
+- Run #809 on SHA `778d3ac8259d0fe53f6d52f851743c3567761e3b` passed all 3 jobs after the avatar fix.
+- Run #820 failed compilation because the multi-video extractor returned `Sequence<String>` instead of `List<String>`; fixed by materializing the sequence with `toList()` and using Kotlin Serialization for JSON.
+- Run #822 on SHA `541215dfca5f4d39269196b5f53a49c918a9a794` passed all 3 jobs: build/resources/lint/unit tests, navigation runtime tests API 28 and API 36. It includes multi-video storage/selection, Room migration 16→17, deduplication and stale-link clearing. The matrix update itself is documentation-only and requires a final CI run on the resulting head.
 - Passing CI alone is not proof of specification compliance; the matrix records source evidence and tests.
 - Physical phone QA and screenshot reference comparison are deferred as requested.
