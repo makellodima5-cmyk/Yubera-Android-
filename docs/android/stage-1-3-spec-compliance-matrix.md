@@ -1487,7 +1487,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Supplemental criterion rows currently recorded: **634** — **586 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (633 applicable criteria; source/code and available automated-test evidence only).
+- Supplemental criterion rows currently recorded: **639** — **590 PASS, 5 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (633 applicable criteria; source/code and available automated-test evidence only).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
@@ -1797,7 +1797,7 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 634 unique criterion IDs (586 PASS, 5 PARTIAL, 42 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (590 PASS, 5 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
@@ -1864,4 +1864,17 @@ NOT VERIFIED visual criteria do not mean the screens have no responsive code. Th
 ### API archive
 
 The additional archive uploaded 2026-11-29 contains 26 HEIC screenshots of Kodik API documentation (bd.kodikres.com). It documents /search and response fields including link, translation, seasons and episodes; with_episodes_data and with_seasons control the detailed episode/season data included. The existing architecture remains correct: Android calls the existing Yubera website endpoint /api/kodik; that website worker calls the authenticated Kodik API server-side using KODIK_API_TOKEN and returns validated player links; Android hosts the returned Kodik link in a WebView. Do not expose the Kodik API token in Android or duplicate the authenticated provider call in the app.
+
+
+## Additional notification worker acceptance criteria — 2026-11-29
+
+These supplemental criteria were added after reviewing the current notification worker and extracting the delivery sequence into a deterministic helper. They are not a claim of full WorkManager/OS integration coverage.
+
+| Criterion ID | Atomic criterion | Evidence | Status | Boundary |
+|---|---|---|---|---|
+| NOTIFY-01 | The episode notification delivery path checks that the original account/session is still active before attempting delivery | `deliverEpisodeNotification`, `EpisodeNotificationDeliveryTest.staleSessionAtStartAbortsBeforePermissionOrDelivery` | PASS | Deterministic unit test of the session gate. |
+| NOTIFY-02 | System notification permission/channel availability is rechecked immediately before episode notification submission | `EpisodeNotificationDelivery.kt`, worker `notificationsAllowed` callback, `unavailableSystemPermissionDoesNotSendOrMarkDelivered` | PASS | Unit-level check of the permission/channel gate; Android OS permission changes still require device/instrumentation coverage. |
+| NOTIFY-03 | An episode is marked delivered only after the Android notification submission reports success | `deliverEpisodeNotification`, `successfulDeliveryMarksRecordOnlyAfterNotificationIsAccepted` | PASS | Ordering is unit-tested; the concrete NotificationManager path is not run by this test. |
+| NOTIFY-04 | A failed notification submission returns the worker to retry without marking the episode delivered or advancing the watermark | `EpisodeNotificationDeliveryResult.RETRY`, worker maps RETRY to `Result.retry()`, `notificationFailureLeavesRecordUndeliveredForWorkerRetry` | PASS | Helper outcome and worker mapping are source-verified; full worker execution remains untested. |
+| NOTIFY-05 | WorkManager worker execution, Android NotificationManager delivery/revocation, retries and account switching are covered end-to-end by automated integration tests | `EpisodeNotificationWorker`, `EpisodeNotificationDeliveryTest`, `AnimeEpisodeNotificationDaoTest` | PARTIAL | Delivery helper unit tests and Room DAO instrumentation exist. A test that executes `EpisodeNotificationWorker.doWork()` with controlled collaborators and a test notification manager is still absent. |
 
