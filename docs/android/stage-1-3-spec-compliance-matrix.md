@@ -50,9 +50,9 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 
 | Total tracked checks | PASS | PARTIAL | NOT VERIFIED | FAIL | BLOCKED |
 |---:|---:|---:|---:|---:|---:|
-| 1,097 | 1,023 | 4 | 70 | 0 | 0 |
+| 1,096 | 1,023 | 3 | 70 | 0 | 0 |
 
-The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 70 NOT VERIFIED checks include visual, viewport/font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 4 PARTIAL checks identify implementation or proof gaps still actionable without physical-phone QA. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 70 NOT VERIFIED checks include visual, viewport/font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 3 PARTIAL checks identify implementation or proof gaps still actionable without physical-phone QA. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
@@ -192,7 +192,7 @@ The 1,097 checks are a consolidated code/evidence checklist, not a complete atom
 | Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity.voiceId`, Room migration 14→15, `AnimeDetailViewModel`, `EpisodeNotificationWorker` | PASS | The selected Kodik source ID is persisted locally; the worker uses only that source's episode list and never falls back to another voice. Tests cover exact voice selection and watermark reset on voice change. |
 | Episode notifications use only actual episode numbers from selected Kodik voice (no fabricated gaps) | `EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes`, `EpisodeNotificationWorker`, `EpisodeNotificationPolicyTest` | PASS | Added gap-safe selection; missing/duplicate numbers are not synthesized, and baseline/source selection are tested. |
 | Non-positive episode numbers are ignored by notification selection | `EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes`; `EpisodeNotificationPolicyTest.releasedEpisodePolicyIgnoresNonPositiveNumbersAndDeduplicates` | PASS | Positive-number guard added; regression test covers negative/zero, duplicates, and sorted actual episodes. |
-| Worker orchestration for notification delivery/retry/permission/account-switch has automated test coverage | `EpisodeNotificationDelivery.kt`, `EpisodeNotificationDeliveryTest.kt`, `EpisodeNotificationWorker.kt`, DAO instrumentation | PARTIAL | Added deterministic tests for delivery ordering, permission loss, account change during the permission gate, and send failure/retry before marking delivered. The full CoroutineWorker/WorkManager + Android NotificationManager end-to-end path is still not exercised. |
+
 | Community and personal rating controls | `RatingSection`, `AnimeDetailViewModel` | PASS | API-backed rating state. |
 | Description expands based on actual visual overflow | `onTextLayout.hasVisualOverflow` | PASS | Replaced fixed character-count heuristic. |
 | Screenshots horizontal and open larger viewer | `FrameViewer` in `AnimeDetailScreen` | PASS | Up to 10 screenshots. |
