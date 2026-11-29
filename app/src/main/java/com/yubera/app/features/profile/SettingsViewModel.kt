@@ -10,6 +10,10 @@ import com.yubera.app.core.database.dao.AnimeEpisodeNotificationDao
 import com.yubera.app.core.catalog.CatalogRepository
 import com.yubera.app.data.auth.YuberaProfileApi
 import com.yubera.app.data.auth.YuberaCommunityResponse
+import com.yubera.app.data.auth.YuberaPublicProfileResponse
+import com.yubera.app.data.auth.YuberaCollectionDetailResponse
+import com.yubera.app.data.auth.YuberaPeopleResponse
+import com.yubera.app.data.auth.YuberaCommunityActionRequest
 import com.yubera.app.data.auth.TelegramSessionUser
 import com.yubera.app.data.settings.ThemeMode
 import com.yubera.app.data.settings.UserSettings
@@ -32,6 +36,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 
 data class AccountProfileUiState(val user: TelegramSessionUser? = null, val isLoading: Boolean = false, val errorMessage: String? = null)
 data class AppUpdateUiState(val isChecking: Boolean = false, val checkResult: AppUpdateCheckResult? = null, val availableUpdate: AppUpdateInfo? = null, val isMandatory: Boolean = false, val downloadWorkInfo: WorkInfo? = null)
@@ -123,6 +129,45 @@ class SettingsViewModel @Inject constructor(
             } catch (_: Exception) {
                 mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Не удалось обновить профиль. Показаны сохранённые данные.")
             }
+        }
+    }
+
+    suspend fun loadPeoplePage(page: Int, direction: String? = null, query: String? = null): YuberaPeopleResponse {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
+        return yuberaProfileApi.getPeople(authorization, page = page, direction = direction, query = query?.trim()?.take(60)?.takeIf(String::isNotBlank))
+    }
+
+    suspend fun followPerson(userId: String, following: Boolean) {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Сессия истекла. Войдите снова.")
+        val response = yuberaProfileApi.communityAction(authorization, YuberaCommunityActionRequest(action = "follow", userId = userId, following = following))
+        if (!response.ok) throw IllegalStateException(response.error ?: "Не удалось обновить подписку.")
+    }
+
+    suspend fun loadPublicProfile(userId: String): YuberaPublicProfileResponse {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
+        return yuberaProfileApi.getPublicProfile(authorization, userId = userId)
+    }
+
+    suspend fun loadCollection(collectionId: String): YuberaCollectionDetailResponse {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
+        return yuberaProfileApi.getCollection(authorization, collectionId = collectionId)
+    }
+
+    suspend fun performCommunityAction(request: YuberaCommunityActionRequest): String? {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Сессия истекла. Войдите снова.")
+        val response = yuberaProfileApi.communityAction(authorization, request)
+        if (!response.ok) throw IllegalStateException(response.error ?: "Не удалось выполнить действие.")
+        return response.id
+    }
+
+    suspend fun refreshCommunityProfile() {
+        val accountId = authRepository.getStoredAccountId() ?: return
+        val authorization = authRepository.getSessionAuthorization() ?: return
+        val result = yuberaProfileApi.getMyProfile(authorization)
+        if (result.authenticated && result.profile != null && authRepository.getStoredAccountId() == accountId) {
+            mutableCommunityData.value = result
+            communityProfileAccountId = accountId
+            profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(result)).apply()
         }
     }
 
