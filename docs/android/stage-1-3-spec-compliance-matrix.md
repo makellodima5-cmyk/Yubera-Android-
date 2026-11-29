@@ -53,7 +53,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 1 | Profile | 314 | 61 | 58 | 3 |
 | 2 | Profile Edit | 58 | 41 | 38 | 3 |
 | 3 | Header Logo | 28 | 8 | 7 | 1 |
-| 4 | Title | 106 | 50 | 46 | 4 |
+| 4 | Title | 106 | 51 | 46 | 5 |
 | 5 | Catalog | 136 | 34 | 32 | 2 |
 | 6 | Home | 108 | 41 | 39 | 2 |
 | 7 | Registration | 81 | 7 | 7 | 0 |
@@ -64,7 +64,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | 12 | Filter Overlay | 61 | 29 | 28 | 1 |
 | 13 | Splash | 62 | 18 | 16 | 2 |
 | 14 | My + Global Color | 154 | 46 | 44 | 2 |
-| **Total** | **14 original documents** | **1,534** | **440** | **410** | **30** |
+| **Total** | **14 original documents** | **1,534** | **441** | **410** | **31** |
 
 This distribution is a **progress indicator only**. It does not imply each original bullet is already mapped; several source bullets may be covered by one tracked check, and atomization remains incomplete.
 
@@ -199,6 +199,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 |---|---|---|---|
 | Header back action and YUBERA logo | `AnimeDetailScreen.kt` | PASS | Shared logo component. |
 | Main poster/title/status/year/episode/genres and action controls | `TitleHero`, `AnimeDetailScreen` | PASS | Data-bound to catalog model. |
+| Season number metadata, when available from the source | `AnimeCatalogItem`, `AnimeCatalogDto` | NOT VERIFIED | Neither Android catalog model nor DTO currently carries a season-number field; upstream contract availability must be checked before implementing. |
 | Favorite and Watch Later actions | `AnimeDetailViewModel` and local library repo | PASS | Local library state. |
 | Subscription for ongoing titles | `AnimeDetailScreen`, `AnimeDetailViewModel`, local library repository | PASS | Subscription is limited to ongoing title controls. |
 | Subscription bound to selected voice/source ID | `AnimeSubscriptionEntity.voiceId`, Room migration 14→15, `AnimeDetailViewModel`, `EpisodeNotificationWorker` | PASS | The selected Kodik source ID is persisted locally; the worker uses only that source's episode list and never falls back to another voice. Tests cover exact voice selection and watermark reset on voice change. |
@@ -241,7 +242,7 @@ This distribution is a **progress indicator only**. It does not imply each origi
 | Related titles include genre and franchise/continuation relations, exclude current title, and hide if empty | `AnimeDetailViewModel`, tests | PASS | Local related selection. |
 | No See All route/button for related titles | `AnimeDetailScreen` | PASS | No separate related route. |
 | Comments block is final section and displays count when available | `CommentsSection` | PASS | Source order and count. |
-| Comment input/send remains available when list is empty | `CommentsSection` | PASS | Empty state and input. |
+| Comment input/send remains available when list is empty | `CommentsSection` | PASS | Field remains visible in empty and logged-out states; sending is disabled until Telegram session is available. |
 | Comment rows display avatar, author, date, text, likes, and replies | `CommentsSection` | PASS | Threaded comments/replies. |
 | Likes toggle for root and reply comments | `CommentsSection`, `AnimeDetailViewModel` | PASS | API-backed toggles. |
 | Delete menu appears only for own comments/replies and confirms before deletion | `CommentHeader`, AlertDialog | PASS | Own-author check and confirmation. |
