@@ -24,6 +24,13 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | 14 | `YUBERA_MySection_and_GlobalColor_TZ.txt` | My section and global colors |
 
 
+## Supplemental source-clause crosswalks
+
+- [Splash Screen — Specification 13](source-clause-crosswalk-splash.md): atomic clause ranges, implementation evidence, compact-height changes, and pending visual/runtime proof.
+- [Vertical logo — Specification 8](source-clause-crosswalk-vertical-logo.md): asset identity/reuse, format/transparency evidence, usage and visual verification gaps.
+
+These supplements are source-clause audits for individual documents and are not yet a complete canonical-ID reconciliation of all 14 specifications.
+
 ## Original document source-size / atomization backlog
 
 | # | Original document | Source lines | Non-empty lines | Headings | Bullet/numbered lines |
