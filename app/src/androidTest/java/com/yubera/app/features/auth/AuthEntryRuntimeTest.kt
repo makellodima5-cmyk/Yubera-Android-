@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
@@ -25,20 +24,20 @@ class AuthEntryRuntimeTest {
     @Test
     fun authScreensScrollOnlyWhenCompactAndKeepActionsReachable() {
         resizeWindow(360, 700)
-        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(0)
+        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(0)
         composeRule.onNodeWithText("Регистрация").assertIsDisplayed()
 
         resizeWindow(360, 400)
-        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
+        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Регистрация").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Регистрация").performClick()
-        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
+        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Зарегистрироваться").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("войти").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("войти").performClick()
-        composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
+        composeRule.composeRule.onAllNodes(hasScrollAction()).assertCountEquals(1)
         composeRule.onNodeWithText("Войти через Telegram").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("зарегистрироваться").performScrollTo().assertIsDisplayed()
     }
