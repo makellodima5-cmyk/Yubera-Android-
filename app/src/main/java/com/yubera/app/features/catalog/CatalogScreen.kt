@@ -1,14 +1,14 @@
 package com.yubera.app.features.catalog
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.sharedBounds
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
@@ -111,7 +111,14 @@ fun CatalogScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    SharedTransitionLayout(Modifier.fillMaxSize()) {
+        val sharedTransitionScope = this
+        val filterCornerRadius by animateDpAsState(
+            targetValue = if (panel) 20.dp else 12.dp,
+            animationSpec = if (motionAllowed) tween(220) else snap(),
+            label = "catalog-filter-corner-radius"
+        )
+        Column(Modifier.fillMaxSize()) {
         Box(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
@@ -137,12 +144,22 @@ fun CatalogScreen(
                 placeholder = { Text("Название аниме") },
                 singleLine = true
             )
-            CatalogFilterToggle(
-                opened = panel,
-                motionAllowed = motionAllowed,
-                onClick = { panel = !panel },
-                modifier = Modifier.padding(start = 6.dp)
-            )
+            Box(Modifier.padding(start = 6.dp).size(width = 62.dp, height = 56.dp), contentAlignment = Alignment.Center) {
+                AnimatedVisibility(
+                    visible = !panel,
+                    enter = if (motionAllowed) fadeIn(tween(140)) else androidx.compose.animation.EnterTransition.None,
+                    exit = if (motionAllowed) fadeOut(tween(120)) else androidx.compose.animation.ExitTransition.None
+                ) {
+                    CatalogFilterToggle(
+                        opened = panel,
+                        motionAllowed = motionAllowed,
+                        cornerRadius = filterCornerRadius,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = this,
+                        onClick = { panel = !panel }
+                    )
+                }
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.items.isEmpty()) {
@@ -192,34 +209,41 @@ fun CatalogScreen(
                     }
                 }
             }
-            if (panel) {
+            AnimatedVisibility(
+                visible = panel,
+                modifier = Modifier.fillMaxSize(),
+                enter = if (motionAllowed) fadeIn(tween(180)) else androidx.compose.animation.EnterTransition.None,
+                exit = if (motionAllowed) fadeOut(tween(120)) else androidx.compose.animation.ExitTransition.None
+            ) {
                 Box(
                     Modifier.fillMaxSize()
                         .background(YuberaOverlayScrim)
                         .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
                 )
             }
-            AnimatedContent(
-                targetState = panel,
+            AnimatedVisibility(
+                visible = panel,
                 modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                contentAlignment = Alignment.TopEnd,
-                transitionSpec = {
-                    if (motionAllowed) {
-                        (fadeIn(tween(180)) + scaleIn(initialScale = .70f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f), animationSpec = tween(220))) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(targetScale = .70f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f), animationSpec = tween(160)))
-                    } else EnterTransition.None togetherWith ExitTransition.None
-                },
-                label = "catalog-filter-panel"
-            ) { visible ->
-                if (visible) {
-                    FilterPanel(
-                        state,
-                        viewModel::updateDraft,
-                        { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
-                        { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
-                        { panel = false }
-                    )
-                } else Spacer(Modifier.size(0.dp))
+                enter = if (motionAllowed) fadeIn(tween(180)) else androidx.compose.animation.EnterTransition.None,
+                exit = if (motionAllowed) fadeOut(tween(120)) else androidx.compose.animation.ExitTransition.None
+            ) {
+                FilterPanel(
+                    state,
+                    viewModel::updateDraft,
+                    { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
+                    { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
+                    { panel = false },
+                    cornerRadius = filterCornerRadius,
+                    modifier = with(sharedTransitionScope) {
+                        Modifier.sharedBounds(
+                            sharedContentState = rememberSharedContentState(key = "catalog-filter-container"),
+                            animatedVisibilityScope = this@AnimatedVisibility,
+                            enter = fadeIn(tween(140)),
+                            exit = fadeOut(tween(120)),
+                            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
+                        )
+                    }
+                )
             }
         }
         if (state.items.isNotEmpty()) {
@@ -231,6 +255,7 @@ fun CatalogScreen(
                 TextButton(onClick = { page = (page + 1).coerceAtMost(count - 1); panel = false; pendingScrollToTop = true }, modifier = Modifier.yuberaPressScale(nextInteraction), interactionSource = nextInteraction, enabled = page < count - 1) { Text("›") }
             }
         }
+        }
     }
 }
 
@@ -238,10 +263,22 @@ fun CatalogScreen(
 private fun CatalogFilterToggle(
     opened: Boolean,
     motionAllowed: Boolean,
+    cornerRadius: androidx.compose.ui.unit.Dp,
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(cornerRadius)
+    val sharedBoundsModifier = with(sharedTransitionScope) {
+        Modifier.sharedBounds(
+            sharedContentState = rememberSharedContentState(key = "catalog-filter-container"),
+            animatedVisibilityScope = animatedVisibilityScope,
+            enter = fadeIn(tween(140)),
+            exit = fadeOut(tween(120)),
+            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
+        )
+    }
     val background by animateColorAsState(
         targetValue = if (opened) YuberaPrimary.copy(alpha = 0.18f) else YuberaSurfaceSecondary,
         animationSpec = if (motionAllowed) tween(180) else snap(),
@@ -261,6 +298,7 @@ private fun CatalogFilterToggle(
     val glowColor = YuberaPrimary
     Box(
         modifier = modifier
+            .then(sharedBoundsModifier)
             .size(56.dp)
             .drawBehind {
                 if (glow > 0f) {
@@ -330,7 +368,8 @@ private fun FilterPanel(
     onReset: () -> Unit,
     onApply: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cornerRadius: androidx.compose.ui.unit.Dp = 20.dp
 ) {
     val f = state.draftFilters
     var from by remember(f.yearFrom) { mutableStateOf(f.yearFrom?.toString().orEmpty()) }
@@ -347,7 +386,7 @@ private fun FilterPanel(
     Surface(
         modifier.widthIn(max = 350.dp).fillMaxWidth(),
         color = YuberaSurface,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(cornerRadius),
         border = androidx.compose.foundation.BorderStroke(1.dp, YuberaPrimary.copy(.45f)),
         shadowElevation = 12.dp
     ) {
