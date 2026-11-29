@@ -101,7 +101,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
     val motionAllowed=rememberMotionAllowed(); val shape=RoundedCornerShape(22.dp); val interaction=remember{MutableInteractionSource()}; val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if(pressed && motionAllowed).975f else 1f,tween(if(pressed)150 else 190),label="welcomePress")
     Box(modifier.fillMaxWidth().height(58.dp).scale(scale).background(if(primary)Brush.horizontalGradient(if(pressed) listOf(YuberaPressed,YuberaPressed) else listOf(YuberaPrimary,YuberaAccent)) else Brush.linearGradient(listOf(YuberaSurface.copy(alpha = 0.75f),YuberaSurface.copy(alpha = 0.75f))),shape).border(1.dp,if(primary)YuberaAccent.copy(.7f) else YuberaBorder,shape).clickable(interactionSource=interaction,indication=null,role=Role.Button,onClick=onClick).padding(horizontal=18.dp),contentAlignment=Alignment.Center) {
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { Icon(icon,null,tint=Color.White,modifier=Modifier.size(21.dp)); Spacer(Modifier.width(10.dp)); Text(text,color=Color.White,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) { Icon(icon,null,tint=YuberaOnAccent,modifier=Modifier.size(21.dp)); Spacer(Modifier.width(10.dp)); Text(text,color=YuberaOnAccent,fontSize=18.sp,fontWeight=FontWeight.SemiBold) }
     }
 }
 
@@ -129,7 +129,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
                 Spacer(Modifier.height(10.dp))
                 Image(painterResource(R.drawable.yubera_logo_vertical),"Фирменный знак и название YUBERA",Modifier.width(140.dp),contentScale=ContentScale.Fit)
                 Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("Вход",color=Color.White,fontSize=30.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
+                    Text("Вход",color=YuberaOnAccent,fontSize=30.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
                     Spacer(Modifier.height(28.dp))
                     TelegramActionButton(text="Войти через Telegram",enabled=!launching) {
                         if(launching) return@TelegramActionButton
@@ -159,13 +159,13 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
     Row(Modifier.fillMaxWidth().height(58.dp).scale(scale).background(buttonColor,RoundedCornerShape(18.dp)).clickable(interactionSource=interaction,indication=null,enabled=enabled,role=Role.Button,onClick=onClick).padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
         TelegramPlane(Modifier.size(22.dp).semantics { contentDescription = "Telegram" })
         Spacer(Modifier.width(11.dp))
-        Text(text,color=Color.White,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+        Text(text,color=YuberaOnAccent,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
     }
 }
 @Composable private fun TelegramPlane(modifier:Modifier=Modifier) {
     Canvas(modifier) {
         val p=Path().apply{moveTo(size.width*.04f,size.height*.43f);lineTo(size.width*.94f,size.height*.06f);lineTo(size.width*.73f,size.height*.94f);lineTo(size.width*.49f,size.height*.65f);lineTo(size.width*.32f,size.height*.79f);lineTo(size.width*.35f,size.height*.55f);close()}
-        drawPath(p,Color.White)
+        drawPath(p,YuberaOnAccent)
         val fold=Path().apply{moveTo(size.width*.35f,size.height*.55f);lineTo(size.width*.94f,size.height*.06f);lineTo(size.width*.49f,size.height*.65f);close()}
         drawPath(fold,YuberaTelegramFold)
     }
@@ -205,7 +205,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
                 Spacer(Modifier.height(10.dp))
                 Image(painterResource(R.drawable.yubera_logo_vertical),"Фирменный знак и название YUBERA",Modifier.width(140.dp),contentScale=ContentScale.Fit)
                 Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("Регистрация",color=Color.White,fontSize=30.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
+                    Text("Регистрация",color=YuberaOnAccent,fontSize=30.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center)
                     Spacer(Modifier.height(28.dp))
                     TelegramActionButton(text="Зарегистрироваться",enabled=!launching) {
                         if(launching) return@TelegramActionButton
