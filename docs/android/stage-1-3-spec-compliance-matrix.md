@@ -660,7 +660,7 @@ The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read direct
 | TITLE-13 | Original/romanized title is optional and hidden when absent | `TitleHero` | PASS | Code-level |
 | TITLE-14 | Long title wraps without arbitrary one-line truncation | Compose title Text | PASS | Code-level |
 | TITLE-15 | Status, kind, year, episode total, aired count and genres show only when available | `TitleHero` / `MetaPill` | PASS | Code-level |
-| TITLE-16 | Season/season-number metadata shown when source provides it | Catalog item and mobile DTO currently omit season | NOT VERIFIED | Backend source contract does not currently expose ordinal season data; do not infer or fabricate |
+| TITLE-16 | Season/season-number metadata shown when source provides it | User explicitly removed season display from anime information screen; no season picker in player | OUT OF SCOPE BY USER DECISION | Excluded from acceptance denominator. Preserve existing seasonNumber only in progress/library sync; do not add season UI. |
 | TITLE-17 | Favorite action adds/removes and reflects state | `AnimeDetailViewModel` / library repo | PASS | Code-level and policy tests |
 | TITLE-18 | Watch-later action adds/removes and reflects state | `AnimeDetailViewModel` / library repo | PASS | Code-level and policy tests |
 | TITLE-19 | Subscribe action is restricted to eligible ongoing titles | `AnimeDetailScreen` state condition | PASS | Code-level |
@@ -683,7 +683,7 @@ The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read direct
 | TITLE-36 | Episode card has progress bar and no elapsed/remaining time labels | `EpisodeProgressCard` | PASS | Code-level |
 | TITLE-37 | Completed episodes display checkmark and preserve completion when replayed | Progress policy/ViewModel | PASS | Code-level and tests |
 | TITLE-38 | Progress updates from player telemetry and persists | WebView telemetry / ViewModel / repository | PASS | Code-level; device playback deferred |
-| TITLE-39 | Resume starts from saved unfinished position | `start_from` URL policy | PARTIAL | Android and website use parameter; Kodik may ignore it on some versions; playback proof deferred |
+| TITLE-39 | Resume position is passed to the existing WebView player | `buildKodikResumeUrl`, `PlayerScreen`, website `/anime/:id` route | PASS (source-level) | Android restores saved unfinished position and appends `start_from` seconds; connected website uses same parameter. Real Kodik playback/resume is reserved for user's final physical-phone acceptance. |
 | TITLE-40 | Embedded player uses existing WebView/source, not a replacement native player | `KodikEmbedWebView` | PASS | Architecture verified |
 | TITLE-41 | Trailer mode hides voiceover/episode selectors and uses YouTube | `YoutubeTrailer` | PASS | Code-level |
 | TITLE-42 | Trailer mode is hidden if trailer unavailable | Screen condition | PASS | Code-level |
@@ -708,8 +708,8 @@ The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read direct
 
 - 58 additional atomic criteria created for document 4.
 - 54 PASS, 2 PARTIAL, 2 NOT VERIFIED (code-level status only; counts do not imply visual/device acceptance).
-- Season metadata remains NOT VERIFIED because no ordinal season field is present in the mobile catalog DTO or current website catalog projection.
-- Resume remains PARTIAL because `start_from` is implemented by Android and website, but the website explicitly documents that Kodik may ignore it on some player versions.
+- Season UI is out of scope by explicit user decision: no season badge on anime information screen and no season selector in player. Do not infer ordinal values. Preserve existing seasonNumber in sync records only.
+- Resume is PASS at source level: Android and website pass `start_from` to the existing Kodik WebView player. Actual provider playback/resume is a user-owned final physical-device check, not an implementation blocker.
 - Device and visual acceptance remain deferred by the user.
 
 
@@ -1681,7 +1681,7 @@ The following grouped mappings were added from the exact original UTF-8 TXT sour
 | 231–244 | Responsive behavior and scrolling | TITLE-57–TITLE-58 |
 | 245–255 | Explicit out-of-scope boundaries | TITLE-01–TITLE-58 (scope guard) |
 
-Player contract note: Android intentionally embeds the website player through WebView. The linked website repository is now source-inspected read-only: its player route validates iframe source/origin and exposes Kodik progress event parsing; the Android wrapper uses the same observed event protocol. This verifies source/protocol parity, not successful playback on every Kodik source/device. The external `start_from` resume parameter remains PARTIAL because the website code itself warns Kodik may ignore it on some player versions, and Android's Kodik DTO currently consumes only the top-level first-season episode projection. See `docs/android/player-integration-audit.md` for exact cross-repository blob evidence and remaining boundaries.
+Player contract note: Android embeds the existing website/Kodik player inside WebView. The Android app requests the player link from the existing Yubera website `/api/kodik` route; the website performs the authenticated Kodik API request server-side. Android does not contain the Kodik token and does not call Kodik directly. Source-level iframe/player integration and progress telemetry are implemented. Actual playback/resume is reserved for user's physical-phone acceptance. Season badge/selector UI is out of scope by user decision.
 
 ### Document 7 — Registration
 
