@@ -244,6 +244,7 @@ private fun CatalogFilterToggle(
         label = "filter-toggle-glow"
     )
     val interaction = rememberYuberaPressInteractionSource()
+    val glowColor = YuberaPrimary
     Box(
         modifier = modifier
             .size(56.dp)
@@ -252,7 +253,7 @@ private fun CatalogFilterToggle(
                     val radius = size.maxDimension * 0.72f
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(YuberaPrimary.copy(alpha = 0.42f * glow), Color.Transparent),
+                            colors = listOf(glowColor.copy(alpha = 0.42f * glow), Color.Transparent),
                             center = Offset(size.width / 2f, size.height / 2f),
                             radius = radius
                         ),
