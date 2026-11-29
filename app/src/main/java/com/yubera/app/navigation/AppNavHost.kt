@@ -51,6 +51,7 @@ import com.yubera.app.features.news.NewsBookmarksScreen
 import com.yubera.app.features.notifications.NotificationsScreen
 import com.yubera.app.features.player.PlayerScreen
 import com.yubera.app.features.profile.AboutScreen
+import com.yubera.app.features.profile.FriendsScreen
 import com.yubera.app.features.profile.ProfileScreen
 import com.yubera.app.features.profile.ProfileEditScreen
 import com.yubera.app.features.profile.ProfileCollectionsScreen
@@ -225,7 +226,26 @@ fun AppNavHost(
                     }
                 )
             }
-            composable("profile-friends") { HomeSimpleDestination("Друзья", "Раздел подписок, подписчиков и поиска пользователей описан отдельным ТЗ.", { navController.popBackStack() }) }
+            composable("profile-friends") {
+                FriendsScreen(
+                    onBack = { navController.popBackStack() },
+                    onProfileClick = { userId -> navController.navigate("profile-public/${Uri.encode(userId)}") }
+                )
+            }
+            composable("profile-public/{userId}", arguments = listOf(navArgument("userId") { type = NavType.StringType })) { entry ->
+                PublicProfileScreen(
+                    userId = entry.arguments?.getString("userId").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onCollectionClick = { id -> navController.navigate("profile-public-collection/${Uri.encode(id)}") }
+                )
+            }
+            composable("profile-public-collection/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                PublicCollectionDetailScreen(
+                    collectionId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
+            }
             composable("profile-legal") { HomeSimpleDestination("Правовая информация", "Пользовательское соглашение и политика конфиденциальности проекта.", { navController.popBackStack() }) }
             composable("profile-about") { AboutScreen(onBack = { navController.popBackStack() }) }
             composable("profile-collections") { ProfileCollectionsScreen(onBack = { navController.popBackStack() }, onCollectionClick = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") }) }
