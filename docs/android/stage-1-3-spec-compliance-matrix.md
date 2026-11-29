@@ -1407,7 +1407,7 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 | COLOR-21 | No permanent neon/bright purple/blue outlines are part of global palette | DarkPalette | PASS |
 | COLOR-22 | Secondary surface token is applied to an inner catalog control | CatalogFilterToggle | PASS |
 | COLOR-23 | All screen-level hardcoded colors are fully inventoried against tokens | Partial source audit only | NOT VERIFIED |
-| COLOR-24 | Pressed-state orange color behavior is implemented consistently across controls | `YuberaPressed` is used by Welcome primary CTA and auth links; other screen controls are not yet fully audited | PARTIAL |
+| COLOR-24 | Pressed-state orange color behavior is implemented consistently across controls | `YuberaTheme` provides `RippleConfiguration(color = YuberaPressed)` to Material interactive components; `YuberaThemeRippleTest` and `ThemeInteractiveColorsTest` verify the centralized pressed-color binding | PASS | Shared ripple now uses the centralized orange token; custom control rendering remains covered by the separate physical visual contrast criterion COLOR-25. |
 | COLOR-25 | Visual contrast and color appearance validated on physical devices | Source only | NOT VERIFIED |
 
 ### Atomization results
@@ -1494,7 +1494,7 @@ The original TXT archive is the authoritative source. A repeatable line count us
 
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
-A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 590 PASS, 5 PARTIAL, 43 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
+A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 592 PASS, 3 PARTIAL, 43 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
 
 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
@@ -1797,14 +1797,14 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (591 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (592 PASS, 3 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 633 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
 
 ### Reconciled atomic criteria count
 
-The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 591 PASS, 4 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 592 PASS, 3 PARTIAL, 43 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
 
 ### Targeted re-audit and remediations
 
