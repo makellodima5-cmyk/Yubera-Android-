@@ -143,6 +143,7 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Frame categories are Support, Plus, Admin only | `ProfileEditScreen.kt` | PASS | No extra category. |
 | Admin category is hidden from non-admins | `ProfileEditScreen.kt` | PASS | `profile.isAdmin` guard. |
 | Admin frames require admin rights and backend available-frame membership | `isProfileFrameAvailable` | PASS | Validated at selection and before save. |
+| Hardcoded frame IDs exactly match backend frame IDs and remote asset names | `ProfileEditScreen.kt` frame registry | NOT VERIFIED | No authenticated profile/frame payload or rendered remote frame sample is available; entitlement logic is code-verified. |
 | Support frames depend on available-support entitlements | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | Locked when not in available list. |
 | Plus frames require active Plus subscription | `ProfileEditScreen.kt`, `isProfileFrameAvailable` | PASS | `profile.isPlus` guard. |
 | Frame carousel is horizontal and has no-frame option | `ProfileEditScreen.kt` | PASS | Horizontal scroll row includes null frame. |
