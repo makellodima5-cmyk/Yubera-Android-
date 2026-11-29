@@ -112,7 +112,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
                         val count = EpisodeNotificationPolicy.selectedVoiceEpisodeCount(selectedVoiceId, sources)
                             ?: return@forEach
                         val previous = subscription.lastKnownEpisodesAired
-                        EpisodeNotificationPolicy.releasedEpisodes(previous, count).forEach { episode ->
+                        EpisodeNotificationPolicy.selectedVoiceReleasedEpisodes(selectedVoiceId, sources, previous).forEach { episode ->
                             ensureCurrentAccount(tokenStore, activeAccountStore, token, accountId)
                             notificationDao.insertIfNew(AnimeEpisodeNotificationEntity(
                                 animeId = subscription.animeId,
