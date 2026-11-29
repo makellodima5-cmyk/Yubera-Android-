@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.test.boundsInRoot
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -56,7 +57,7 @@ class StartupScreenCompactHeightTest {
     fun retryableFailureControlsFit320DpViewport() {
         val heightDp = 320
         composeRule.setContent {
-            val configuration = LocalConfiguration.current.copy(screenHeightDp = heightDp)
+            val configuration = Configuration(LocalConfiguration.current).apply { screenHeightDp = heightDp }
             CompositionLocalProvider(LocalConfiguration provides configuration) {
                 Box(Modifier.fillMaxWidth().height(heightDp.dp).testTag("splash_viewport")) {
                     StartupScreen(
