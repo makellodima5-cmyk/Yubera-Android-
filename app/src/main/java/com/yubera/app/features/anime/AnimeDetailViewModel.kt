@@ -181,14 +181,14 @@ class AnimeDetailViewModel @Inject constructor(
         }
     }
 
-    fun recordPlaybackSnapshot(sourceId: String, episodeNumber: Int, snapshot: KodikPlaybackSnapshot) {
+    internal fun recordPlaybackSnapshot(sourceId: String, episodeNumber: Int, snapshot: KodikPlaybackSnapshot) {
         val source = sourcesState.value.firstOrNull { it.id == sourceId } ?: return
         val episode = source.episodes.firstOrNull { it.number == episodeNumber } ?: return
         if (!KodikLinkPolicy.isTrustedHttpsUrl(episode.link)) return
         viewModelScope.launch {
             progressMutex.withLock {
                 val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
-                if (previous != null && (previous.episodeNumber != episodeNumber || previous.preferredSourceId != sourceId) return@withLock
+                if (previous != null && (previous.episodeNumber != episodeNumber || previous.preferredSourceId != sourceId)) return@withLock
                 val now = System.currentTimeMillis()
                 val duration = maxOf(snapshot.durationMillis, previous?.durationMillis ?: 0L)
                 val position = if (snapshot.ended && duration > 0L) duration else snapshot.positionMillis

@@ -54,6 +54,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.yubera.app.core.player.KodikLinkPolicy
 import com.yubera.app.core.player.KodikPlaybackSnapshot
 import com.yubera.app.core.player.parseKodikPlaybackSnapshot
+import com.yubera.app.core.player.buildKodikResumeUrl
 import com.yubera.app.core.network.YuberaEndpoints
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
@@ -299,7 +300,7 @@ internal fun KodikEmbedWebView(
         loadError?.let { message ->
             Column(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),
-                horizontalAlignment = Alignment.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(message, color = YuberaMuted)

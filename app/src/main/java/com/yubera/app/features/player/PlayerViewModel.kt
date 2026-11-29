@@ -158,7 +158,7 @@ class PlayerViewModel @Inject constructor(
         mutableState.value = mutableState.value.copy(progress = openedProgress)
     }
 
-    fun recordPlaybackSnapshot(snapshot: KodikPlaybackSnapshot) {
+    internal fun recordPlaybackSnapshot(snapshot: KodikPlaybackSnapshot) {
         val current = mutableState.value
         val sourceId = current.selectedSourceId ?: return
         val episodeNumber = current.selectedEpisodeNumber ?: return
@@ -168,7 +168,7 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             progressMutex.withLock {
                 val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
-                if (previous != null && (previous.episodeNumber != episodeNumber || previous.preferredSourceId != sourceId) return@withLock
+                if (previous != null && (previous.episodeNumber != episodeNumber || previous.preferredSourceId != sourceId)) return@withLock
                 val now = System.currentTimeMillis()
                 val duration = maxOf(snapshot.durationMillis, previous?.durationMillis ?: 0L)
                 val position = if (snapshot.ended && duration > 0L) duration else snapshot.positionMillis

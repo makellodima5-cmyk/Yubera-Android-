@@ -9,7 +9,6 @@ import com.yubera.app.core.domain.library.EpisodeCompletionPolicy
 import com.yubera.app.core.database.dao.AnimeEpisodeNotificationDao
 import com.yubera.app.core.session.ActiveAccountStore
 import com.yubera.app.core.domain.library.PersonalLibraryRepository
-import com.yubera.app.core.domain.library.EpisodeCompletionPolicy
 import com.yubera.app.data.settings.UserSettingsRepository
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -177,7 +176,7 @@ internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: Anime
         .any(status::contains)
     if (!ongoing && anime.episodes > 0 && (progress.completedEpisodeNumber ?: 0) >= anime.episodes) return false
     return (progress.completedEpisodeNumber ?: 0) < episodeNumber
-
+}
 
 private fun String.toReleaseDate(): LocalDate? {
     val value = trim()

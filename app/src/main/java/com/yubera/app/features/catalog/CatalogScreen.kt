@@ -1,25 +1,20 @@
 package com.yubera.app.features.catalog
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.expandIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkOut
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.drawBehind
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -190,12 +185,19 @@ fun CatalogScreen(
                         .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
                 )
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                AnimatedVisibility(
-                        visible = panel,
-                        enter = if (motionAllowed) fadeIn() + expandIn(expandFrom = Alignment.TopEnd) + scaleIn(initialScale = .92f) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 10 }) else EnterTransition.None,
-                        exit = if (motionAllowed) fadeOut() + shrinkOut(shrinkTowards = Alignment.TopEnd) + scaleOut(targetScale = .92f) + androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 10 }) else ExitTransition.None
-                    ) {
+            AnimatedContent(
+                targetState = panel,
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                contentAlignment = Alignment.TopEnd,
+                transitionSpec = {
+                    if (motionAllowed) {
+                        (fadeIn(tween(180)) + scaleIn(initialScale = .92f, animationSpec = tween(180))) togetherWith
+                            (fadeOut(tween(120)) + scaleOut(targetScale = .92f, animationSpec = tween(120)))
+                    } else EnterTransition.None togetherWith ExitTransition.None
+                },
+                label = "catalog-filter-panel"
+            ) { visible ->
+                if (visible) {
                     FilterPanel(
                         state,
                         viewModel::updateDraft,
@@ -203,7 +205,7 @@ fun CatalogScreen(
                         { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
                         { panel = false }
                     )
-                }
+                } else Spacer(Modifier.size(0.dp))
             }
         }
         if (state.items.isNotEmpty()) {
