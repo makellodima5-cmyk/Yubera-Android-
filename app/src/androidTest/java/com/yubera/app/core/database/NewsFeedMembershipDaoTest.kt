@@ -10,11 +10,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 @RunWith(AndroidJUnit4::class)
 class NewsFeedMembershipDaoTest {
     @Test
-    fun unbookmarkDeletesDetailOnlyRowButRetainsFeedCacheRow() {
+    fun unbookmarkDeletesDetailOnlyRowButRetainsFeedCacheRow() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, YuberaDatabase::class.java).build()
         try {
@@ -30,9 +32,7 @@ class NewsFeedMembershipDaoTest {
 
             assertTrue(newsDao.getById(1L)?.isInFeed == true)
             assertTrue(newsDao.getById(2L)?.isInFeed == false)
-            assertEquals(listOf(2L), bookmarks.observeBookmarkedIds().let { flow ->
-                kotlinx.coroutines.runBlocking { flow.first() }
-            })
+            assertEquals(listOf(2L), bookmarks.observeBookmarkedIds().first())
 
             bookmarks.remove(2L)
             newsDao.deleteIfNotInFeedOrBookmarked(2L)
