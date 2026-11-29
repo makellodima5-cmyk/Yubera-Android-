@@ -162,7 +162,12 @@ fun CatalogScreen(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (state.items.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(if (state.errorMessage != null) "Каталог пока недоступен" else "Ничего не найдено", color = YuberaMuted)
+                    when {
+                        state.isRefreshing -> CircularProgressIndicator(color = YuberaPrimary)
+                        state.errorMessage != null -> Text("Каталог пока недоступен", color = YuberaMuted)
+                        state.query.isNotBlank() -> Text("Ничего не найдено", color = YuberaMuted)
+                        else -> Text("Каталог пуст", color = YuberaMuted)
+                    }
                 }
             } else {
                 LazyVerticalGrid(
