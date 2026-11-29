@@ -1503,3 +1503,47 @@ Source review found the screen exposed the error state but did not offer a visib
 ## Source-inventory correction — per-document counts (2026-11-29)
 
 The earlier supplemental trace table had several incorrect per-document counts despite the total remaining 1,534. It has been replaced with exact source line counts and marker counts: Profile Edit 58; Title 106; Catalog 136; Home 108; Registration 81; Telegram Login 81; Welcome/Login 75; News 223; Filter Overlay 61; My/Global Color 154. The corrected total remains 1,534. This is inventory accounting only and does not claim complete line-to-criterion mapping.
+
+
+## Source-line mapping — Catalog and Filter Overlay (documents 5 and 12)
+
+This mapping is grounded in the exact UTF-8 source files from `Архив 2.zip`. Ranges below point to source lines (not generated line numbers in this matrix). Existing criterion IDs are grouped where one criterion covers multiple source clauses; compound source requirements still require further splitting before the final 100% traceability claim.
+
+### Catalog — source line to criterion groups
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 6–10 | Purpose, catalog-only search, no decorative background, two-column mobile layout | CAT-01, CAT-06 |
+| 14–20 | Palette, light/muted text, rating star, age label, restrained outlines, accent | CAT-02, CAT-03, CAT-12, CAT-13 |
+| 22–37 | Header, shared logo, notifications button and route-only behavior | CAT-04, CAT-05 |
+| 41–45 | Two-column grid, equal side padding, vertical spacing and adaptive width | CAT-06–CAT-08, CAT-10 |
+| 49–64 | Poster/card width and proportion; shared Popular/New size; horizontal announcement exception | CAT-09–CAT-11, CAT-18, CAT-19 |
+| 69–84 | Rating and age badges, missing-value handling, no arbitrary poster metadata | CAT-12–CAT-14 |
+| 90–108 | Title below poster, line limit, metadata order/format and omission of missing data | CAT-11, CAT-15–CAT-17 |
+| 112–123 | 50-item pagination, source order, bounded controls, compact page numbers and final partial page | CAT-20–CAT-27 |
+| 127–134 | Existing catalog search only, no new search logic, filter toggle placement and scope | CAT-28–CAT-30 |
+| 138–143 | Whole-card click and exact selected anime navigation; return preservation | CAT-31–CAT-33 |
+| 147–158 | Catalog page and scroll position restoration after detail return | CAT-33 |
+| 162–179 | Shared bottom nav and reselect-to-reset behavior, including Catalog | CAT-34 |
+| 184–189 | Result, search-empty, load and optional-data states | CAT-35–CAT-38 |
+| 202–210 | Home Popular/New card consistency and announcements exception | CAT-18, CAT-19 |
+| 218–227 | Scope restrictions, mobile adaptation, poster geometry and consistency | CAT-01, CAT-09, CAT-18–CAT-19, CAT-39–CAT-40 |
+
+### Filter Overlay — source line to criterion groups
+
+| Source lines | Source section / requirement group | Criteria |
+|---:|---|---|
+| 3–12 | Overlay above grid, no layout shift, search remains visible, fixed position, optional scrim | FLT-01–FLT-05 |
+| 16–32 | Palette, rounded/bordered panel, header, compact responsive layout, button-to-panel connection | FLT-06–FLT-09, FLT-11 |
+| 34–48 | Open animation and no layout movement | FLT-10–FLT-13 |
+| 50–62 | X/toggle close, reverse animation, draft persistence | FLT-12, FLT-14–FLT-16 |
+| 66–80 | Position below search, fixed while scroll, auto-close on pagination and return state | FLT-03–FLT-04, FLT-17–FLT-18 |
+| 83–104 | Compact controls; status, type, multi-genre, age values from actual catalog | FLT-19–FLT-23, FLT-40–FLT-43 |
+| 106–110 | Year inputs and numeric/range validation with inline error | FLT-24–FLT-28 |
+| 112–118 | Rating slider, 0.0–10.0 range, reasonable step, zero means unrestricted | FLT-29–FLT-31 |
+| 122–134 | Reset defaults, clear draft+applied, keep panel open, no separate search, idempotent | FLT-32–FLT-34 |
+| 138–152 | Apply validation, applied state, matching results, page reset, empty state, invalid-input handling | FLT-35–FLT-39 |
+| 156–168 | Compact dropdown, adaptive direction, dismissal, single menu, touch and inner scrolling | FLT-40–FLT-43 |
+| 172–180 | Touch size, Reduce Motion, system insets, resize, visual states | FLT-13, FLT-44–FLT-46 |
+| 185–191 | Out-of-scope boundaries: cards, search, bottom navigation and catalog structure | FLT-01–FLT-05; scope guard |
+
