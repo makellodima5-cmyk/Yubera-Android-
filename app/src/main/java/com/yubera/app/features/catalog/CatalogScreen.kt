@@ -1,6 +1,10 @@
 package com.yubera.app.features.catalog
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -9,7 +13,13 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkOut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.drawBehind
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -124,14 +137,12 @@ fun CatalogScreen(
                 placeholder = { Text("Название аниме") },
                 singleLine = true
             )
-            val filterInteraction = rememberYuberaPressInteractionSource()
-            IconButton(
+            CatalogFilterToggle(
+                opened = panel,
+                motionAllowed = motionAllowed,
                 onClick = { panel = !panel },
-                modifier = Modifier.padding(start = 6.dp).background(if (panel) YuberaPrimary.copy(alpha = 0.18f) else YuberaSurface, RoundedCornerShape(12.dp)).yuberaPressScale(filterInteraction),
-                interactionSource = filterInteraction
-            ) {
-                Icon(Icons.Default.FilterList, "Фильтры", tint = YuberaPrimary)
-            }
+                modifier = Modifier.padding(start = 6.dp)
+            )
         }
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
@@ -180,20 +191,18 @@ fun CatalogScreen(
                 )
             }
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                Column {
-                    AnimatedVisibility(
+                AnimatedVisibility(
                         visible = panel,
                         enter = if (motionAllowed) fadeIn() + expandIn(expandFrom = Alignment.TopEnd) + scaleIn(initialScale = .92f) + androidx.compose.animation.slideInHorizontally(initialOffsetX = { it / 10 }) else EnterTransition.None,
                         exit = if (motionAllowed) fadeOut() + shrinkOut(shrinkTowards = Alignment.TopEnd) + scaleOut(targetScale = .92f) + androidx.compose.animation.slideOutHorizontally(targetOffsetX = { it / 10 }) else ExitTransition.None
                     ) {
-                        FilterPanel(
-                            state,
-                            viewModel::updateDraft,
-                            { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
-                            { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
-                            { panel = false }
-                        )
-                    }
+                    FilterPanel(
+                        state,
+                        viewModel::updateDraft,
+                        { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
+                        { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
+                        { panel = false }
+                    )
                 }
             }
         }
@@ -204,6 +213,73 @@ fun CatalogScreen(
                 PaginationNumbers(page, count) { selected -> page = selected; panel = false; pendingScrollToTop = true }
                 val nextInteraction = rememberYuberaPressInteractionSource()
                 TextButton(onClick = { page = (page + 1).coerceAtMost(count - 1); panel = false; pendingScrollToTop = true }, modifier = Modifier.yuberaPressScale(nextInteraction), interactionSource = nextInteraction, enabled = page < count - 1) { Text("›") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CatalogFilterToggle(
+    opened: Boolean,
+    motionAllowed: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = RoundedCornerShape(12.dp)
+    val background by animateColorAsState(
+        targetValue = if (opened) YuberaPrimary.copy(alpha = 0.18f) else YuberaSurface,
+        animationSpec = if (motionAllowed) tween(180) else snap(),
+        label = "filter-toggle-background"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (opened) YuberaPrimary else YuberaMuted.copy(alpha = 0.28f),
+        animationSpec = if (motionAllowed) tween(180) else snap(),
+        label = "filter-toggle-border"
+    )
+    val glow by animateFloatAsState(
+        targetValue = if (opened) 1f else 0f,
+        animationSpec = if (motionAllowed) tween(220) else snap(),
+        label = "filter-toggle-glow"
+    )
+    val interaction = rememberYuberaPressInteractionSource()
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .drawBehind {
+                if (glow > 0f) {
+                    val radius = size.maxDimension * 1.25f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(YuberaPrimary.copy(alpha = 0.35f * glow), Color.Transparent),
+                            center = Offset(size.width / 2f, size.height / 2f),
+                            radius = radius
+                        ),
+                        radius = radius,
+                        center = Offset(size.width / 2f, size.height / 2f)
+                    )
+                }
+            }
+            .background(background, shape)
+            .border(1.dp, borderColor, shape)
+            .yuberaPressScale(interaction),
+        contentAlignment = Alignment.Center
+    ) {
+        IconButton(onClick = onClick, interactionSource = interaction) {
+            AnimatedContent(
+                targetState = opened,
+                transitionSpec = {
+                    if (motionAllowed) {
+                        (androidx.compose.animation.fadeIn(tween(160)) + scaleIn(initialScale = 0.72f, animationSpec = tween(160))) togetherWith
+                            (androidx.compose.animation.fadeOut(tween(100)) + scaleOut(targetScale = 0.72f, animationSpec = tween(100)))
+                    } else EnterTransition.None togetherWith ExitTransition.None
+                },
+                label = "filter-toggle-icon"
+            ) { isOpened ->
+                Icon(
+                    if (isOpened) Icons.Default.Close else Icons.Default.FilterList,
+                    contentDescription = if (isOpened) "Закрыть фильтры" else "Открыть фильтры",
+                    tint = YuberaPrimary
+                )
             }
         }
     }
@@ -252,7 +328,8 @@ private fun FilterPanel(
         border = androidx.compose.foundation.BorderStroke(1.dp, YuberaPrimary.copy(.45f)),
         shadowElevation = 12.dp
     ) {
-        Column(Modifier.padding(12.dp).heightIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+        Column(Modifier.padding(12.dp).heightIn(max = screenHeight * 0.85f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.FilterList, contentDescription = null, tint = YuberaPrimary)
                 Text("Фильтры", Modifier.weight(1f).padding(start = 8.dp), color = YuberaOnBackground, fontWeight = FontWeight.Bold)
