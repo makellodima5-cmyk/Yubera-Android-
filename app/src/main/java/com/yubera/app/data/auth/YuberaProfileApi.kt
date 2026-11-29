@@ -5,10 +5,40 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface YuberaProfileApi {
     @GET("api/yubera/community?action=me")
     suspend fun getMyProfile(@Header("Authorization") authorization: String): YuberaCommunityResponse
+
+    @GET("api/yubera/community")
+    suspend fun getPeople(
+        @Header("Authorization") authorization: String,
+        @Query("action") action: String = "friends",
+        @Query("page") page: Int = 0,
+        @Query("direction") direction: String? = null,
+        @Query("q") query: String? = null
+    ): YuberaPeopleResponse
+
+    @GET("api/yubera/community")
+    suspend fun getPublicProfile(
+        @Header("Authorization") authorization: String,
+        @Query("action") action: String = "profile",
+        @Query("userId") userId: String
+    ): YuberaPublicProfileResponse
+
+    @GET("api/yubera/community")
+    suspend fun getCollection(
+        @Header("Authorization") authorization: String,
+        @Query("action") action: String = "collection",
+        @Query("id") collectionId: String
+    ): YuberaCollectionDetailResponse
+
+    @POST("api/yubera/community")
+    suspend fun communityAction(
+        @Header("Authorization") authorization: String,
+        @Body request: YuberaCommunityActionRequest
+    ): YuberaProfileUpdateResponse
 
     @POST("api/yubera/community")
     suspend fun updateProfile(
@@ -106,4 +136,67 @@ data class YuberaProfileUpdateRequest(
 data class YuberaProfileUpdateResponse(
     val ok: Boolean = false,
     val error: String? = null
+)
+
+
+@Serializable
+data class YuberaPeopleResponse(
+    val users: List<YuberaCommunityPerson> = emptyList(),
+    val total: Int = 0,
+    val hasMore: Boolean = false,
+    val error: String? = null
+)
+
+@Serializable
+data class YuberaCommunityPerson(
+    val id: String = "",
+    val telegram_first_name: String = "",
+    val telegram_last_name: String? = null,
+    val telegram_username: String? = null,
+    val telegram_photo_url: String? = null,
+    val bio: String? = null,
+    val avatar_frame: String? = null,
+    val is_following: Int = 0,
+    val created_at: String? = null
+) {
+    val displayName: String
+        get() = listOfNotNull(telegram_first_name.takeIf(String::isNotBlank), telegram_last_name?.takeIf(String::isNotBlank))
+            .joinToString(" ").ifBlank { telegram_username?.takeIf(String::isNotBlank) ?: "Пользователь" }
+}
+
+@Serializable
+data class YuberaPublicProfileResponse(
+    val profile: YuberaCommunityProfile? = null,
+    val collections: List<YuberaCollectionSummary> = emptyList(),
+    val error: String? = null
+)
+
+@Serializable
+data class YuberaCollectionDetailResponse(
+    val collection: YuberaCollectionSummary? = null,
+    val items: List<YuberaCollectionItem> = emptyList(),
+    val titleLimit: Int = 50,
+    val error: String? = null
+)
+
+@Serializable
+data class YuberaCollectionItem(
+    val anime_id: String = "",
+    val position: Int = 0,
+    val added_at: Long? = null
+)
+
+@Serializable
+data class YuberaCommunityActionRequest(
+    val action: String,
+    val userId: String? = null,
+    val following: Boolean? = null,
+    val id: String? = null,
+    val title: String? = null,
+    val description: String? = null,
+    val coverKey: String? = null,
+    val isPublic: Boolean? = null,
+    val animeId: String? = null,
+    val pinned: Boolean? = null,
+    val liked: Boolean? = null
 )
