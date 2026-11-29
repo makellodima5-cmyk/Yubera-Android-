@@ -488,6 +488,37 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 | Watch Later/Subscriptions/History tiles route to separate lists | `MyScreen.kt`, `AppNavHost.kt` | PASS | Screens backed by Room list data. |
 | Bottom nav My active and repeat selection resets | `AppNavHost.kt` | PASS | Reset nonce logic. |
 | No clipping/vertical scroll conflict on mobile | Source only | NOT VERIFIED | Visual/device QA intentionally deferred. |
+| Global graphite backgrounds and orange accent are neutral, consistent, and tokenized | Theme/color tokens | PASS | Shared colors used across screens; no purple/blue neon palette. |
+| Primary text, secondary text, borders, separators, and pressed states use shared tokens | `Color.kt`, theme, components | PASS | Theme token usage. |
+| My header logo centered with notifications on right and unread indicator | `MyScreen.kt` | PASS | Shared header; red unread dot when count>0. |
+| My title is large, left-aligned, and separated from Favorites | `MyScreen.kt` | PASS | Source layout. |
+| Favorites carousel is directly under My title and before navigation tiles | `MyScreen.kt` | PASS | LazyColumn item order. |
+| Favorites header has orange heart and title; no overflow menu | `MyScreen.kt` | PASS | No three-dot control. |
+| Central favorite is largest, front-facing, and centered | `Carousel`, `Poster` | PASS | Center offset 0, scale 1, rotation 0. |
+| Adjacent cards are smaller, rotated, and visible on both sides | `favoriteCarouselOffsets`, `Carousel` | PASS | Up to three nearest cards for small lists; five for larger lists. |
+| Far cards progressively reduce scale/rotate/blur when list has five or more items | `Carousel` | PASS | Offset-dependent scale/rotation/blur. |
+| Carousel is cyclic for swipes in both directions | `favoriteCarouselOffsets`, center index math | PASS | Modular index wrapping. |
+| Swipe gestures move cards continuously then settle on center | `Carousel` drag state/animations | PASS | Horizontal drag transforms live; threshold and settle. |
+| Side-card tap centers first then opens that exact anime ID | `Carousel.pendingNavigation` | PASS | Delayed open checks selected ID. |
+| Central card opens immediately | `Carousel` click handler | PASS | Immediate callback. |
+| Delayed navigation is cancelled on subsequent taps/swipes/removals | `pendingNavigation`, `Carousel` | PASS | Added cancellation on drag start/cancel, central tap and removal. |
+| Carousel state and navigation use anime IDs rather than title-only/index-only identity | `Carousel`, `MyScreen` | PASS | Selected ID rechecked before delayed open. |
+| Small favorite counts render without fake posters or duplicate broken positions | `favoriteCarouselOffsets`, empty state, tests | PASS | 0, 1, 2, 3, 4, and 5+ policy paths tested. |
+| Poster card is vertical and central/sides preserve aspect ratio | `Poster` | PASS | Fixed poster ratio and scaled transforms. |
+| Poster shows rating and nonblank age badge | `Poster` | PASS | Blank age strings hidden. |
+| Poster title is inside bottom gradient, white, limited, and ellipsized | `Poster` | PASS | Bottom overlay and gradient. |
+| Favorite heart is filled red and removes title | `Poster`, `MyViewModel.removeFavorite` | PASS | Red heart action. |
+| Removing central favorite selects adjacent card and wraps at end | `centerIndexAfterFavoriteRemoval`, tests | PASS | Policy tests central removal and wrap. |
+| Removing a side favorite preserves current central favorite | `centerIndexAfterFavoriteRemoval`, tests | PASS | Center index shifts only if deleted item was before center. |
+| Removing last favorite transitions to compact empty state with add hint | `MyScreen.kt` | PASS | Empty state text, no fake posters. |
+| Favorites loading/error states use skeleton/retry and poster fallback | `MyScreen.kt`, `MyViewModel` | PASS | Skeleton and retry, fallback initials. |
+| Watch Later/Subscriptions/History tiles have correct orange icons, white titles, gray subtitles, arrows | `Tile`, `MyScreen` | PASS | Shared tile component. |
+| Tiles are wide, rounded graphite, outlined, and whole-tile clickable | `Tile` | PASS | Card onClick and press feedback. |
+| Each tile opens the corresponding separate list route | `MyScreen`, `AppNavHost` | PASS | Watch later/subscriptions/history route. |
+| Bottom navigation is shared, My is active orange, other tabs neutral | `AppNavHost` | PASS | Shared nav. |
+| Re-selecting My resets to initial state/top | `AppNavHost`, `MyScreen` | PASS | Reset key clears scroll and center. |
+| Reduce Motion removes long carousel transitions/rotation/blur and press feedback is reactive | `Carousel`, `YuberaPressMotion` | PASS | 0 duration, reduced transform; global observer. |
+| Small viewport and vertical scroll do not clip carousel or overlap bottom navigation | Source only | NOT VERIFIED | Screenshot/layout QA across compact widths is deferred. |
 
 ## Cross-document audit closure
 
