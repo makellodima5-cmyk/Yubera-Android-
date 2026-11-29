@@ -219,14 +219,14 @@ fun ProfileScreen(
                                 ProfileCollectionPoster(poster, collection.title, Modifier.fillMaxSize())
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .9f)), startY = 0f, endY = 900f)))
                                 Column(Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(collection.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                    Text(collection.title, color = YuberaOnAccent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Icon(if (collection.is_public == 1) Icons.Default.Public else Icons.Default.Lock, null, tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(14.dp))
-                                        Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
+                                        Icon(if (collection.is_public == 1) Icons.Default.Public else Icons.Default.Lock, null, tint = YuberaOnAccent.copy(alpha = .8f), modifier = Modifier.size(14.dp))
+                                        Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = YuberaOnAccent.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Icon(Icons.Default.FavoriteBorder, null, tint = YuberaPrimary, modifier = Modifier.size(15.dp))
-                                        Text(collection.like_count.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                        Text(collection.like_count.toString(), color = YuberaOnAccent, style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
