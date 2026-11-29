@@ -1485,6 +1485,6 @@ The original TXT archive is the authoritative source. Local line counting identi
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Supplemental criteria currently created: **633** (557? — recalculated below; see exact status counts).
+- Supplemental criteria currently created: **633** — **584 PASS, 4 PARTIAL, 45 NOT VERIFIED** (source-code evidence only; visual/device checks are deferred).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
