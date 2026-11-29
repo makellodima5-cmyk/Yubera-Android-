@@ -636,3 +636,77 @@ The original title-screen specification explicitly requires the existing embedde
 
 - Season/season-number metadata and season selector support: mobile catalog/API contract is still not verified. The website Kodik API currently exposes season arrays only for its WorldArt-import path; the Android DTO currently consumes flat source episode lists. This must be assessed against original requirements and actual catalog records before adding an Android season UI or changing backend behavior.
 - This inspection was read-only in the website repository. No website files, migrations, deployment, user-facing behavior, or design were changed.
+
+
+## Atomic re-check — original title-screen specification (document 4)
+
+The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read directly from `Архив 2.zip`. This table adds finer-grained criteria beyond the existing 51 tracked checks. It does not replace source-line atomization for the other 13 documents.
+
+| ID | Atomic criterion from source | Android evidence | Status | Evidence boundary / notes |
+|---|---|---|---|---|
+| TITLE-01 | Screen opens for selected catalog title from app destinations | Nav route and `AnimeDetailScreen` | PASS | Code-level route |
+| TITLE-02 | Dark theme with no title-page banner/background image | Compose theme and screen surfaces | PASS | Code-level; visual comparison deferred |
+| TITLE-03 | Thin neutral surfaces, light primary text, gray secondary text, orange/coral accent | Theme tokens and screen components | PASS | Code-level; visual comparison deferred |
+| TITLE-04 | Rounded cards and restrained accent usage | Compose shapes/surfaces | PASS | Visual acceptance deferred |
+| TITLE-05 | Whole title page vertically scrolls | `AnimeDetailScreen` verticalScroll | PASS | Code-level |
+| TITLE-06 | Header has Back and YUBERA logo only | Header row | PASS | Code-level |
+| TITLE-07 | Back returns to previous destination | Navigation callback | PASS | Code-level route |
+| TITLE-08 | Poster is vertical, large, title-specific, cropped without distortion | `TitleHero` | PASS | Source/layout evidence; visual acceptance deferred |
+| TITLE-09 | Rating badge appears on poster only when rating exists | `TitleHero` | PASS | Code-level |
+| TITLE-10 | Age badge appears only when nonblank age rating exists | `TitleHero` | PASS | Code-level |
+| TITLE-11 | Badges avoid poster center | Top-left rating, bottom-right age | PASS | Code-level placement; visual acceptance deferred |
+| TITLE-12 | Localized title is displayed | `TitleHero` | PASS | Code-level |
+| TITLE-13 | Original/romanized title is optional and hidden when absent | `TitleHero` | PASS | Code-level |
+| TITLE-14 | Long title wraps without arbitrary one-line truncation | Compose title Text | PASS | Code-level |
+| TITLE-15 | Status, kind, year, episode total, aired count and genres show only when available | `TitleHero` / `MetaPill` | PASS | Code-level |
+| TITLE-16 | Season/season-number metadata shown when source provides it | Catalog item and mobile DTO currently omit season | NOT VERIFIED | Backend source contract does not currently expose ordinal season data; do not infer or fabricate |
+| TITLE-17 | Favorite action adds/removes and reflects state | `AnimeDetailViewModel` / library repo | PASS | Code-level and policy tests |
+| TITLE-18 | Watch-later action adds/removes and reflects state | `AnimeDetailViewModel` / library repo | PASS | Code-level and policy tests |
+| TITLE-19 | Subscribe action is restricted to eligible ongoing titles | `AnimeDetailScreen` state condition | PASS | Code-level |
+| TITLE-20 | Subscription dialog lists available voices and binds subscription to selected source | Subscription UI / repository / worker | PASS | Code-level and existing tests |
+| TITLE-21 | Rating block is below hero/actions and shows aggregate number/star without “Average rating” wording | `RatingSection` | PASS | Code-level |
+| TITLE-22 | Rating scale has exactly 10 selectable stars | `RatingSection`, values 1..10 | PASS | Code-level |
+| TITLE-23 | Selected stars and existing saved rating are displayed; user can change it | `RatingSection` | PASS | Code-level |
+| TITLE-24 | Rating save errors/loading are represented | `RatingSection` / ViewModel | PASS | Code-level |
+| TITLE-25 | Description is hidden if absent | Screen condition | PASS | Code-level |
+| TITLE-26 | Description preview is limited and expands/collapses | Screen state and TextButton | PASS | Code-level |
+| TITLE-27 | Expand button is hidden when no overflow and short text | Text layout overflow state | PASS | Code-level |
+| TITLE-28 | Screenshots are title-specific, horizontal and source-provided | Catalog screenshot data / LazyRow | PASS | Code-level |
+| TITLE-29 | Screenshot strip does not add an “All frames” action or separate route | Screen | PASS | Code-level |
+| TITLE-30 | Frame opens enlarged viewer with next/previous, close and prior strip position preserved | `FrameViewer` | PASS | Code-level; physical gesture QA deferred |
+| TITLE-31 | Video block is hidden when neither episodes nor trailer exists | `AnimeDetailScreen` condition | PASS | Code-level |
+| TITLE-32 | Anime and trailer mode controls appear only when both modes are available | Screen mode condition | PASS | Code-level |
+| TITLE-33 | Anime mode shows voiceover dropdown with only available sources | `OutlinedButton` + `DropdownMenu` | PASS | Code-level |
+| TITLE-34 | Episode list is horizontal and uses actual episode numbers | `LazyRow` and `EpisodeProgressCard` | PASS | Code-level |
+| TITLE-35 | Selected episode has visible selected state | `EpisodeProgressCard` | PASS | Code-level |
+| TITLE-36 | Episode card has progress bar and no elapsed/remaining time labels | `EpisodeProgressCard` | PASS | Code-level |
+| TITLE-37 | Completed episodes display checkmark and preserve completion when replayed | Progress policy/ViewModel | PASS | Code-level and tests |
+| TITLE-38 | Progress updates from player telemetry and persists | WebView telemetry / ViewModel / repository | PASS | Code-level; device playback deferred |
+| TITLE-39 | Resume starts from saved unfinished position | `start_from` URL policy | PARTIAL | Android and website use parameter; Kodik may ignore it on some versions; playback proof deferred |
+| TITLE-40 | Embedded player uses existing WebView/source, not a replacement native player | `KodikEmbedWebView` | PASS | Architecture verified |
+| TITLE-41 | Trailer mode hides voiceover/episode selectors and uses YouTube | `YoutubeTrailer` | PASS | Code-level |
+| TITLE-42 | Trailer mode is hidden if trailer unavailable | Screen condition | PASS | Code-level |
+| TITLE-43 | Related titles follow video, are horizontal larger vertical cards | `RelatedAnimeCard` | PASS | Code-level; visual acceptance deferred |
+| TITLE-44 | Related title card shows poster, optional rating/age, title | `RelatedAnimeCard` | PASS | Code-level |
+| TITLE-45 | Related selection combines franchise/relations and genre similarity, excludes current title | `AnimeRelatedPolicy` / repository | PASS | Unit tests |
+| TITLE-46 | No separate “All related” route/button; empty related block hidden | Screen | PASS | Code-level |
+| TITLE-47 | Comments is final main block and count shown when available | Screen order / `CommentsSection` | PASS | Code-level |
+| TITLE-48 | Comment input and send remain visible when empty; send gated by auth | `CommentsSection` | PASS | Code-level |
+| TITLE-49 | Root comment rows include author avatar/name/date/body/likes | `CommentsSection` / `CommentHeader` | PASS | Code-level |
+| TITLE-50 | Like toggles current user's root/reply likes | ViewModel/API | PASS | Code-level |
+| TITLE-51 | Own comments/replies only show delete action and deletion confirmation | `CommentHeader` + AlertDialog | PASS | Code-level |
+| TITLE-52 | Foreign comments do not show owner actions | `CommentHeader` owner predicate | PASS | Code-level |
+| TITLE-53 | Empty comments state still leaves input available | `CommentsSection` | PASS | Code-level |
+| TITLE-54 | Loading, retry, paging and empty states are present | `CommentsSection` / ViewModel | PASS | Code-level; paging is “show more”, not an “all comments” page |
+| TITLE-55 | Missing poster metadata, original title, description, frames, video modes, related items and ratings do not create empty placeholders | Screen conditions | PASS | Code-level |
+| TITLE-56 | Loading avoids abrupt content layout and uses coherent loading state | Screen/ViewModel | PARTIAL | Loading states exist; screenshot/layout stability not validated |
+| TITLE-57 | Horizontal strips do not break vertical scrolling and compact-width layout | Compose scroll containers | NOT VERIFIED | Screenshot/layout QA is explicitly deferred |
+| TITLE-58 | Metadata wraps; controls remain readable and touchable at supported sizes | Compose source | NOT VERIFIED | Multi-viewport/font-scale QA deferred |
+
+### Current title-screen atomization result
+
+- 58 additional atomic criteria created for document 4.
+- 54 PASS, 2 PARTIAL, 2 NOT VERIFIED (code-level status only; counts do not imply visual/device acceptance).
+- Season metadata remains NOT VERIFIED because no ordinal season field is present in the mobile catalog DTO or current website catalog projection.
+- Resume remains PARTIAL because `start_from` is implemented by Android and website, but the website explicitly documents that Kodik may ignore it on some player versions.
+- Device and visual acceptance remain deferred by the user.
