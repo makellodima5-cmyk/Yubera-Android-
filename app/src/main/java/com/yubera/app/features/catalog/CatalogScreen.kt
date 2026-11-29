@@ -1,6 +1,5 @@
 package com.yubera.app.features.catalog
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.EnterTransition
@@ -10,7 +9,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.sharedBounds
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.animateFloatAsState
@@ -150,12 +148,16 @@ fun CatalogScreen(
                 placeholder = { Text("Название аниме") },
                 singleLine = true
             )
-            Box(Modifier.padding(start = 6.dp).size(width = 62.dp, height = 56.dp), contentAlignment = Alignment.Center) {
-                AnimatedVisibility(
-                    visible = !panel,
-                    enter = if (motionAllowed) fadeIn(tween(140)) else androidx.compose.animation.EnterTransition.None,
-                    exit = if (motionAllowed) fadeOut(tween(120)) else androidx.compose.animation.ExitTransition.None
-                ) {
+            AnimatedContent(
+                targetState = !panel,
+                modifier = Modifier.padding(start = 6.dp).size(width = 62.dp, height = 56.dp),
+                transitionSpec = {
+                    if (motionAllowed) fadeIn(tween(140)) togetherWith fadeOut(tween(120))
+                    else androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                },
+                label = "catalog-filter-toggle-slot"
+            ) { toggleVisible ->
+                if (toggleVisible) {
                     CatalogFilterToggle(
                         opened = panel,
                         motionAllowed = motionAllowed,
@@ -164,7 +166,7 @@ fun CatalogScreen(
                         animatedVisibilityScope = this,
                         onClick = { panel = !panel }
                     )
-                }
+                } else Spacer(Modifier.size(0.dp))
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -215,41 +217,52 @@ fun CatalogScreen(
                     }
                 }
             }
-            AnimatedVisibility(
-                visible = panel,
+            AnimatedContent(
+                targetState = panel,
                 modifier = Modifier.fillMaxSize(),
-                enter = if (motionAllowed) fadeIn(tween(180)) else androidx.compose.animation.EnterTransition.None,
-                exit = if (motionAllowed) fadeOut(tween(120)) else androidx.compose.animation.ExitTransition.None
-            ) {
-                Box(
-                    Modifier.fillMaxSize()
-                        .background(YuberaOverlayScrim)
-                        .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
-                )
+                transitionSpec = {
+                    if (motionAllowed) fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                    else androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                },
+                label = "catalog-filter-scrim"
+            ) { scrimVisible ->
+                if (scrimVisible) {
+                    Box(
+                        Modifier.fillMaxSize()
+                            .background(YuberaOverlayScrim)
+                            .clickable { /* Consume outside taps; filter panel closes only explicitly. */ }
+                    )
+                } else Spacer(Modifier.size(0.dp))
             }
-            AnimatedVisibility(
-                visible = panel,
+            AnimatedContent(
+                targetState = panel,
                 modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                enter = if (motionAllowed) fadeIn(tween(180)) else androidx.compose.animation.EnterTransition.None,
-                exit = if (motionAllowed) fadeOut(tween(120)) else androidx.compose.animation.ExitTransition.None
-            ) {
-                FilterPanel(
-                    state,
-                    viewModel::updateDraft,
-                    { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
-                    { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
-                    { panel = false },
-                    cornerRadius = filterCornerRadius,
-                    modifier = with(sharedTransitionScope) {
-                        Modifier.sharedBounds(
-                            sharedContentState = rememberSharedContentState(key = "catalog-filter-container"),
-                            animatedVisibilityScope = this@AnimatedVisibility,
-                            enter = fadeIn(tween(140)),
-                            exit = fadeOut(tween(120)),
-                            resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
-                        )
-                    }
-                )
+                contentAlignment = Alignment.TopEnd,
+                transitionSpec = {
+                    if (motionAllowed) fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                    else androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                },
+                label = "catalog-filter-panel"
+            ) { visible ->
+                if (visible) {
+                    FilterPanel(
+                        state,
+                        viewModel::updateDraft,
+                        { viewModel.resetDraft(); page = 0; pendingScrollToTop = true },
+                        { viewModel.applyFilters(); panel = false; page = 0; pendingScrollToTop = true },
+                        { panel = false },
+                        cornerRadius = filterCornerRadius,
+                        modifier = with(sharedTransitionScope) {
+                            Modifier.sharedBounds(
+                                sharedContentState = rememberSharedContentState(key = "catalog-filter-container"),
+                                animatedVisibilityScope = this@AnimatedContent,
+                                enter = fadeIn(tween(140)),
+                                exit = fadeOut(tween(120)),
+                                resizeMode = SharedTransitionScope.ResizeMode.scaleToBounds()
+                            )
+                        }
+                    )
+                } else Spacer(Modifier.size(0.dp))
             }
         }
         if (state.items.isNotEmpty()) {
