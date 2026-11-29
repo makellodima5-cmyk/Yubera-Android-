@@ -64,6 +64,34 @@ class AnimeEpisodeNotificationDaoTest {
         }
     }
 
+    @Test
+    fun deliveredNotificationFeedIsAccountScopedAndReadRowsCanBeDeleted() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, YuberaDatabase::class.java).build()
+        try {
+            val dao = database.animeEpisodeNotificationDao()
+            dao.insertIfNew(notification(accountId = "account-a", episodeNumber = 7, createdAt = 100L))
+            dao.insertIfNew(notification(accountId = "account-b", episodeNumber = 8, createdAt = 200L))
+            dao.markDelivered("account-a", "anime-42", 7, deliveredAt = 300L)
+
+            val delivered = dao.observeDeliveredNotifications("account-a").first()
+            assertEquals(1, delivered.size)
+            assertEquals("anime-42", delivered.single().animeId)
+            assertEquals(7, delivered.single().episodeNumber)
+            assertEquals("account-a", delivered.single().accountId)
+            assertNull(delivered.single().readAtEpochMillis)
+
+            dao.markNotificationRead("account-a", "anime-42", 7, readAt = 400L)
+            val read = dao.observeDeliveredNotifications("account-a").first()
+            assertEquals(400L, read.single().readAtEpochMillis)
+            assertEquals(1, dao.deleteReadNotifications("account-a"))
+            assertTrue(dao.observeDeliveredNotifications("account-a").first().isEmpty())
+            assertTrue(dao.observeDeliveredNotifications("account-b").first().isEmpty())
+        } finally {
+            database.close()
+        }
+    }
+
     private fun notification(
         accountId: String,
         episodeNumber: Int,

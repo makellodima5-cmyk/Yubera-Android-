@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,8 +95,8 @@ class RandomAnimeViewModel @Inject constructor(
                 }
                 check(available.isNotEmpty()) { "В каталоге пока нет доступных тайтлов. Проверьте подключение и повторите попытку." }
                 val previousId = current.anime?.id
-                val alternatives = if (available.size > 1) available.filterNot { it.id == previousId } else available
-                alternatives.random()
+                RandomAnimeSelectionPolicy.choose(available, previousId)
+                    ?: error("В каталоге пока нет доступных тайтлов. Проверьте подключение и повторите попытку.")
             }
             result.onSuccess { anime ->
                 mutableState.value = RandomAnimeUiState(isLoading = false, anime = anime)
@@ -204,7 +205,7 @@ fun RandomAnimeScreen(
 }
 
 @Composable
-private fun RandomAnimeDetails(anime: AnimeCatalogItem, onOpen: () -> Unit) {
+private fun RandomAnimeDetails(anime: AnimeCatalogItem) {
     Row(
         Modifier.fillMaxWidth().padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
