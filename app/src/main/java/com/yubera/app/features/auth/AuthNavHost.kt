@@ -20,6 +20,9 @@ import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -95,6 +98,14 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
 @Composable private fun AuthSignInScreen(vm:AuthViewModel,onBack:()->Unit,onRegister:()->Unit) {
     val context=LocalContext.current
     var launching by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) launching = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     Box(Modifier.fillMaxSize().background(YuberaBackground)) {
         Image(painterResource(R.drawable.yubera_login_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops=arrayOf(0f to Color.Transparent,.36f to Color.Transparent,.58f to YuberaBackground.copy(.24f),.78f to YuberaBackground.copy(.46f),1f to YuberaBackground.copy(.42f)))))
@@ -148,6 +159,14 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
 @Composable private fun RegistrationScreen(vm:AuthViewModel,onSignIn:()->Unit) {
     val context=LocalContext.current
     var launching by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) launching = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     Box(Modifier.fillMaxSize().background(YuberaBackground)) {
         Image(painterResource(R.drawable.yubera_login_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops=arrayOf(0f to Color.Transparent,.38f to Color.Transparent,.58f to YuberaBackground.copy(.22f),.78f to YuberaBackground.copy(.44f),1f to YuberaBackground.copy(.40f)))))
