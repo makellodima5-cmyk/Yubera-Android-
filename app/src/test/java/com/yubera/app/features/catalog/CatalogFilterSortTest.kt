@@ -79,6 +79,13 @@ class CatalogFilterSortTest {
     }
 
     @Test
+    fun catalogCardMetadataOmitsUnavailableFieldsAndSeparators() {
+        assertEquals("TV · 2020 · 12 сер.", catalogCardMetadata(titles.first()))
+        val missing = anime("missing", "No metadata", "", 0, 0.0, emptyList(), "", "", "")
+        assertEquals("", catalogCardMetadata(missing))
+    }
+
+    @Test
     fun yearRangeValidationRejectsReversedAndOutOfBoundsYears() {
         assertEquals("Год «От» не может быть больше года «До».", CatalogFilters(yearFrom = 2025, yearTo = 2020).validate(2026))
         assertEquals("Укажите корректный год «От».", CatalogFilters(yearFrom = 1899).validate(2026))
