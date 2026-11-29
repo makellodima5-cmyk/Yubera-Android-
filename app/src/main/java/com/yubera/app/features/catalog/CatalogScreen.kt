@@ -395,7 +395,20 @@ private fun GenreFilter(options: List<String>, selected: Set<String>, expandedFi
         DropdownMenu(expanded = expanded, onDismissRequest = { setExpandedFilter(null) }, modifier = Modifier.heightIn(max = 300.dp)) {
             options.forEach { genre ->
                 DropdownMenuItem(
-                    text = { Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(genre in selected, onCheckedChange = null); Text(genre) } },
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = genre in selected,
+                                onCheckedChange = null,
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = YuberaPrimary,
+                                    uncheckedColor = YuberaMuted,
+                                    checkmarkColor = YuberaBackground
+                                )
+                            )
+                            Text(genre)
+                        }
+                    },
                     onClick = { onChange(if (genre in selected) selected - genre else selected + genre) }
                 )
             }
