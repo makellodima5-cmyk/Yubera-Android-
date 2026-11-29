@@ -22,10 +22,10 @@ class AuthEntryRuntimeTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Регистрация").performClick()
         composeRule.onNodeWithText("Зарегистрироваться").assertIsDisplayed()
-        composeRule.onNodeWithText("войти").performClick()
+        composeRule.onNodeWithText("Или войти").performClick()
         composeRule.onNodeWithText("Вход").assertIsDisplayed()
         composeRule.onNodeWithText("Войти через Telegram").assertIsDisplayed()
-        composeRule.onNodeWithText("зарегистрироваться").performClick()
+        composeRule.onNodeWithText("Или зарегистрироваться").performClick()
         composeRule.onNodeWithText("Регистрация").assertIsDisplayed()
         composeRule.onNodeWithText("Зарегистрироваться").assertIsDisplayed()
     }
