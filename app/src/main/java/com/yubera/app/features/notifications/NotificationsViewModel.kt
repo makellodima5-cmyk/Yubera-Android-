@@ -58,4 +58,16 @@ class NotificationsViewModel @Inject constructor(
         val accountId = activeAccountStore.currentAccountId() ?: return
         viewModelScope.launch { notificationDao.deleteReadNotifications(accountId) }
     }
+
+    fun delete(notification: DeliveredEpisodeNotificationRow) {
+        val accountId = activeAccountStore.currentAccountId() ?: return
+        if (notification.accountId != accountId) return
+        viewModelScope.launch {
+            notificationDao.deleteNotification(
+                accountId = accountId,
+                animeId = notification.animeId,
+                episodeNumber = notification.episodeNumber
+            )
+        }
+    }
 }

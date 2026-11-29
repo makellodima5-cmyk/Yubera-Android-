@@ -103,14 +103,20 @@ fun NotificationsScreen(
                     border = BorderStroke(1.dp, YuberaPrimary),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = YuberaOnBackground),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
-                ) { Text("✓  Прочитать все", maxLines = 1, style = MaterialTheme.typography.labelMedium) }
+                ) {
+                    Icon(Icons.Default.Check, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(16.dp))
+                    Text("Прочитать все", maxLines = 1, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 5.dp))
+                }
                 OutlinedButton(
                     onClick = viewModel::deleteRead,
                     modifier = Modifier.weight(1f),
                     border = BorderStroke(1.dp, YuberaPrimary),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = YuberaOnBackground),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
-                ) { Text("▤  Удалить прочитанные", maxLines = 1, style = MaterialTheme.typography.labelMedium) }
+                ) {
+                    Icon(Icons.Default.Delete, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(16.dp))
+                    Text("Удалить прочитанные", maxLines = 1, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 5.dp))
+                }
             }
             Row(
                 Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp).horizontalScroll(rememberScrollState()),
@@ -165,7 +171,7 @@ fun NotificationsScreen(
                             if (expandedId == key) viewModel.markRead(item)
                         },
                         onOpenAnime = { onAnimeClick(item.animeId) },
-                        onDeleteRead = viewModel::deleteRead
+                        onDelete = { viewModel.delete(item) }
                     )
                 }
             }
@@ -180,7 +186,7 @@ private fun EpisodeNotificationCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onOpenAnime: () -> Unit,
-    onDeleteRead: () -> Unit
+    onDelete: () -> Unit
 ) {
     val poster = anime?.posterUrl
     Card(
@@ -230,7 +236,11 @@ private fun EpisodeNotificationCard(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1
                 )
-                Text(if (expanded) "⌃" else "⌄", color = YuberaPrimary, style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Свернуть уведомление" else "Раскрыть уведомление",
+                    tint = YuberaPrimary
+                )
             }
             if (expanded) {
                 Divider(color = YuberaMuted.copy(alpha = 0.35f))
@@ -245,13 +255,14 @@ private fun EpisodeNotificationCard(
                         colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary),
                         modifier = Modifier.weight(1f)
                     ) { Text("Открыть аниме", maxLines = 1) }
-                    if (notification.readAtEpochMillis != null) {
-                        OutlinedButton(
-                            onClick = onDeleteRead,
+                    OutlinedButton(
+                            onClick = onDelete,
                             modifier = Modifier.weight(1f),
                             border = BorderStroke(1.dp, YuberaMuted.copy(alpha = 0.6f))
-                        ) { Text("Удалить", maxLines = 1, color = YuberaOnBackground) }
-                    }
+                        ) { 
+                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Text("Удалить", maxLines = 1, color = YuberaOnBackground, modifier = Modifier.padding(start = 4.dp))
+                        }
                 }
             }
         }

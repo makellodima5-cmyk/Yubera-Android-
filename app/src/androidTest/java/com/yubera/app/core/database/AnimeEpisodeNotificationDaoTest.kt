@@ -92,6 +92,29 @@ class AnimeEpisodeNotificationDaoTest {
         }
     }
 
+    @Test
+    fun deletingOneNotificationDoesNotDeleteOtherRowsOrAccounts() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, YuberaDatabase::class.java).build()
+        try {
+            val dao = database.animeEpisodeNotificationDao()
+            dao.insertIfNew(notification(accountId = "account-a", episodeNumber = 7, createdAt = 100L))
+            dao.insertIfNew(notification(accountId = "account-a", episodeNumber = 8, createdAt = 200L))
+            dao.insertIfNew(notification(accountId = "account-b", episodeNumber = 7, createdAt = 300L))
+            dao.markDelivered("account-a", "anime-42", 7, deliveredAt = 400L)
+            dao.markDelivered("account-a", "anime-42", 8, deliveredAt = 500L)
+            dao.markDelivered("account-b", "anime-42", 7, deliveredAt = 600L)
+
+            assertEquals(1, dao.deleteNotification("account-a", "anime-42", 7))
+            val accountA = dao.observeDeliveredNotifications("account-a").first()
+            val accountB = dao.observeDeliveredNotifications("account-b").first()
+            assertEquals(listOf(8), accountA.map { it.episodeNumber })
+            assertEquals(listOf(7), accountB.map { it.episodeNumber })
+        } finally {
+            database.close()
+        }
+    }
+
     private fun notification(
         accountId: String,
         episodeNumber: Int,

@@ -49,6 +49,13 @@ interface AnimeEpisodeNotificationDao {
     """)
     suspend fun deleteReadNotifications(accountId: String): Int
 
+    @Query("""
+        DELETE FROM anime_episode_notifications
+        WHERE accountId = :accountId AND animeId = :animeId AND episodeNumber = :episodeNumber
+            AND deliveredAtEpochMillis IS NOT NULL
+    """)
+    suspend fun deleteNotification(accountId: String, animeId: String, episodeNumber: Int): Int
+
 }
 
 
