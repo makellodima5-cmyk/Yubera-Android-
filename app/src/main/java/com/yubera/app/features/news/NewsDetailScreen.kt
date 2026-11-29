@@ -28,6 +28,7 @@ import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.data.news.extractNewsLinks
 import com.yubera.app.data.news.isSafeNewsLink
+import java.net.URI
 
 @Composable
 fun NewsDetailScreen(
@@ -113,12 +114,12 @@ fun NewsDetailScreen(
                             CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
                             webViewClient = object : WebViewClient() {
                                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
-                                    !isAllowedYoutubeEmbed(request.url)
+                                    !isAllowedYoutubeEmbed(request.url.toString())
 
                                 @Suppress("DEPRECATION")
                                 override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
                                     val target = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return true
-                                    return !isAllowedYoutubeEmbed(target)
+                                    return !isAllowedYoutubeEmbed(target.toString())
                                 }
                             }
                             loadUrl("https://www.youtube-nocookie.com/embed/$videoId?playsinline=1&rel=0")
@@ -175,10 +176,16 @@ private fun youtubeId(value: String): String? {
     return id?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
 }
 
-private fun isAllowedYoutubeEmbed(uri: Uri): Boolean =
-    uri.scheme == "https" &&
+internal fun isAllowedYoutubeEmbed(value: String): Boolean {
+    val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return false
+    val id = uri.path?.split("/")?.getOrNull(2)
+    return uri.scheme.equals("https", ignoreCase = true) &&
         uri.host?.lowercase() in setOf("youtube-nocookie.com", "www.youtube-nocookie.com") &&
-        uri.path?.startsWith("/embed/") == true
+        uri.rawUserInfo == null &&
+        (uri.port == -1 || uri.port == 443) &&
+        uri.path?.matches(Regex("/embed/[A-Za-z0-9_-]{6,20}")) == true &&
+        id != null && id.matches(Regex("[A-Za-z0-9_-]{6,20}"))
+}
 
 private fun openExternalNewsLink(context: android.content.Context, value: String) {
     if (!isSafeNewsLink(value)) return
