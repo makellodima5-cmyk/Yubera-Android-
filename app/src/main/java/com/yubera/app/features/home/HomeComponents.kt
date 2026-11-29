@@ -75,7 +75,7 @@ fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? =
                 }
             }
             Box(Modifier.fillMaxWidth().height(86.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, YuberaScrim.copy(alpha = .92f))))) {
-                Text(anime.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp))
+                Text(anime.title, color = YuberaOnAccent, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp))
             }
         }
     }
@@ -150,7 +150,7 @@ fun HomeProgressCard(anime: AnimeCatalogItem, progress: AnimeProgressEntity, onC
         Row(Modifier.fillMaxWidth().padding(10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(width=104.dp,height=76.dp).clip(RoundedCornerShape(10.dp)).background(YuberaSurface)) {
                 AnimeImage(anime,Modifier.fillMaxSize())
-                Box(Modifier.align(Alignment.Center).size(34.dp).background(Color.Black.copy(.68f),CircleShape),contentAlignment=Alignment.Center){Text("▶",color=Color.White)}
+                Box(Modifier.align(Alignment.Center).size(34.dp).background(YuberaOverlayStrong,CircleShape),contentAlignment=Alignment.Center){Text("▶",color=YuberaOnAccent)}
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text(anime.title,color=YuberaOnBackground,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
@@ -173,7 +173,7 @@ fun RecommendedCard(anime: AnimeCatalogItem, onClick: () -> Unit, modifier: Modi
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,YuberaScrim))))
         Column(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(.84f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Pill("Рекомендуем")
-            Text(anime.title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(anime.title,color=YuberaOnAccent,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
             Text(anime.genres.take(3).joinToString(" · "),color=YuberaMuted,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
         val playInteraction = rememberYuberaPressInteractionSource()
@@ -183,7 +183,7 @@ fun RecommendedCard(anime: AnimeCatalogItem, onClick: () -> Unit, modifier: Modi
                 .background(YuberaPrimary, CircleShape).yuberaPressScale(playInteraction),
             interactionSource = playInteraction
         ) {
-            Text("▶", color = Color.White)
+            Text("▶", color = YuberaOnAccent)
         }
     }
 }
@@ -218,7 +218,7 @@ private fun AnimeImage(anime: AnimeCatalogItem, modifier: Modifier, preferBanner
 @Composable
 private fun Pill(text: String) {
     Box(Modifier.clip(RoundedCornerShape(50)).background(YuberaScrim.copy(alpha = 0.7f)).padding(horizontal=8.dp,vertical=4.dp)) {
-        Text(text,color=Color.White,style=MaterialTheme.typography.labelSmall,fontWeight=FontWeight.SemiBold)
+        Text(text,color=YuberaOnAccent,style=MaterialTheme.typography.labelSmall,fontWeight=FontWeight.SemiBold)
     }
 }
 
