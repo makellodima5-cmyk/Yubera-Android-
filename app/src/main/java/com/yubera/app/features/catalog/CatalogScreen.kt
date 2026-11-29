@@ -157,7 +157,20 @@ fun CatalogScreen(
                                 Text(if (state.isRefreshing) "Загрузка…" else "Повторить")
                             }
                         }
-                        state.query.isNotBlank() -> Text("Ничего не найдено", color = YuberaMuted)
+                        state.query.isNotBlank() || state.filters.hasActiveFilters -> Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                if (state.query.isNotBlank() && state.filters.hasActiveFilters) "По запросу и фильтрам ничего не найдено"
+                                else if (state.query.isNotBlank()) "По запросу ничего не найдено"
+                                else "По выбранным фильтрам ничего не найдено",
+                                color = YuberaMuted
+                            )
+                            Button(onClick = viewModel::resetCatalog) {
+                                Text("Сбросить поиск и фильтры")
+                            }
+                        }
                         else -> Text("Каталог пуст", color = YuberaMuted)
                     }
                 }
