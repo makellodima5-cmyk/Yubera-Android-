@@ -50,9 +50,9 @@ The bullet/numbered-line count is a source coverage indicator, not an exact coun
 
 | Total tracked checks | PASS | PARTIAL | NOT VERIFIED | FAIL | BLOCKED |
 |---:|---:|---:|---:|---:|---:|
-| 1,096 | 1,023 | 3 | 70 | 0 | 0 |
+| 1,096 | 1,024 | 3 | 69 | 0 | 0 |
 
-The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 70 NOT VERIFIED checks include visual, viewport/font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 3 PARTIAL checks identify implementation or proof gaps still actionable without physical-phone QA. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 14 original specifications. The 69 NOT VERIFIED checks include visual, viewport/font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 3 PARTIAL checks identify implementation or proof gaps still actionable without physical-phone QA. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
@@ -1392,7 +1392,7 @@ Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Ар�
 | COLOR-20 | Telegram blue and splash-wave colors are isolated semantic tokens | Color.kt | PASS |
 | COLOR-21 | No permanent neon/bright purple/blue outlines are part of global palette | DarkPalette | PASS |
 | COLOR-22 | Secondary surface token is applied to an inner catalog control | CatalogFilterToggle | PASS |
-| COLOR-23 | All screen-level hardcoded colors are fully inventoried against tokens | Partial source audit only | NOT VERIFIED |
+| COLOR-23 | All screen-level hardcoded colors are fully inventoried against tokens | `scripts/audit-hardcoded-colors.sh`; CI run #931 zero-byte inventory artifact | PASS | CI inventory found zero hardcoded color literals outside centralized theme files; script now fails the build on future matches. |
 | COLOR-24 | Pressed-state orange color behavior is implemented consistently across controls | `YuberaTheme` provides `RippleConfiguration(color = YuberaPressed)` to Material interactive components; `YuberaThemeRippleTest` and `ThemeInteractiveColorsTest` verify the centralized pressed-color binding | PASS | Shared ripple now uses the centralized orange token; custom control rendering remains covered by the separate physical visual contrast criterion COLOR-25. |
 | COLOR-25 | Visual contrast and color appearance validated on physical devices | Source only | NOT VERIFIED |
 
