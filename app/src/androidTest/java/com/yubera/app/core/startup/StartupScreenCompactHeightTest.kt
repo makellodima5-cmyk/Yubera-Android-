@@ -21,34 +21,41 @@ class StartupScreenCompactHeightTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun initializingSplashFits320And360DpViewports() {
-        listOf(320, 360).forEach { heightDp ->
-            composeRule.setContent {
-                val configuration = Configuration(LocalConfiguration.current).apply { screenHeightDp = heightDp }
-                CompositionLocalProvider(LocalConfiguration provides configuration) {
-                    Box(Modifier.fillMaxWidth().height(heightDp.dp).testTag("splash_viewport")) {
-                        StartupScreen(
-                            state = StartupUiState.Initializing,
-                            onRetry = {},
-                            minimumDisplayMillis = 0L,
-                            onReady = {}
-                        )
-                    }
+    private fun assertInitializingSplashFits(heightDp: Int) {
+        composeRule.setContent {
+            val configuration = Configuration(LocalConfiguration.current).apply { screenHeightDp = heightDp }
+            CompositionLocalProvider(LocalConfiguration provides configuration) {
+                Box(Modifier.fillMaxWidth().height(heightDp.dp).testTag("splash_viewport")) {
+                    StartupScreen(
+                        state = StartupUiState.Initializing,
+                        onRetry = {},
+                        minimumDisplayMillis = 0L,
+                        onReady = {}
+                    )
                 }
             }
-
-            composeRule.onNodeWithTag("splash_logo").assertIsDisplayed()
-            composeRule.onNodeWithTag("splash_loading_indicator").assertIsDisplayed()
-
-            val viewport = composeRule.onNodeWithTag("splash_viewport").fetchSemanticsNode().boundsInRoot
-            val logo = composeRule.onNodeWithTag("splash_logo").fetchSemanticsNode().boundsInRoot
-            val spinner = composeRule.onNodeWithTag("splash_loading_indicator").fetchSemanticsNode().boundsInRoot
-
-            assertTrue("Splash viewport should be $heightDp dp high", viewport.height >= heightDp.toFloat() * composeRule.density.density - 1f)
-            assertTrue("Logo is clipped on $heightDp dp viewport: $logo vs $viewport", logo.top >= viewport.top && logo.bottom <= viewport.bottom)
-            assertTrue("Loading indicator is clipped on $heightDp dp viewport: $spinner vs $viewport", spinner.top >= viewport.top && spinner.bottom <= viewport.bottom)
         }
+
+        composeRule.onNodeWithTag("splash_logo").assertIsDisplayed()
+        composeRule.onNodeWithTag("splash_loading_indicator").assertIsDisplayed()
+
+        val viewport = composeRule.onNodeWithTag("splash_viewport").fetchSemanticsNode().boundsInRoot
+        val logo = composeRule.onNodeWithTag("splash_logo").fetchSemanticsNode().boundsInRoot
+        val spinner = composeRule.onNodeWithTag("splash_loading_indicator").fetchSemanticsNode().boundsInRoot
+
+        assertTrue("Splash viewport should be $heightDp dp high", viewport.height >= heightDp.toFloat() * composeRule.density.density - 1f)
+        assertTrue("Logo is clipped on $heightDp dp viewport: $logo vs $viewport", logo.top >= viewport.top && logo.bottom <= viewport.bottom)
+        assertTrue("Loading indicator is clipped on $heightDp dp viewport: $spinner vs $viewport", spinner.top >= viewport.top && spinner.bottom <= viewport.bottom)
+    }
+
+    @Test
+    fun initializingSplashFits320DpViewport() {
+        assertInitializingSplashFits(320)
+    }
+
+    @Test
+    fun initializingSplashFits360DpViewport() {
+        assertInitializingSplashFits(360)
     }
 
     @Test
