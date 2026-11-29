@@ -13,10 +13,13 @@ while IFS= read -r -d '' file; do
   grep -nE "$PATTERN" "$file" | sed "s#^#$file:#" >> "$OUTPUT" || true
 done < <(find "$ROOT/java" "$ROOT/res/values" -type f \( -name '*.kt' -o -name '*.xml' \) -print0)
 
-echo "Hardcoded color literal inventory (central Color.kt and Theme.kt excluded):"
+echo "Hardcoded color literal inventory (central theme files excluded):"
 if [ -s "$OUTPUT" ]; then
   cat "$OUTPUT"
+  echo "Total matches: $(wc -l < "$OUTPUT")"
+  echo "::error::Hardcoded color literals outside the centralized theme must be replaced with theme tokens."
+  exit 1
 else
   echo "No direct color literals found outside centralized theme files."
+  echo "Total matches: 0"
 fi
-echo "Total matches: $(wc -l < "$OUTPUT")"\nif [ -s "$OUTPUT" ]; then\n  echo "::error::Hardcoded color literals outside the centralized theme must be replaced with theme tokens."\n  exit 1\nfi
