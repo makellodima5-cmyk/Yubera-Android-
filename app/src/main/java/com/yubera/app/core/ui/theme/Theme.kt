@@ -1,6 +1,8 @@
 package com.yubera.app.core.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -14,5 +16,8 @@ private val LightPalette=YuberaPalette(Color(0xFFF7F5F6),Color.White,Color(0xFFE
  val p=when(themeMode){ThemeMode.SYSTEM->if(sys)DarkPalette else LightPalette;ThemeMode.LIGHT->LightPalette;ThemeMode.DARK->DarkPalette}
  val dark=themeMode==ThemeMode.DARK||(themeMode==ThemeMode.SYSTEM&&sys)
  val scheme=if(dark)darkColorScheme(primary=p.primary,secondary=p.accent,background=p.background,surface=p.surface,onBackground=p.onBackground,onSurface=p.onBackground)else lightColorScheme(primary=p.primary,secondary=p.accent,background=p.background,surface=p.surface,onBackground=p.onBackground,onSurface=p.onBackground)
- CompositionLocalProvider(LocalYuberaPalette provides p){MaterialTheme(colorScheme=scheme,content=content)}
+ CompositionLocalProvider(
+  LocalYuberaPalette provides p,
+  LocalRippleConfiguration provides RippleConfiguration(color = YuberaPressed)
+ ){MaterialTheme(colorScheme=scheme,content=content)}
 }
