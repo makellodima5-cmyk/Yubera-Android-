@@ -1317,3 +1317,101 @@ Original `YUBERA_Android_News_TZ.txt` was read directly from `Архив 2.zip`.
 - Confirmed: direct Android→Shikimori requests, local cache/search/classification/bookmarks, offline behavior, bounded 3-page feed, full-topic fetch on detail, safe link handling, multi-video extraction/dedup/selector, share and navigation context.
 - **Coverage limitation:** the app retrieves up to 90 topics per feed refresh from one Shikimori source. The specification does not require exhaustive industry coverage; do not present the feed as comprehensive. Full text is fetched from the topic endpoint but Shikimori may not provide full content for every publication, so completeness is NOT VERIFIED for every article.
 - Visual/device acceptance remains deferred.
+
+
+## Atomic re-check — My section and global color system (document 14)
+
+Original `YUBERA_MySection_and_GlobalColor_TZ.txt` was read directly from `Архив 2.zip`. Android sources inspected: `MyScreen.kt`, `MyAnimeCard.kt`, `Color.kt`, `Theme.kt` and `FavoriteCarouselPolicyTest.kt`.
+
+### My section
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| MY-01 | Shared horizontal logo centered in header | MyScreen/YuberaLogo | PASS |
+| MY-02 | Notification bell right; unread indicator only when count > 0 | MyScreen | PASS |
+| MY-03 | Title “Моё” large white and left aligned | MyScreen | PASS |
+| MY-04 | Favorites immediately below title and before section tiles | MyScreen order | PASS |
+| MY-05 | Favorites header uses orange heart and title | MyScreen | PASS |
+| MY-06 | No three-dot menu in favorites header or cards | MyScreen/Poster | PASS |
+| MY-07 | Favorites uses central 3D carousel, not ordinary linear list | Carousel | PASS |
+| MY-08 | Central card largest and front-facing | scale/rotation | PASS |
+| MY-09 | Neighbor cards smaller and tilted | graphicsLayer | PASS |
+| MY-10 | Farther cards progressively scale/blur/darken | offset scale/blur/alpha | PARTIAL |
+| MY-11 | Three nearest cards clearly distinguishable | offset policy | PASS |
+| MY-12 | Circular wraparound works across first/last favorite | index modulo n | PASS |
+| MY-13 | Swipe left/right changes center cyclically | pointer drag policy | PASS |
+| MY-14 | Side-card tap animates to center before opening | pending navigation delay | PASS |
+| MY-15 | Central-card tap opens immediately | click callback | PASS |
+| MY-16 | Detail route receives exact anime ID | item.anime.id | PASS |
+| MY-17 | Favorite heart is red filled, not orange | YuberaRed | PASS |
+| MY-18 | Heart removes selected title from favorites | removeFavorite | PASS |
+| MY-19 | Removing central card selects neighboring card and wraps | centerIndexAfterFavoriteRemoval + tests | PASS |
+| MY-20 | Removing last favorite shows empty state | MyScreen condition | PASS |
+| MY-21 | Empty state text explains adding via title-page heart | MyScreen | PASS |
+| MY-22 | One favorite shows one central card only | favoriteCarouselOffsets + test | PASS |
+| MY-23 | Two favorites show two unique cards without duplicates | favoriteCarouselOffsets + test | PASS |
+| MY-24 | Favorite loading state shows calm skeleton | MyFavoriteSkeleton | PASS |
+| MY-25 | Poster card vertical and scaled according to center/side | Poster width/height + scale | PASS |
+| MY-26 | Rating and age badges are compact and data-driven | Poster | PASS |
+| MY-27 | Title overlays lower poster area on gradient | Poster | PASS |
+| MY-28 | Long title is limited to 3 lines and ellipsis | Poster | PASS |
+| MY-29 | Central favorite card does not add unspecified type/year metadata | Extra metadata removed | PASS |
+| MY-30 | Favorite card contains no extra menus or action overflow | Poster | PASS |
+| MY-31 | No “See All” action in Favorites | MyScreen | PASS |
+| MY-32 | Optional compact position indicator does not replace swipe | No extra indicator | PASS |
+| MY-33 | Three section tiles follow favorites in exact order | MyScreen | PASS |
+| MY-34 | Watch Later tile uses orange bookmark, title, description, arrow | Tile | PASS |
+| MY-35 | Subscriptions tile uses orange bell, title, description, arrow | Tile | PASS |
+| MY-36 | History tile uses orange history icon, title, description, arrow | Tile | PASS |
+| MY-37 | Tiles are wide independent clickable cards with rounded graphite surface | Tile Card | PASS |
+| MY-38 | Tiles open their own list destination, not a specific anime | onOpenSection route | PASS |
+| MY-39 | Tiles do not display unrequested numeric counts | Count labels removed | PASS |
+| MY-40 | Tile descriptions and title remain readable and compact | Tile Text | PASS |
+| MY-41 | Shared bottom navigation has My active state | AppNavHost | PASS |
+| MY-42 | Re-selecting My resets screen position/state | resetKey handling | PASS |
+| MY-43 | Safe areas, scroll and bottom navigation don't hide content | AppNavHost/scroll | PASS |
+| MY-44 | Loading/error/retry/empty poster states are implemented | MyScreen | PASS |
+| MY-45 | Horizontal carousel gesture doesn't self-switch during vertical scroll | Horizontal gesture detector | PASS |
+| MY-46 | Rapid swipe/click/remove interactions cancel stale navigation jobs | pendingNavigation Job cancellation | PASS |
+| MY-47 | Reduce Motion reduces perspective/animation and blur | rememberSystemAnimationsEnabled | PASS |
+| MY-48 | True circular visual path and exact depth/blur tuning verified | Source only | NOT VERIFIED |
+| MY-49 | Responsive card sizes, spacing and no clipping validated on phones | Source only | NOT VERIFIED |
+| MY-50 | Gesture conflict, touch target and carousel visual acceptance validated | Source only | NOT VERIFIED |
+
+### Global color system
+
+| ID | Criterion | Evidence | Status |
+|---|---|---|---|
+| COLOR-01 | Main dark background token is #111216 | DarkPalette | PASS |
+| COLOR-02 | Large-block surface token is #1A1B20 | DarkPalette | PASS |
+| COLOR-03 | Card/elevated surface token is #202126 | DarkPalette | PASS |
+| COLOR-04 | Secondary inner surface token #27282E exists and is centralized | YuberaSurfaceSecondary added | PASS |
+| COLOR-05 | Primary orange token #F47724 | DarkPalette | PASS |
+| COLOR-06 | Light accent token #FF9A3D | DarkPalette | PASS |
+| COLOR-07 | Dark pressed orange #D85D16 has a centralized token | Not currently a dark-mode pressed-state token | NOT VERIFIED |
+| COLOR-08 | Primary text token #F2F2F3 | DarkPalette | PASS |
+| COLOR-09 | Secondary text token #A7A7AD | DarkPalette | PASS |
+| COLOR-10 | Caption/metadata token #8E8E96 | DarkPalette | PASS |
+| COLOR-11 | Disabled text token #686970 | DarkPalette | PASS |
+| COLOR-12 | Neutral card border #35363D | DarkPalette | PASS |
+| COLOR-13 | Divider token #2B2C32 | DarkPalette | PASS |
+| COLOR-14 | Palette values are centralized in shared theme tokens | Color.kt/Theme.kt | PASS |
+| COLOR-15 | Dark/Light/System theme modes select centralized palettes | Theme.kt/settings | PASS |
+| COLOR-16 | Bottom navigation active is orange and inactive neutral | AppNavHost | PASS |
+| COLOR-17 | Interactive/selected states use orange accent | Shared theme/screens | PASS |
+| COLOR-18 | Large text blocks do not use orange as main text color | Source styles | PASS |
+| COLOR-19 | Semantic red heart and gold rating are allowed, centralized | YuberaRed/YuberaGold | PASS |
+| COLOR-20 | Telegram blue and splash-wave colors are isolated semantic tokens | Color.kt | PASS |
+| COLOR-21 | No permanent neon/bright purple/blue outlines are part of global palette | DarkPalette | PASS |
+| COLOR-22 | Secondary surface token is applied to an inner catalog control | CatalogFilterToggle | PASS |
+| COLOR-23 | All screen-level hardcoded colors are fully inventoried against tokens | Partial source audit only | NOT VERIFIED |
+| COLOR-24 | Pressed-state orange color behavior is implemented consistently across controls | Scale/ripple currently varies; pressed color token absent | NOT VERIFIED |
+| COLOR-25 | Visual contrast and color appearance validated on physical devices | Source only | NOT VERIFIED |
+
+### Atomization results
+
+- My: 50 criteria; PASS 46; PARTIAL 1; NOT VERIFIED 3.
+- Color system: 25 criteria; PASS 21; NOT VERIFIED 4.
+- **Confirmed extras corrected:** removed unrequested numeric counts from “Watch Later/Subscriptions/History” tiles and removed unrequested type/year metadata from the central favorite card.
+- **Token gap corrected:** added shared secondary surface `#27282E` to Dark/Light palettes and exposed `YuberaSurfaceSecondary`; Catalog filter button now uses this token.
+- Global dark palette base values match the source targets. A complete hardcoded-color inventory, pressed-state color behavior, and physical visual acceptance remain NOT VERIFIED.
