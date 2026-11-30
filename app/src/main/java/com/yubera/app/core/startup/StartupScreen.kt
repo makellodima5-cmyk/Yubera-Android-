@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
@@ -141,16 +143,47 @@ private fun SplashWaves(phase:Float) {
             Path().apply { moveTo(0f,h*.84f); cubicTo(w*.22f,h*.86f,w*.42f,h*.90f,w*.62f,h*.91f); cubicTo(w*.82f,h*.94f,w*.93f,h*.96f,w,h*.96f) }
         )
         paths.forEachIndexed { index,path ->
-            val center=((phase+index*.34f)%1f)*w
-            val halfWidth=w*.24f
-            val shine=Brush.horizontalGradient(
-                colors=listOf(Color.Transparent,YuberaWavePrimary.copy(.12f),YuberaWavePrimary.copy(.62f),YuberaWaveGold.copy(.90f),YuberaWavePrimary.copy(.62f),YuberaWavePrimary.copy(.12f),Color.Transparent),
-                startX=center-halfWidth,
-                endX=center+halfWidth
-            )
+            val measure = android.graphics.PathMeasure(path.asAndroidPath(), false)
+            val length = measure.length
+            val position = FloatArray(2)
+            val tangent = FloatArray(2)
+            val distance = ((phase + index * .34f) % 1f) * length
+            val hasPosition = length > 0f && measure.getPosTan(distance, position, tangent)
             drawPath(path,YuberaWaveShadow.copy(.42f),style=Stroke(width=1.3.dp.toPx(),cap=StrokeCap.Round))
-            drawPath(path,shine,style=Stroke(width=5.dp.toPx(),cap=StrokeCap.Round))
-            drawPath(path,shine,style=Stroke(width=2.dp.toPx(),cap=StrokeCap.Round))
+            if (hasPosition) {
+                val segmentLength = (w * .18f).coerceAtMost(length * .32f)
+                val start = (distance - segmentLength / 2f).coerceAtLeast(0f)
+                val end = (distance + segmentLength / 2f).coerceAtMost(length)
+                val androidSegment = android.graphics.Path()
+                if (measure.getSegment(start, end, androidSegment, true)) {
+                    val segment = androidSegment.asComposePath()
+                    val center = Offset(position[0], position[1])
+                    val tangentEnd = Offset(
+                        position[0] + tangent[0] * segmentLength * .35f,
+                        position[1] + tangent[1] * segmentLength * .35f
+                    )
+                    val tangentStart = Offset(
+                        position[0] - tangent[0] * segmentLength * .35f,
+                        position[1] - tangent[1] * segmentLength * .35f
+                    )
+                    val travelingHighlight = Brush.linearGradient(
+                        colors = listOf(Color.Transparent, YuberaWavePrimary.copy(.62f), YuberaWaveGold.copy(.96f), YuberaWavePrimary.copy(.62f), Color.Transparent),
+                        start = tangentStart,
+                        end = tangentEnd
+                    )
+                    drawPath(segment, YuberaWaveShadow.copy(.70f), style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round))
+                    drawPath(segment, travelingHighlight, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round))
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(YuberaWaveGold.copy(.34f), Color.Transparent),
+                            center = center,
+                            radius = 22.dp.toPx()
+                        ),
+                        radius = 22.dp.toPx(),
+                        center = center
+                    )
+                }
+            }
         }
     }
 }
