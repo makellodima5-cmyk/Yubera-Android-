@@ -36,6 +36,8 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 - [Splash Screen — Specification 13](source-clause-crosswalk-splash.md): atomic clause ranges, implementation evidence, compact-height changes, and pending visual/runtime proof.
 - [Vertical logo — Specification 8](source-clause-crosswalk-vertical-logo.md): asset identity/reuse, format/transparency evidence, usage and visual verification gaps.
 - [About screen — Specification 20](source-clause-crosswalk-about.md): initial clause mapping for banner, description, app version, update entry point and Telegram links; visual and runtime acceptance remains open.
+- [Seven additional specifications](source-clause-crosswalk-added-seven.md): clause-level mappings for Notifications, Random Anime, Editorial Collections, All Personal Collections, Create Collection, About, and Friends/Search.
+- [All 21 source line ledger](source-line-ledger-all-21.md): exact archive-member identity, line counts and SHA-256 hashes.
 
 These supplements are source-clause audits for individual documents and are not yet a complete canonical-ID reconciliation of all 21 specifications.
 
@@ -61,13 +63,29 @@ These supplements are source-clause audits for individual documents and are not 
 
 The bullet/numbered-line count is a source coverage indicator, not an exact count of atomic requirements (some bullets contain several requirements and some paragraphs contain requirements). The original source text must be read and atomized section-by-section; this summary matrix cannot be used as a substitute.
 
+
+### Additional source inventory — specifications 15–21
+
+| # | Document | Source lines | Non-empty | Bullet/numbered lines |
+|---:|---|---:|---:|---:|
+| 15 | Notifications visual screen | 133 | 107 | 58 |
+| 16 | Random anime | 165 | 141 | 51 |
+| 17 | Editorial collections | 88 | 70 | 13 |
+| 18 | All personal collections | 88 | 76 | 72 |
+| 19 | Create personal collection | 116 | 103 | 99 |
+| 20 | About | 99 | 85 | 77 |
+| 21 | Friends/search/followers | 183 | 158 | 141 |
+| **Added total** | **7 additional TXT documents** | **872** | **740** | **511** |
+
+Combined 21-document inventory: **3,690 source lines**, **3,093 non-empty lines**, **2,103 bullet/numbered lines** under the source-line-ledger rule. Exact member SHA-256 values are in [source-line-ledger-all-21.md](source-line-ledger-all-21.md). This inventory does not replace atomic clause traceability.
+
 ### Current tracked-check status (2026-11-29)
 
 | Total tracked checks | PASS | PARTIAL | NOT VERIFIED | FAIL | BLOCKED |
 |---:|---:|---:|---:|---:|---:|
-| 1,096 | 1,022 | 10 | 64 | 0 | 0 |
+| 1,097 | 1,023 | 10 | 64 | 0 | 0 |
 
-The 1,096 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 21 original specifications. The 64 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 10 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp, but final-head CI is still pending and visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 21 original specifications. The 64 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 10 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp, but final-head CI is still pending and visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
