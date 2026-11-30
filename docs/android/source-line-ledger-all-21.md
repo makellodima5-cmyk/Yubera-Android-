@@ -19,7 +19,7 @@ Source basis: exact TXT members from the uploaded `Архив.zip`. The 14 TXT m
 | 13 | Splash | `YUBERA_SplashScreen_TZ.txt` | 166 | 143 | 62 | `4dbc27aaf3be47e114f7893697e30822499bfce43d5504cf81de835b55b3e674` |
 | 14 | My section and global colors | `YUBERA_MySection_and_GlobalColor_TZ.txt` | 206 | 181 | 171 | `05bc32431434fb2ca4165dd70cc47d16176e64d161187489af0b68d6875ffe25` |
 | 15 | Notifications visual screen | `ТЗ_Экран_Уведомления_Внешний_вид.txt` | 133 | 107 | 58 | `f6b4b0ec7c4d0f45b5479c901659e5bedb67e5a28ada942ab3ef82631d36e8e0` |
-| 16 | Random anime | `╨ó╨ù_╨í╨╗╤â╤ç╨░╨╕╠å╨╜╨╛╨╡_╨░╨╜╨╕╨╝╨░_YUBERA.txt` | 165 | 141 | 51 | `b01c53ee47ea6670b0147b05c919d843585cd57ac9cde1d2c69e725512f5d554` |
+| 16 | Random anime | `╨ó╨ù_╨í╨╗╤â╤ç╨░╨╕╠å╨╜╨╛╨╡_╨░╨╜╨╕╨╝╨╡_YUBERA.txt` | 165 | 141 | 51 | `b01c53ee47ea6670b0147b05c919d843585cd57ac9cde1d2c69e725512f5d554` |
 | 17 | Editorial collections | `ТЗ_Подборки_YUBERA.txt` | 88 | 70 | 13 | `1e3104d2cf559f2284ae368b27602fa1dc586a0914c53b6ca901cdff5e33011e` |
 | 18 | All personal collections | `ТЗ_Экран_Все_подборки_YUBERA.txt` | 88 | 76 | 72 | `f8108aac2c8e6543cab656d1779f17e3b772ffea2aef73a8d007778166597c78` |
 | 19 | Create personal collection | `ТЗ_Экран_Создание_подборки_YUBERA.txt` | 116 | 103 | 99 | `7e31ff78b10b73f72d5a301a4e8fff44fc5e6094c6312be7438d71dae150881e` |
