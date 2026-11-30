@@ -151,6 +151,7 @@ private fun LoadingPlaceholderLine(widthFraction: Float, height: androidx.compos
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnimeDetailScreen(
     onBack: () -> Unit,
@@ -202,7 +203,6 @@ fun AnimeDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 TitleHero(anime)
-                @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     maxItemsInEachRow = if (LocalConfiguration.current.screenWidthDp < 360) 1 else 2,
