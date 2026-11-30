@@ -96,7 +96,9 @@ fun AppNavHost(
                     AppDestination.all.forEach { destination ->
                         NavigationBarItem(
                             modifier = Modifier.testTag("bottom-nav-${destination.route}"),
-                            selected = currentRoute == destination.route || (currentRoute == "support" && destination.route == AppDestination.Home.route),
+                            selected = currentRoute == destination.route ||
+                                (currentRoute?.startsWith("profile-") == true && destination.route == AppDestination.Profile.route) ||
+                                (currentRoute == "support" && destination.route == AppDestination.Home.route),
                             onClick = {
                                 if (currentRoute == destination.route) {
                                     when (destination.route) {
