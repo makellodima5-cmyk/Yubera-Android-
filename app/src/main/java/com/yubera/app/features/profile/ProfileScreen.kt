@@ -211,7 +211,7 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverDay) {
+                        val chosenId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverHour) {
                             chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
                         }
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
