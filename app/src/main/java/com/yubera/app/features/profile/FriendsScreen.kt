@@ -209,7 +209,6 @@ fun FriendsScreen(
                 onValueChange = { query = it.take(60); requestNonce++ },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                label = { Text("Найти пользователя") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 placeholder = { Text("Найти пользователя") }
             )
@@ -242,8 +241,6 @@ fun FriendsScreen(
                 Text("Пользователи, на которых вы подписаны", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             } else if (query.isBlank()) {
                 Text("Пользователи, которые подписаны на вас", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
-            } else {
-                Text("Найдите пользователей по имени или Telegram username", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             }
             if (!loading && error == null) {
                 Text("$total пользователей", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
