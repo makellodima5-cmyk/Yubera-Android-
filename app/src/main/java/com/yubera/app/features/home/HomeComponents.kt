@@ -84,7 +84,7 @@ fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? =
 }
 
 @Composable
-fun CatalogAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
+fun CatalogAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? = null) {
     val interaction = rememberYuberaPressInteractionSource()
     val screenWidth = LocalConfiguration.current.screenWidthDp
     val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
@@ -99,8 +99,9 @@ fun CatalogAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
         ) {
             AnimeImage(anime, Modifier.fillMaxSize())
             Row(Modifier.fillMaxWidth().padding(6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                anime.rating?.let { Pill("★ " + "%.1f".format(it)) }
+                if (badge == null) anime.rating?.let { Pill("★ " + "%.1f".format(it)) }
                 anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
+                badge?.let { Pill(it) }
             }
         }
         Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
