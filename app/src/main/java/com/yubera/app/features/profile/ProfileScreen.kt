@@ -76,7 +76,7 @@ fun ProfileScreen(
             val now = System.currentTimeMillis()
             val nextUtcHour = (collectionCoverUtcHour(now) + 1L) * 3_600_000L
             delay((nextUtcHour - now).coerceAtLeast(1L))
-            coverHour = collectionCoverUtcDay(System.currentTimeMillis())
+            coverHour = collectionCoverUtcHour(System.currentTimeMillis())
         }
     }
     DisposableEffect(viewModel, lifecycleOwner) {
