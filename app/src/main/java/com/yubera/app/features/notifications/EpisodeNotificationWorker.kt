@@ -63,6 +63,8 @@ internal interface EpisodeNotificationRuntime {
     fun notificationsPermissionGranted(): Boolean
     fun notificationsEnabled(): Boolean
     fun notify(id: Int, notification: android.app.Notification): Boolean
+    fun createEpisodeNotification(context: Context, id: Int, title: String, animeId: String, episode: Int): Boolean
+    fun createInfoNotification(context: Context, id: Int, title: String, animeId: String): Boolean
 }
 
 internal class AndroidEpisodeNotificationRuntime(
@@ -95,6 +97,43 @@ internal class AndroidEpisodeNotificationRuntime(
         true
     } catch (_: SecurityException) {
         false
+    }
+
+    override fun createEpisodeNotification(context: Context, id: Int, title: String, animeId: String, episode: Int): Boolean {
+        val intent = android.content.Intent(context, MainActivity::class.java).apply {
+            action = MainActivity.ACTION_OPEN_EPISODE
+            putExtra(MainActivity.EXTRA_ANIME_ID, animeId)
+            putExtra(MainActivity.EXTRA_EPISODE_NUMBER, episode)
+            flags = android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pending = PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText("Вышла новая серия: $episode")
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        return notify(id, notification)
+    }
+
+    override fun createInfoNotification(context: Context, id: Int, title: String, animeId: String): Boolean {
+        val intent = android.content.Intent(context, MainActivity::class.java).apply {
+            action = MainActivity.ACTION_OPEN_EPISODE
+            putExtra(MainActivity.EXTRA_ANIME_ID, animeId)
+            flags = android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val pending = PendingIntent.getActivity(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText("Обновилась информация об отслеживаемом тайтле")
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        return notify(id, notification)
     }
 }
 
@@ -280,55 +319,11 @@ class EpisodeNotificationWorker(
             manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    private fun showNotification(id: Int, title: String, animeId: String, episode: Int): Boolean {
-        if (!runtime.notificationsPermissionGranted()) return false
+    private fun showNotification(id: Int, title: String, animeId: String, episode: Int): Boolean =
+        runtime.notificationsPermissionGranted() && runtime.createEpisodeNotification(applicationContext, id, title, animeId, episode)
 
-        val intent = android.content.Intent(applicationContext, MainActivity::class.java).apply {
-            action = MainActivity.ACTION_OPEN_EPISODE
-            putExtra(MainActivity.EXTRA_ANIME_ID, animeId)
-            putExtra(MainActivity.EXTRA_EPISODE_NUMBER, episode)
-            flags = android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val pending = PendingIntent.getActivity(
-            applicationContext,
-            id,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText("Вышла новая серия: " + episode)
-            .setContentIntent(pending)
-            .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
-        return runtime.notify(id, notification)
-    }
-
-    private fun showInfoNotification(id: Int, title: String, animeId: String): Boolean {
-        if (Build.VERSION.SDK_INT >= 33 && !hasPermission()) return false
-        val intent = android.content.Intent(applicationContext, MainActivity::class.java).apply {
-            action = MainActivity.ACTION_OPEN_EPISODE
-            putExtra(MainActivity.EXTRA_ANIME_ID, animeId)
-            flags = android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
-        val pending = PendingIntent.getActivity(
-            applicationContext,
-            id,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText("Обновилась информация об отслеживаемом тайтле")
-            .setContentIntent(pending)
-            .setAutoCancel(true)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .build()
-        return runtime.notify(id, notification)
-    }
+    private fun showInfoNotification(id: Int, title: String, animeId: String): Boolean =
+        runtime.notificationsPermissionGranted() && runtime.createInfoNotification(applicationContext, id, title, animeId)
 
     private fun stableInfoId(accountId: String, animeId: String): Int =
         (31 * accountId.hashCode() + animeId.hashCode()) xor INFO_NOTIFICATION_SALT
