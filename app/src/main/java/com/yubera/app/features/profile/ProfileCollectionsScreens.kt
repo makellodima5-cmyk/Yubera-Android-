@@ -257,6 +257,7 @@ fun CollectionFormScreen(
         TextButton(onClick = attemptExit, modifier = Modifier.fillMaxWidth()) { Text("Отмена") }
     }
 
+}
 
 @Composable
 fun ProfileCollectionDetailScreen(
