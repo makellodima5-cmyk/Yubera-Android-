@@ -66,6 +66,7 @@ import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -105,6 +106,7 @@ class RandomAnimeViewModel @Inject constructor(
             result.onSuccess { anime ->
                 mutableState.value = RandomAnimeUiState(isLoading = false, anime = anime)
             }.onFailure { error ->
+                if (error is CancellationException) throw error
                 mutableState.value = mutableState.value.copy(
                     isLoading = false,
                     errorMessage = error.message?.takeIf(String::isNotBlank)

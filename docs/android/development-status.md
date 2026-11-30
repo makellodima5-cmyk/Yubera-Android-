@@ -1,10 +1,11 @@
 # YUBERA Android development status
 
-**Last updated:** 2026-11-04  
+**Historical snapshot:** 2026-11-04 (not current PR status)  
 **Repository:** `makellodima5-cmyk/Yubera-Android-`  
-**Branch:** `main`  
-**Current source commit:** `2e35c77bc612f8a3d8c1720c08ee838696ee8068`  
-**Latest verified CI:** Android CI #63, passed on `d77abfbcfb97aa3bb4dd8a6e91c4a61d1e4fc4d1`.  
+**Snapshot branch:** `main`  
+**Snapshot source commit:** `2e35c77bc612f8a3d8c1720c08ee838696ee8068`  
+**Snapshot CI:** Android CI #63, passed on `d77abfbcfb97aa3bb4dd8a6e91c4a61d1e4fc4d1`.  
+**Current audit:** PR #18, Draft/Open, Android-only; use `stage-1-3-spec-compliance-matrix.md` and the current PR head/CI for authoritative status.  
 **Debug APK artifact:** `yubera-debug-apk`, ID `13334869341`, 27,882,530 bytes; expires 2026-11-18. SHA-256 of the uploaded artifact ZIP: `01ffd960bd940bfc987b285b52143361492ead380547f867d2eebfd07d5c4973`.
 
 ## Implemented

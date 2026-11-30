@@ -154,8 +154,9 @@ fun FriendsScreen(
         error = null
         val nextPage = page + 1
         try {
-            val requestedQuery = query.trim()
+            val requestedQuery = query.trim().take(60)
             val requestedTab = tab
+            val requestedNonce = requestNonce
             val response = viewModel.loadPeoplePage(
                 page = nextPage,
                 direction = if (requestedQuery.isBlank()) requestedTab.direction else null,
@@ -165,7 +166,7 @@ fun FriendsScreen(
                 throw IllegalStateException(response.error)
             }
             // Ignore a response if the user changed search/tab while the page was loading.
-            if (requestedQuery != query.trim() || requestedTab != tab) return
+            if (requestedQuery != query.trim().take(60) || requestedTab != tab || requestedNonce != requestNonce) return
             val known = people.mapTo(hashSetOf()) { it.id }
             people.addAll(response.users.filterNot { it.id in known })
             page = nextPage

@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
@@ -103,6 +104,7 @@ fun ProfileCollectionsScreen(
             viewModel.refreshCommunityProfile()
             loadError = null
         } catch (cause: Exception) {
+            if (cause is CancellationException) throw cause
             loadError = cause.message ?: "Не удалось загрузить подборки."
         }
     }

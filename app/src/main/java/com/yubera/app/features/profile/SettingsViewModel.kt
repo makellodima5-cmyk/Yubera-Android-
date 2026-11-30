@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 
 data class AccountProfileUiState(val user: TelegramSessionUser? = null, val isLoading: Boolean = false, val errorMessage: String? = null)
 data class AppUpdateUiState(val isChecking: Boolean = false, val checkResult: AppUpdateCheckResult? = null, val availableUpdate: AppUpdateInfo? = null, val isMandatory: Boolean = false, val downloadWorkInfo: WorkInfo? = null)
@@ -59,6 +60,8 @@ class SettingsViewModel @Inject constructor(
     val accountProfile = mutableAccountProfile.asStateFlow()
     private val mutableCommunityData = MutableStateFlow<YuberaCommunityResponse?>(null)
     private var communityProfileAccountId: String? = null
+    private var accountProfileRefreshJob: Job? = null
+    private var accountProfileRefreshGeneration = 0
     val communityData = mutableCommunityData.asStateFlow()
     val catalog = catalogRepository.observeCatalog().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val unreadNotificationCount = activeAccountStore.activeAccountId.flatMapLatest { accountId -> if (accountId.isNullOrBlank()) flowOf(0) else notificationDao.observeUnreadDeliveredCount(accountId) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -93,11 +96,13 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun refreshAccountProfile() {
-        if (mutableAccountProfile.value.isLoading) return
-        viewModelScope.launch {
+        accountProfileRefreshJob?.cancel()
+        val generation = ++accountProfileRefreshGeneration
+        accountProfileRefreshJob = viewModelScope.launch {
             mutableAccountProfile.value = AccountProfileUiState(isLoading = true)
-            val authorization = authRepository.getSessionAuthorization()
             val storedAccountId = authRepository.getStoredAccountId()
+            val authorization = authRepository.getSessionAuthorization()
+            if (generation != accountProfileRefreshGeneration) return@launch
             if (profileCacheAccountChanged(communityProfileAccountId, storedAccountId)) {
                 mutableCommunityData.value = null
             }
@@ -109,25 +114,39 @@ class SettingsViewModel @Inject constructor(
                 }
             }
             if (authorization == null || storedAccountId == null) {
-                mutableAccountProfile.value = AccountProfileUiState(errorMessage = "Профиль аккаунта временно недоступен.")
+                if (generation == accountProfileRefreshGeneration) {
+                    mutableAccountProfile.value = AccountProfileUiState(errorMessage = "Профиль аккаунта временно недоступен.")
+                }
                 return@launch
             }
-            val user = runCatching { authRepository.getCurrentProfile() }.getOrNull()
+            val user = try {
+                authRepository.getCurrentProfile()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (generation != accountProfileRefreshGeneration || authRepository.getStoredAccountId() != storedAccountId) return@launch
             if (user == null || user.id != storedAccountId) {
                 mutableAccountProfile.value = AccountProfileUiState(errorMessage = "Не удалось обновить аккаунт. Показаны сохранённые данные, если они доступны.")
                 return@launch
             }
             try {
                 val result = yuberaProfileApi.getMyProfile(authorization)
+                if (generation != accountProfileRefreshGeneration || authRepository.getStoredAccountId() != storedAccountId) return@launch
                 if (!result.authenticated || result.profile == null) {
                     mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Профиль YUBERA недоступен. Показаны сохранённые данные.")
                     return@launch
                 }
                 mutableAccountProfile.value = AccountProfileUiState(user = user)
                 mutableCommunityData.value = result
-                profileCache.edit().putString("community_${user.id}", profileJson.encodeToString(result)).apply()
+                profileCache.edit().putString("community_${storedAccountId}", profileJson.encodeToString(result)).apply()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
-                mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Не удалось обновить профиль. Показаны сохранённые данные.")
+                if (generation == accountProfileRefreshGeneration && authRepository.getStoredAccountId() == storedAccountId) {
+                    mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Не удалось обновить профиль. Показаны сохранённые данные.")
+                }
             }
         }
     }
@@ -179,7 +198,7 @@ class SettingsViewModel @Inject constructor(
 
     fun logout(onComplete: () -> Unit) {
         viewModelScope.launch {
-            try { authRepository.logout() } catch (_: Exception) { }
+            try { authRepository.logout() } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
             finally {
                 mutableAccountProfile.value = AccountProfileUiState()
                 mutableCommunityData.value = null

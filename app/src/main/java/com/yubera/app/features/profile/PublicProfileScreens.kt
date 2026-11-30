@@ -62,6 +62,7 @@ import com.yubera.app.data.auth.YuberaCommunityActionRequest
 import com.yubera.app.data.auth.YuberaCommunityProfile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun PublicProfileScreen(
@@ -99,6 +100,7 @@ fun PublicProfileScreen(
             collections = response.collections
             if (response.profile == null) error = response.error ?: "Профиль недоступен."
         } catch (cause: Exception) {
+            if (cause is CancellationException) throw cause
             error = cause.message ?: "Не удалось загрузить профиль."
         } finally {
             loading = false

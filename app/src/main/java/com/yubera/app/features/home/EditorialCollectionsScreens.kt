@@ -55,6 +55,7 @@ import com.yubera.app.core.ui.theme.YuberaSurface
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -114,7 +115,17 @@ class EditorialCollectionsViewModel @Inject constructor(
     private val preferences = context.getSharedPreferences("yubera_editorial_collection_posters", Context.MODE_PRIVATE)
     val catalog = catalogRepository.observeCatalog().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    init { viewModelScope.launch { runCatching { catalogRepository.refreshIfStale() } } }
+    init {
+        viewModelScope.launch {
+            try {
+                catalogRepository.refreshIfStale()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The cached catalog remains available; this screen can render it offline.
+            }
+        }
+    }
 
     fun resolve(theme: EditorialCollectionTheme): EditorialCollectionData {
         val currentCatalog = catalog.value

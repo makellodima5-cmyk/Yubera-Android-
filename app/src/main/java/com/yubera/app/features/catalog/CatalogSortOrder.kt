@@ -92,3 +92,12 @@ private fun fuzzyPrefixMatch(title:String, query:String):Boolean {
     for(ch in prefix) if(qi<query.length && ch==query[qi]) qi++
     return qi>=query.length-1
 }
+
+/** Search keeps relevance tiers intact while honoring the selected sort inside each tier. */
+fun List<AnimeCatalogItem>.sortedForCatalogSearch(query: String, order: CatalogSortOrder): List<AnimeCatalogItem> {
+    if (query.isBlank()) return sortedForCatalog(order)
+    return groupBy { searchPriority(it, query) }
+        .toSortedMap()
+        .values
+        .flatMap { tier -> tier.sortedForCatalog(order) }
+}

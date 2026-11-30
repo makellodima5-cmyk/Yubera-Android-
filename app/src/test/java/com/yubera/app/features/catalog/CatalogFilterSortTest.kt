@@ -87,6 +87,21 @@ class CatalogFilterSortTest {
         assertEquals(listOf("c", "a", "b"), titles.sortedForCatalog(CatalogSortOrder.TITLE).map { it.id })
     }
 
+
+    @Test
+    fun searchKeepsRelevanceAndHonorsSelectedSortWithinRelevanceTier() {
+        val results = titles.filterForCatalog("naruto", CatalogFilters()).sortedForCatalogSearch("naruto", CatalogSortOrder.YEAR)
+        assertEquals(listOf("a"), results.map { it.id })
+
+        val mixed = listOf(
+            anime("exact-old", "Naruto", "", 2002, 8.0, emptyList(), "", "", ""),
+            anime("exact-new", "Naruto", "", 2020, 7.0, emptyList(), "", "", ""),
+            anime("prefix", "Naruto Shippuden", "", 2010, 9.0, emptyList(), "", "", "")
+        )
+        assertEquals(listOf("exact-new", "exact-old", "prefix"), mixed.sortedForCatalogSearch("naruto", CatalogSortOrder.YEAR).map { it.id })
+        assertEquals(listOf("exact-old", "exact-new", "prefix"), mixed.sortedForCatalogSearch("naruto", CatalogSortOrder.CATALOG).map { it.id })
+    }
+
     @Test
     fun catalogCardMetadataOmitsUnavailableFieldsAndSeparators() {
         assertEquals("TV · 2002 · 12 сер.", catalogCardMetadata(titles.first()))

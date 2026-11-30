@@ -163,6 +163,8 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
             } while (bytes.size > 140_000 && quality >= 45)
             if (bytes.size > 150_000) return@withContext null
             "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (_: Exception) { null }
         finally {
             if (resized != null) resized.recycle()
@@ -211,7 +213,13 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
                     mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился во время сохранения. Повторно загрузите профиль.")
                     return@launch
                 }
-                val refreshed = runCatching { api.getMyProfile(authorization) }.getOrNull()
+                val refreshed = try {
+                    api.getMyProfile(authorization)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
                 if (auth.getStoredAccountId() == accountId && refreshed?.profile != null && refreshed.authenticated) {
                     profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(refreshed)).apply()
                 }

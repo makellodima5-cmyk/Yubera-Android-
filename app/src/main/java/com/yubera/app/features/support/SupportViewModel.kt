@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 data class SupportUiState(
@@ -108,7 +109,7 @@ class SupportViewModel @Inject constructor(
                         paymentMessage = "Счёт создан. Откройте его в Telegram и завершите оплату. Подтверждение проверяется на сервере."
                     )
                 }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {
                 mutableState.update {
                     it.copy(invoiceCreating = false, error = "Не удалось создать счёт. Проверьте подключение и войдите в аккаунт YUBERA.")
                 }
@@ -155,7 +156,7 @@ class SupportViewModel @Inject constructor(
                         paymentMessage = "Telegram ещё не подтвердил оплату. Нажмите «Проверить статус» позже. Платёж не считается успешным без подтверждения сервера."
                     )
                 }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {
                 mutableState.update {
                     it.copy(paymentChecking = false, error = "Не удалось проверить статус оплаты. Повторите попытку позже.")
                 }
@@ -173,7 +174,7 @@ class SupportViewModel @Inject constructor(
             try {
                 val status = supportRepository.getPlusStatus()
                 mutableState.update { it.copy(plus = status, plusLoading = false, plusError = null) }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {
                 mutableState.update {
                     it.copy(plusLoading = false, plusError = "Не удалось загрузить статус YUBERA Plus.")
                 }
@@ -201,7 +202,7 @@ class SupportViewModel @Inject constructor(
                         plusMessage = "Счёт создан. Завершите оплату в Telegram, затем проверьте активацию."
                     )
                 }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {
                 mutableState.update { it.copy(plusInvoiceCreating = false, plusError = "Не удалось создать счёт YUBERA Plus.") }
             }
         }
@@ -230,7 +231,7 @@ class SupportViewModel @Inject constructor(
                 mutableState.update {
                     it.copy(plusChecking = false, plusMessage = "Платёж отправлен. Telegram ещё подтверждает его. Обновите статус позже.")
                 }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {
                 mutableState.update { it.copy(plusChecking = false, plusError = "Не удалось проверить подписку.") }
             }
         }
@@ -250,7 +251,7 @@ class SupportViewModel @Inject constructor(
                         plusMessage = if (enabled) "Автопродление включено." else "Автопродление отключено."
                     )
                 }
-            } catch (_: Exception) {
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) {
                 mutableState.update { it.copy(plusBusy = false, plusError = "Не удалось изменить автопродление.") }
             }
         }

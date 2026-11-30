@@ -24,6 +24,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import java.security.MessageDigest
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException
@@ -130,6 +131,8 @@ class LibrarySyncWorker(context: Context, params: WorkerParameters) : CoroutineW
                 return@withContext Result.success()
             }
             Result.success()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: HttpException) {
             if (error.code() == 401) {
                 clearSessionIfCurrent(tokenStore, activeAccountStore, token, accountId)
