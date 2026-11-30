@@ -65,7 +65,7 @@ fun ProfileScreen(
     val profile = response?.profile
     var fullBio by remember { mutableStateOf(false) }
     var bioNeedsExpand by remember { mutableStateOf(false) }
-    var coverHour by remember { mutableLongStateOf(collectionCoverUtcHour(System.currentTimeMillis())) }
+    var coverDay by remember { mutableLongStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
     val scroll = rememberScrollState()
 
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
@@ -74,7 +74,7 @@ fun ProfileScreen(
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
-            val nextUtcHour = (collectionCoverUtcHour(now) + 1L) * 3_600_000L
+            val nextUtcDay = (collectionCoverUtcHour(now) + 1L) * 86_400_000L
             delay((nextUtcHour - now).coerceAtLeast(1L))
             coverHour = collectionCoverUtcHour(System.currentTimeMillis())
         }

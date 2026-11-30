@@ -3,19 +3,19 @@ package com.yubera.app.features.profile
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import java.util.Random
 
-private const val MILLIS_PER_UTC_HOUR = 3_600_000L
+private const val MILLIS_PER_UTC_DAY = 86_400_000L
 
 /**
- * UTC hour number. Using the same time-zone boundary prevents different local
- * time zones from rotating a shared collection cover at different hours.
+ * UTC day number. Using the same UTC boundary prevents different local time
+ * zones from rotating a shared collection cover on different days.
  */
-internal fun collectionCoverUtcHour(epochMillis: Long): Long =
-    Math.floorDiv(epochMillis, MILLIS_PER_UTC_HOUR)
+internal fun collectionCoverUtcDay(epochMillis: Long): Long =
+    Math.floorDiv(epochMillis, MILLIS_PER_UTC_DAY)
 
 /**
- * Picks a deterministic hourly cover shared by every client with the same
+ * Picks a deterministic daily cover shared by every client with the same
  * collection ID and anime membership. A stable seeded permutation means
- * consecutive UTC hours select different items whenever at least two are
+ * consecutive UTC days select different items whenever at least two are
  * available, without storing per-device state.
  */
 internal fun selectCollectionCoverId(
@@ -35,8 +35,8 @@ internal fun selectCollectionCoverId(
         shuffled[index] = shuffled[swapIndex]
         shuffled[swapIndex] = current
     }
-    val hourIndex = Math.floorMod(collectionCoverUtcHour(nowEpochMillis), shuffled.size.toLong()).toInt()
-    return shuffled[hourIndex]
+    val dayIndex = Math.floorMod(collectionCoverUtcDay(nowEpochMillis), shuffled.size.toLong()).toInt()
+    return shuffled[dayIndex]
 }
 
 internal fun chooseCollectionCover(
@@ -76,7 +76,7 @@ internal fun collectionCoverMembershipKey(animeIds: List<String>): String =
 
 /**
  * Resolves a locally cached cover selection. A valid selection is reused for
- * the rest of its UTC hour and while the device is offline. A new selection
+ * the rest of its UTC day and while the device is offline. A new selection
  * is committed only when the catalog currently has a poster candidate.
  */
 internal fun resolveCollectionCoverSelection(
@@ -89,10 +89,10 @@ internal fun resolveCollectionCoverSelection(
     val membershipKey = collectionCoverMembershipKey(animeIds)
     val savedIsMember = savedSelection != null && savedSelection.animeId in animeIds
     val sameMembership = savedSelection?.membershipKey == membershipKey
-    val sameUtcHour = savedSelection != null &&
-        collectionCoverUtcHour(savedSelection.selectedAtEpochMillis) == collectionCoverUtcHour(nowEpochMillis)
+    val sameUtcDay = savedSelection != null &&
+        collectionCoverUtcDay(savedSelection.selectedAtEpochMillis) == collectionCoverUtcDay(nowEpochMillis)
 
-    if (savedSelection != null && savedIsMember && sameMembership && sameUtcHour) {
+    if (savedSelection != null && savedIsMember && sameMembership && sameUtcDay) {
         return CollectionCoverResolution(savedSelection, shouldPersist = false)
     }
 

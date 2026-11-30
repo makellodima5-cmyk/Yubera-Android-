@@ -79,7 +79,7 @@ fun ProfileCollectionsScreen(
 ) {
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
-    var coverHour by remember { mutableStateOf(collectionCoverUtcHour(System.currentTimeMillis())) }
+    var coverDay by remember { mutableStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
     var deleteTarget by remember { mutableStateOf<YuberaCollectionSummary?>(null) }
     var actionError by remember { mutableStateOf<String?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -87,7 +87,7 @@ fun ProfileCollectionsScreen(
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
-            val nextUtcHour = (collectionCoverUtcHour(now) + 1L) * 3_600_000L
+            val nextUtcDay = (collectionCoverUtcHour(now) + 1L) * 86_400_000L
             delay((nextUtcHour - now).coerceAtLeast(1L))
             coverHour = collectionCoverUtcHour(System.currentTimeMillis())
         }
