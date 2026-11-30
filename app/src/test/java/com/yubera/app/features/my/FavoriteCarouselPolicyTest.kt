@@ -47,15 +47,17 @@ class FavoriteCarouselPolicyTest {
         assertEquals(0f, center.blur, 0.0001f)
         assertEquals(1f, center.alpha, 0.0001f)
 
-        assertEquals(0.8f, near.scale, 0.0001f)
-        assertEquals(20f, near.rotation, 0.0001f)
-        assertEquals(2.1f, near.blur, 0.0001f)
-        assertEquals(0.82f, near.alpha, 0.0001f)
+        assertEquals(0.86f, near.scale, 0.0001f)
+        assertEquals(16f, near.rotation, 0.0001f)
+        assertEquals(1.6f, near.blur, 0.0001f)
+        assertEquals(0.78f, near.alpha, 0.0001f)
+        assertEquals(108f, near.translationXdp, 0.0001f)
 
-        assertEquals(0.6f, far.scale, 0.0001f)
-        assertEquals(40f, far.rotation, 0.0001f)
-        assertEquals(4.2f, far.blur, 0.0001f)
-        assertEquals(0.64f, far.alpha, 0.0001f)
+        assertEquals(0.72f, far.scale, 0.0001f)
+        assertEquals(32f, far.rotation, 0.0001f)
+        assertEquals(3.2f, far.blur, 0.0001f)
+        assertEquals(0.56f, far.alpha, 0.0001f)
+        assertEquals(216f, far.translationXdp, 0.0001f)
     }
 
     @Test
@@ -63,21 +65,21 @@ class FavoriteCarouselPolicyTest {
         val near = favoriteCarouselVisual(1f, motionAllowed = false)
         val far = favoriteCarouselVisual(2f, motionAllowed = false)
 
-        assertEquals(0.8f, near.scale, 0.0001f)
-        assertEquals(-4f, near.rotation, 0.0001f)
+        assertEquals(0.86f, near.scale, 0.0001f)
+        assertEquals(-2f, near.rotation, 0.0001f)
         assertEquals(0f, near.blur, 0.0001f)
-        assertEquals(0.82f, near.alpha, 0.0001f)
-        assertEquals(0.6f, far.scale, 0.0001f)
-        assertEquals(-8f, far.rotation, 0.0001f)
+        assertEquals(0.78f, near.alpha, 0.0001f)
+        assertEquals(0.72f, far.scale, 0.0001f)
+        assertEquals(-4f, far.rotation, 0.0001f)
         assertEquals(0f, far.blur, 0.0001f)
-        assertEquals(0.64f, far.alpha, 0.0001f)
+        assertEquals(0.56f, far.alpha, 0.0001f)
     }
 
     @Test
     fun carouselDepthValuesStayWithinReadableBounds() {
         val distant = favoriteCarouselVisual(4f, motionAllowed = true)
-        assertEquals(0.48f, distant.scale, 0.0001f)
-        assertEquals(5f, distant.blur, 0.0001f)
-        assertEquals(0.28f, distant.alpha, 0.0001f)
+        assertEquals(0.58f, distant.scale, 0.0001f)
+        assertEquals(4f, distant.blur, 0.0001f)
+        assertEquals(0.24f, distant.alpha, 0.0001f)
     }
 }
