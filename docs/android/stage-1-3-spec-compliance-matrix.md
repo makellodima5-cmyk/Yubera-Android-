@@ -88,7 +88,7 @@ Combined 21-document inventory: **3,690 source lines**, **3,093 non-empty lines*
 |---:|---:|---:|---:|---:|---:|
 | 1,097 | 1,024 | 9 | 64 | 0 | 0 |
 
-The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 21 original specifications. The 64 NOT VERIFIED checks include rendered visual comparison (eight user-provided reference screenshots are available and inventoried, but matching Android screenshots have not yet been captured), large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 9 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp; visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot. CI #1048 failed on 2026-11-30 due to unresolved `collectionCoverUtcDay` references after the cover policy was changed to UTC-hour boundaries; this compile issue was fixed in subsequent commits. CI #1053 is the current verification run for the repair and Friends empty-search fix (pending/in progress at matrix update time); earlier API-28 navigation instrumentation also timed out, so runtime CI is not yet green.
+The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 21 original specifications. The 64 NOT VERIFIED checks include rendered visual comparison (18 user-provided reference screenshots are available and inventoried, but matching Android screenshots have not yet been captured), large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 9 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp; visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot. CI #1048 failed on 2026-11-30 due to unresolved `collectionCoverUtcDay` references after the cover policy was changed to UTC-hour boundaries; this compile issue was fixed in subsequent commits. CI #1053 is the current verification run for the repair and Friends empty-search fix (pending/in progress at matrix update time); earlier API-28 navigation instrumentation also timed out, so runtime CI is not yet green.
 
 
 ## 1. Personal profile
@@ -554,9 +554,9 @@ The 1,097 checks are a consolidated code/evidence checklist, not a complete atom
 | Decorative orange wave/light animation | `SplashWaves` | PASS | Canvas shader implementation present. |
 | Decorative motion disabled under Reduce Motion | Updated branch `StartupScreen.kt` | PASS | Infinite transition is not created when reduceMotion=true. |
 | No blank/black transition frame | `StartupScreen.kt`, `AppNavHost.kt`, emulator navigation tests | PASS | Source keeps the startup surface through ready/navigation; API28/API36 navigation tests; frame-level visual QA deferred. |
-| Visual mascot composition on all screen ratios | Resource and adaptive layout | PARTIAL | Adaptive compact-height rules and runtime tests for 320dp/360dp added; CI #956 pending. No rendered screenshot QA. |
+| Visual mascot composition on all screen ratios | Resource and adaptive layout | PARTIAL | Adaptive compact-height rules and runtime tests for 320dp/360dp added; CI #1054 passed on API 28 and API 36; visual acceptance remains open. No rendered screenshot QA. |
 | Splash background fills screen with correct resource | `StartupScreen.kt` | PASS | Background resource used. |
-| Splash logo remains centered and sized proportionally | `StartupScreen.kt`, `StartupScreenCompactHeightTest` | PARTIAL | Compact sizing rules and runtime tests added; CI #956 pending. Visual confirmation still required. |
+| Splash logo remains centered and sized proportionally | `StartupScreen.kt`, `StartupScreenCompactHeightTest` | PARTIAL | Compact sizing rules and runtime tests added; CI #1054 passed on API 28 and API 36; visual acceptance remains open. Visual confirmation still required. |
 | Splash minimum display duration is at least 3 seconds from first visible frame | `StartupScreen`, coordinator | PASS | Monotonic elapsed time. |
 | Splash waits for startup readiness and does not navigate early | `StartupCoordinator`, `StartupScreen` | PASS | Ready state controls navigation. |
 | Loading indicator remains visible while initialization runs | `StartupScreen` | PASS | Spinner/static reduced-motion indicator. |
@@ -564,7 +564,7 @@ The 1,097 checks are a consolidated code/evidence checklist, not a complete atom
 | Wave highlight moves along the curve rather than a full-screen animation | `SplashWaves` | PARTIAL | Horizontal gradient phase moves over static Bézier paths; path-distance travel and visual quality not established. |
 | Wave motion is stopped when system Reduce Motion is enabled | `SplashWaves`, animation-scale observer | PASS | No infinite transition when disabled. |
 | Splash remains visible through readiness/navigation without blank frame | `StartupScreen`, `AppNavHost`, runtime tests | PASS | Source and API28/API36 runtime evidence. |
-| Splash wave/logo composition across viewport ratios | `StartupScreenCompactHeightTest`, source | PARTIAL | 320dp/360dp layout tests added; CI #956 pending. Full screenshot/aspect-ratio matrix remains unverified. |
+| Splash wave/logo composition across viewport ratios | `StartupScreenCompactHeightTest`, source | PARTIAL | 320dp/360dp layout tests added; CI #1054 passed on API 28 and API 36; visual acceptance remains open. Full screenshot/aspect-ratio matrix remains unverified. |
 
 ## 14. My section and global color system
 
@@ -909,7 +909,7 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 | WELCOME-23 | Press feedback is subtle scale around 0.975 with responsive timing | animateFloatAsState | PASS | Code-level |
 | WELCOME-24 | Press motion is reduced/disabled when system animations are off | rememberMotionAllowed | PASS | Code-level |
 | WELCOME-25 | No extra fields, social-login, or unrelated actions appear | WelcomeScreen controls | PASS | Code-level |
-| WELCOME-26 | Different smartphone aspect ratios and visual reference composition are validated | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (700dp and 320dp runtime) | PARTIAL | Runtime adaptive-scroll behavior passes CI #940 on API 28/36; approved-reference screenshot and large-font-scale checks remain deferred. |
+| WELCOME-26 | Different smartphone aspect ratios and visual reference composition are validated | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (700dp and 320dp runtime) | PARTIAL | Runtime adaptive-scroll behavior passes CI #1054 on API 28/36; approved-reference screenshot and large-font-scale checks remain deferred. |
 | WELCOME-27 | Background subject crop is visually safe across compact/tall phones | ContentScale.Crop, top alignment | NOT VERIFIED | Visual crop comparison deferred |
 | WELCOME-28 | Contrast, exact spacing, and visual hierarchy match approved reference | Source only | NOT VERIFIED | Screenshot comparison deferred |
 
@@ -937,7 +937,7 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 | SIGNIN-20 | Compact screen scrolls without hiding CTA/link | VerticalScroll | PASS | Code-level |
 | SIGNIN-21 | Accessibility role and text provide actionable control semantics | Button role/Text | PASS | Code-level |
 | SIGNIN-22 | Background crop, spacing, contrast and visual reference are validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
-| SIGNIN-23 | Large font scale and compact/tall viewport avoid clipping | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (700dp and 320dp runtime) | PARTIAL | Runtime adaptive-scroll behavior passes CI #940 on API 28/36; large-font-scale and visual clipping checks remain deferred. |
+| SIGNIN-23 | Large font scale and compact/tall viewport avoid clipping | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (700dp and 320dp runtime) | PARTIAL | Runtime adaptive-scroll behavior passes CI #1054 on API 28/36; large-font-scale and visual clipping checks remain deferred. |
 | SIGNIN-24 | Exact logo visual content and sizing are independently rendered/compared | Source only | NOT VERIFIED | Asset render/reference QA deferred |
 
 ### Registration
@@ -970,7 +970,7 @@ Original `YUBERA_LoginScreen_TZ.txt` and `YUBERA_RegistrationScreen_TZ.txt` were
 | REGISTER-24 | Internal test-build consent behavior is the user-approved exception | Previously accepted project scope | PASS | User-approved test-build scope; public-release legal/consent work remains future scope |
 | REGISTER-25 | Background crop, spacing, contrast and approved visual reference validated | Source only | NOT VERIFIED | Screenshot/device QA deferred |
 | REGISTER-26 | Logo asset content and scale independently rendered/compared | Source only | NOT VERIFIED | Asset/reference QA deferred |
-| REGISTER-27 | Compact/tall phones and large font scale avoid clipping | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (Registration at 700dp and 320dp runtime) | PARTIAL | Adaptive scrolling passes CI #940 on API 28/36; large-font-scale and visual clipping checks remain deferred. |
+| REGISTER-27 | Compact/tall phones and large font scale avoid clipping | `AuthEntryRuntimeTest.authScreensScrollOnlyWhenCompactAndKeepActionsReachable` (Registration at 700dp and 320dp runtime) | PARTIAL | Adaptive scrolling passes CI #1054 on API 28/36; large-font-scale and visual clipping checks remain deferred. |
 
 ### Atomization results
 
