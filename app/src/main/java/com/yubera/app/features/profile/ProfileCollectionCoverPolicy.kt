@@ -10,7 +10,7 @@ private const val MILLIS_PER_UTC_HOUR = 3_600_000L
  * time zones from rotating a shared collection cover at different hours.
  */
 internal fun collectionCoverUtcHour(epochMillis: Long): Long =
-    Math.floorDiv(epochMillis, MILLIS_PER_UTC_DAY)
+    Math.floorDiv(epochMillis, MILLIS_PER_UTC_HOUR)
 
 /**
  * Picks a deterministic hourly cover shared by every client with the same
@@ -35,8 +35,8 @@ internal fun selectCollectionCoverId(
         shuffled[index] = shuffled[swapIndex]
         shuffled[swapIndex] = current
     }
-    val hourIndex = Math.floorMod(collectionCoverUtcDay(nowEpochMillis), shuffled.size.toLong()).toInt()
-    return shuffled[dayIndex]
+    val hourIndex = Math.floorMod(collectionCoverUtcHour(nowEpochMillis), shuffled.size.toLong()).toInt()
+    return shuffled[hourIndex]
 }
 
 internal fun chooseCollectionCover(
