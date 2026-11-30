@@ -43,14 +43,70 @@ interface EpisodeNotificationWorkerEntryPoint {
     fun activeAccountStore(): ActiveAccountStore
 }
 
-private class GlobalNotificationsDisabledException : Exception()
-private class ActiveAccountChangedException : Exception()
+internal class GlobalNotificationsDisabledException : Exception()
+internal class ActiveAccountChangedException : Exception()
 
-class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+internal data class EpisodeNotificationWorkerDependencies(
+    val subscriptionDao: AnimeSubscriptionDao,
+    val notificationDao: AnimeEpisodeNotificationDao,
+    val catalogDao: CatalogDao,
+    val updatesApi: ShikimoriEpisodeUpdatesApi,
+    val kodikRepository: KodikRepository,
+    val settingsRepository: UserSettingsRepository,
+    val tokenStore: SecureTokenStore,
+    val activeAccountStore: ActiveAccountStore
+)
+
+internal interface EpisodeNotificationRuntime {
+    fun dependencies(): EpisodeNotificationWorkerDependencies
+    fun notificationManager(context: Context): NotificationManager
+    fun notificationsPermissionGranted(): Boolean
+    fun notificationsEnabled(): Boolean
+    fun notify(id: Int, notification: android.app.Notification): Boolean
+}
+
+internal class AndroidEpisodeNotificationRuntime(
+    private val context: Context
+) : EpisodeNotificationRuntime {
+    override fun dependencies(): EpisodeNotificationWorkerDependencies {
+        val entry = EntryPointAccessors.fromApplication(context, EpisodeNotificationWorkerEntryPoint::class.java)
+        return EpisodeNotificationWorkerDependencies(
+            subscriptionDao = entry.animeSubscriptionDao(),
+            notificationDao = entry.animeEpisodeNotificationDao(),
+            catalogDao = entry.catalogDao(),
+            updatesApi = entry.shikimoriEpisodeUpdatesApi(),
+            kodikRepository = entry.kodikRepository(),
+            settingsRepository = entry.userSettingsRepository(),
+            tokenStore = entry.secureTokenStore(),
+            activeAccountStore = entry.activeAccountStore()
+        )
+    }
+
+    override fun notificationManager(context: Context): NotificationManager =
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    override fun notificationsPermissionGranted(): Boolean = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    override fun notificationsEnabled(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    override fun notify(id: Int, notification: android.app.Notification): Boolean = try {
+        NotificationManagerCompat.from(context).notify(id, notification)
+        true
+    } catch (_: SecurityException) {
+        false
+    }
+}
+
+class EpisodeNotificationWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val runtime: EpisodeNotificationRuntime = AndroidEpisodeNotificationRuntime(context)
+) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val entry = EntryPointAccessors.fromApplication(applicationContext, EpisodeNotificationWorkerEntryPoint::class.java)
-        val tokenStore = entry.secureTokenStore()
-        val activeAccountStore = entry.activeAccountStore()
+        val dependencies = runtime.dependencies()
+        val tokenStore = dependencies.tokenStore
+        val activeAccountStore = dependencies.activeAccountStore
         val token = tokenStore.getAccessToken() ?: return Result.success()
         val accountId = tokenStore.getAccountId()
             ?.takeIf { it.isNotBlank() && it != ActiveAccountStore.LEGACY_UNASSIGNED_ACCOUNT_ID }
@@ -58,25 +114,25 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
         if (!sessionMatches(tokenStore, activeAccountStore, token, accountId)) return Result.success()
 
         return try {
-            val settingsRepository = entry.userSettingsRepository()
+            val settingsRepository = dependencies.settingsRepository
             val settings = settingsRepository.settings.first()
             val infoNotificationsEnabled = settings.notificationsEnabled && settings.animeInfoNotificationsEnabled
             val episodeNotificationsEnabled = settings.notificationsEnabled && settings.newEpisodeNotificationsEnabled
-            val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val manager = runtime.notificationManager(applicationContext)
             createChannel(manager)
             if ((!infoNotificationsEnabled && !episodeNotificationsEnabled) ||
-                !hasPermission() || !notificationsAvailable(manager)
+                !runtime.notificationsPermissionGranted() || !notificationsAvailable(manager)
             ) return Result.success()
 
-            val subscriptionDao = entry.animeSubscriptionDao()
+            val subscriptionDao = dependencies.subscriptionDao
             val subscriptions = subscriptionDao.getAll(accountId).filter { it.isSubscribed }
             if (subscriptions.isEmpty()) return Result.success()
 
-            val catalogDao = entry.catalogDao()
+            val catalogDao = dependencies.catalogDao
             val titles = catalogDao.getAll().associate { it.animeId to it.title }.toMutableMap()
-            val notificationDao = entry.animeEpisodeNotificationDao()
-            val api = entry.shikimoriEpisodeUpdatesApi()
-            val kodikRepository = entry.kodikRepository()
+            val notificationDao = dependencies.notificationDao
+            val api = dependencies.updatesApi
+            val kodikRepository = dependencies.kodikRepository
             val batches = subscriptions.chunked(MAX_IDS_PER_QUERY)
 
             batches.forEachIndexed { batchIndex, batch ->
@@ -141,7 +197,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
                                             sessionMatches(tokenStore, activeAccountStore, token, accountId)
                                         },
                                         notificationsAllowed = {
-                                            hasPermission() && notificationsAvailable(manager)
+                                            runtime.notificationsPermissionGranted() && notificationsAvailable(manager)
                                         },
                                         sendNotification = {
                                             showNotification(notificationId, title, subscription.animeId, episode)
@@ -206,9 +262,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
         }
     }
 
-    private fun hasPermission(): Boolean = Build.VERSION.SDK_INT < 33 ||
-        ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) ==
-        PackageManager.PERMISSION_GRANTED
+    private fun hasPermission(): Boolean = runtime.notificationsPermissionGranted()
 
     private fun createChannel(manager: NotificationManager) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -221,7 +275,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
     }
 
     private fun notificationsAvailable(manager: NotificationManager): Boolean {
-        if (!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) return false
+        if (!runtime.notificationsEnabled()) return false
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
             manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
     }
@@ -254,11 +308,7 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         return try {
-            NotificationManagerCompat.from(applicationContext).notify(id, notification)
-            true
-        } catch (_: SecurityException) {
-            // Retry later so the episode watermark is not advanced without delivery.
-            false
+            runtime.notify(id, notification)
         }
     }
 
@@ -286,8 +336,6 @@ class EpisodeNotificationWorker(context: Context, params: WorkerParameters) : Co
         return try {
             NotificationManagerCompat.from(applicationContext).notify(id, notification)
             true
-        } catch (_: SecurityException) {
-            false
         }
     }
 
