@@ -57,30 +57,8 @@ import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 
 @Composable
 fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? = null) {
-    val interaction = rememberYuberaPressInteractionSource()
-    val screenWidth = LocalConfiguration.current.screenWidthDp
-    val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
-    Column(Modifier.width(cardWidth).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface).border(1.dp, YuberaPrimary.copy(alpha = .12f), RoundedCornerShape(12.dp))
-        ) {
-            AnimeImage(anime, Modifier.fillMaxSize())
-            Row(
-                Modifier.fillMaxWidth().padding(6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                anime.rating?.let { Pill("★ ${"%.1f".format(it)}") }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
-                    badge?.let { Pill(it) }
-                }
-            }
-            Box(Modifier.fillMaxWidth().height(86.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, YuberaScrim.copy(alpha = .92f))))) {
-                Text(anime.title, color = YuberaOnAccent, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp))
-            }
-        }
-    }
+    // The home feed uses the same title-card component and layout as the catalog.
+    CatalogAnimeTile(anime, onClick, badge)
 }
 
 @Composable
