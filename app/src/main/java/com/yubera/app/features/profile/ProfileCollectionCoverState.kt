@@ -21,7 +21,7 @@ private const val COLLECTION_COVER_PREFERENCES = "yubera_collection_cover_select
 internal fun rememberCollectionCoverIds(
     collections: List<YuberaCollectionSummary>,
     catalog: List<AnimeCatalogItem>,
-    coverHour: Long
+    coverDay: Long
 ): Map<String, String?> {
     val context = LocalContext.current.applicationContext
     val preferences = remember(context) {
@@ -32,7 +32,7 @@ internal fun rememberCollectionCoverIds(
     LaunchedEffect(
         collections.map { it.id to it.animeIds },
         collectionCoverCatalogKey(catalog),
-        coverHour
+        coverDay
     ) {
         val now = System.currentTimeMillis()
         val resolved = LinkedHashMap<String, String?>()

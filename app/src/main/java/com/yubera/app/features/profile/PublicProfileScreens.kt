@@ -61,6 +61,7 @@ import com.yubera.app.data.auth.YuberaCollectionSummary
 import com.yubera.app.data.auth.YuberaCommunityActionRequest
 import com.yubera.app.data.auth.YuberaCommunityProfile
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 @Composable
 fun PublicProfileScreen(
@@ -77,6 +78,17 @@ fun PublicProfileScreen(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
+    var coverDay by remember(userId) { mutableStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
+
+    LaunchedEffect(userId) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
+            delay((nextUtcDay - now).coerceAtLeast(1L))
+            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
+        }
+    }
+    val coverIds = rememberCollectionCoverIds(collections, catalog, coverDay)
 
     LaunchedEffect(userId, refresh) {
         loading = true
@@ -168,9 +180,7 @@ fun PublicProfileScreen(
                     item { Text("Публичных подборок пока нет.", color = YuberaMuted) }
                 } else {
                     items(collections, key = YuberaCollectionSummary::id) { collection ->
-                        val coverId = remember(collection.id, collection.animeIds, catalog) {
-                            chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
-                        }
+                        val coverId = coverIds[collection.id]
                         val coverUrl = catalog.firstOrNull { it.id == coverId }?.posterUrl
                         Card(
                             onClick = { onCollectionClick(collection.id) },
