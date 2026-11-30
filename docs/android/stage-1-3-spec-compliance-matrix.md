@@ -1900,3 +1900,11 @@ These supplemental criteria were added after reviewing the current notification 
 | NOTIFY-04 | A failed notification submission returns the worker to retry without marking the episode delivered or advancing the watermark | `EpisodeNotificationDeliveryResult.RETRY`, worker maps RETRY to `Result.retry()`, `notificationFailureLeavesRecordUndeliveredForWorkerRetry` | PASS | Helper outcome and worker mapping are source-verified; full worker execution remains untested. |
 | NOTIFY-05 | WorkManager worker execution, Android NotificationManager delivery/revocation, retries and account switching are covered end-to-end by automated integration tests | `EpisodeNotificationWorker`, `EpisodeNotificationDeliveryTest`, `AnimeEpisodeNotificationDaoTest` | PARTIAL | Delivery helper unit tests and Room DAO instrumentation exist. A test that executes `EpisodeNotificationWorker.doWork()` with controlled collaborators and a test notification manager is still absent. |
 
+
+
+## Latest CI verification — 2026-11-30
+
+- CI run **#1038** (run ID `46393386028`) completed with **success** on commit `030ee04ddc7a6e2a3bef91c90c6bbc8007808028`.
+- All three jobs passed: build/resources/lint/unit tests, navigation runtime API 28, and navigation runtime API 36.
+- Run URL: https://github.com/makellodima5-cmyk/Yubera-Android-/actions/runs/46393386028
+- This verifies the current changes through that commit. It does not close the remaining source-atomization, visual comparison, external service end-to-end, or physical-device acceptance gates.
