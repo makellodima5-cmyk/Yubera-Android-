@@ -1,6 +1,6 @@
 # Stage 1–3: tracked specification compliance checks
 
-Audit basis: the 21 unique TXT specifications across `Архив 2.zip` and `Архив.zip`; the latter contains 21 documents and includes the original 14 as a subset. The original 14-document subset contains 2,818 source lines (2,353 non-empty lines), 367 headings and 1,534 bullet/numbered lines; source-size inventory for the seven added documents is pending. The current matrix contains 1,097 tracked checks (not a one-row-per-original-requirement inventory); every source line still needs clause-level atomization and exact traceability before 100% acceptance. Code evidence is distinguished from visual/runtime evidence; audit remains in progress.
+Audit basis: the 21 unique TXT specifications across `Архив 2.zip` and `Архив.zip`; the latter contains 21 documents and includes the original 14 as a subset. The original 14-document subset contains 2,818 source lines (2,353 non-empty lines), 367 headings and 1,534 bullet/numbered lines; the seven added documents contain 872 source lines (740 non-empty lines; 110 section headings; 476 bullet/numbered lines). Across all 21 sources this is 3,690 lines (3,093 non-empty lines); counts are inventory statistics, not atomic requirement counts. The current matrix contains 1,097 tracked checks (not a one-row-per-original-requirement inventory); every source line still needs clause-level atomization and exact traceability before 100% acceptance. Code evidence is distinguished from visual/runtime evidence; audit remains in progress.
 
 Statuses: **PASS** = requirement supported by code/resource and/or relevant automated tests; **PARTIAL** = implementation exists but proof or behavior is incomplete; **FAIL** = observed mismatch; **BLOCKED** = cannot be fully met without an external API/player capability not present in this repository; **NOT VERIFIED** = evidence unavailable or visual/device inspection intentionally deferred.
 
@@ -30,6 +30,20 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 | 20 | `YUBERA_About_Screen_TZ.txt` | About project |
 | 21 | `YUBERA_Friends_Screen_TZ.txt` | Friends and user search |
 
+
+
+### Seven added specifications — source-size inventory
+
+| # | Added document | Source lines | Non-empty lines | Headings | Bullet/numbered lines |
+|---:|---|---:|---:|---:|---:|
+| 15 | `ТЗ_Экран_Уведомления_Внешний_вид.txt` | 133 | 107 | 11 | 58 |
+| 16 | `ТЗ_Случайное_аниме_YUBERA.txt` | 165 | 141 | 18 | 42 |
+| 17 | `ТЗ_Подборки_YUBERA.txt` | 88 | 70 | 13 | 2 |
+| 18 | `ТЗ_Экран_Все_подборки_YUBERA.txt` | 88 | 76 | 12 | 70 |
+| 19 | `ТЗ_Экран_Создание_подборки_YUBERA.txt` | 116 | 103 | 15 | 95 |
+| 20 | `YUBERA_About_Screen_TZ.txt` | 99 | 85 | 13 | 75 |
+| 21 | `YUBERA_Friends_Screen_TZ.txt` | 183 | 158 | 28 | 134 |
+| **Total (added seven)** | | **872** | **740** | **110** | **476** |
 
 ## Supplemental source-clause crosswalks
 
