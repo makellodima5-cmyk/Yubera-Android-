@@ -282,6 +282,7 @@ fun ProfileCollectionDetailScreen(
 ) {
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
+    val scope = rememberCoroutineScope()
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
     val collection = response?.collections?.firstOrNull { it.id == collectionId }
     val titles = collection?.animeIds.orEmpty().mapNotNull { id -> catalog.firstOrNull { it.id == id } }
@@ -293,7 +294,7 @@ fun ProfileCollectionDetailScreen(
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp) ) {
                 CircularProgressIndicator(color = YuberaPrimary)
                 Text("Загружаем подборку…", color = YuberaMuted)
-                Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
+                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
             }
             collection == null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Подборка не найдена.", color = YuberaMuted)
