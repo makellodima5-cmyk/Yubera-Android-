@@ -80,7 +80,6 @@ fun FriendsScreen(
     val account by viewModel.accountProfile.collectAsState()
     var tab by remember { mutableStateOf(FriendsTab.FOLLOWING) }
     var query by remember { mutableStateOf("") }
-    var searchMode by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf(0) }
     var hasMore by remember { mutableStateOf(false) }
     var total by remember { mutableStateOf(0) }
@@ -131,14 +130,9 @@ fun FriendsScreen(
 
     LaunchedEffect(viewModel) { refreshCounts() }
 
-    LaunchedEffect(tab, searchMode) {
-        if (!searchMode || query.isBlank()) fetchFirstPage("")
-    }
-
-    LaunchedEffect(searchMode, query, tab, requestNonce) {
-        if (!searchMode) return@LaunchedEffect
+    LaunchedEffect(query, tab, requestNonce) {
         val normalized = query.trim().take(60)
-        delay(280)
+        if (normalized.isNotBlank()) delay(280)
         fetchFirstPage(normalized)
     }
 
@@ -209,32 +203,22 @@ fun FriendsScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(Modifier.weight(1f))
-                TextButton(
-                    onClick = {
-                        searchMode = !searchMode
-                        if (!searchMode) query = ""
-                    }
-                ) {
-                    Icon(Icons.Default.Search, contentDescription = "Поиск пользователей", tint = YuberaPrimary)
-                }
             }
-            if (searchMode) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it.take(60); requestNonce++ },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text("Имя или Telegram username") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    placeholder = { Text("Например, @username") }
-                )
-            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it.take(60); requestNonce++ },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text("Найти пользователя") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                placeholder = { Text("Найти пользователя") }
+            )
             TabRow(selectedTabIndex = if (tab == FriendsTab.FOLLOWING) 0 else 1) {
                 FriendsTab.entries.forEach { item ->
                     val count = if (item == FriendsTab.FOLLOWING) followingCount else followerCount
                     Tab(
                         selected = tab == item,
-                        onClick = { tab = item; query = ""; searchMode = false; requestNonce++ },
+                        onClick = { tab = item; query = ""; requestNonce++ },
                         text = {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(item.label)
@@ -254,11 +238,11 @@ fun FriendsScreen(
                     )
                 }
             }
-            if (!searchMode && tab == FriendsTab.FOLLOWING) {
+            if (query.isBlank() && tab == FriendsTab.FOLLOWING) {
                 Text("Пользователи, на которых вы подписаны", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
-            } else if (!searchMode) {
-                Text("Пользователи, которые подписаны на вас", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             } else if (query.isBlank()) {
+                Text("Пользователи, которые подписаны на вас", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+            } else {
                 Text("Найдите пользователей по имени или Telegram username", color = YuberaMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
             }
             if (!loading && error == null) {
