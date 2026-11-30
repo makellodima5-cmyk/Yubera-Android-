@@ -256,8 +256,6 @@ fun CollectionFormScreen(
         ) { Text(if (saving) "Сохраняем…" else if (collectionId == null) "Создать подборку" else "Сохранить") }
         TextButton(onClick = attemptExit, modifier = Modifier.fillMaxWidth()) { Text("Отмена") }
     }
-
-}
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
