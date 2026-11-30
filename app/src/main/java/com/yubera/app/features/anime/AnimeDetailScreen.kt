@@ -95,6 +95,60 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
+private fun AnimeDetailLoadingPlaceholder() {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(
+                Modifier.width(136.dp).height(194.dp)
+                    .clip(RoundedCornerShape(14.dp)).background(YuberaSurface)
+            )
+            Column(
+                Modifier.weight(1f).height(194.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LoadingPlaceholderLine(0.94f, 22.dp)
+                LoadingPlaceholderLine(0.72f, 16.dp)
+                LoadingPlaceholderLine(0.48f, 14.dp)
+                LoadingPlaceholderLine(0.86f, 14.dp)
+                LoadingPlaceholderLine(0.66f, 14.dp)
+                Spacer(Modifier.weight(1f))
+                Box(Modifier.size(26.dp).align(Alignment.End), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = YuberaPrimary, strokeWidth = 2.dp)
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            repeat(2) {
+                Box(Modifier.weight(1f).height(42.dp).clip(RoundedCornerShape(14.dp)).background(YuberaSurface))
+            }
+        }
+        repeat(5) { index ->
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                LoadingPlaceholderLine(0.42f, 18.dp)
+                if (index == 0 || index == 2 || index == 3) {
+                    LoadingPlaceholderLine(1f, if (index == 0) 86.dp else 56.dp)
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        repeat(3) { Box(Modifier.weight(1f).height(112.dp).clip(RoundedCornerShape(12.dp)).background(YuberaSurface)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoadingPlaceholderLine(widthFraction: Float, height: androidx.compose.ui.unit.Dp) {
+    Box(
+        Modifier.fillMaxWidth(widthFraction).height(height)
+            .clip(RoundedCornerShape(8.dp)).background(YuberaSurface)
+    )
+}
+
+@Composable
 fun AnimeDetailScreen(
     onBack: () -> Unit,
     onWatchClick: () -> Unit,
@@ -132,9 +186,12 @@ fun AnimeDetailScreen(
 
         val anime = state.anime
         if (anime == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                if (state.isLoading) CircularProgressIndicator(color = YuberaPrimary)
-                else Text("Тайтл не найден в каталоге.", color = YuberaMuted)
+            if (state.isLoading) {
+                AnimeDetailLoadingPlaceholder()
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Тайтл не найден в каталоге.", color = YuberaMuted)
+                }
             }
         } else {
             Column(
