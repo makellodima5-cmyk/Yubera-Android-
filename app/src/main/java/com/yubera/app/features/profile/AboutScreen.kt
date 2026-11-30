@@ -121,7 +121,7 @@ fun AboutScreen(
             painter = painterResource(R.drawable.yubera_about_project_banner),
             contentDescription = "YUBERA — Твоя платформа для мира аниме",
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(164.dp).clip(RoundedCornerShape(18.dp)),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Fit
         )
         AboutCard(
             title = "Что такое YUBERA?",
