@@ -225,6 +225,7 @@ fun FriendsScreen(
                 Spacer(Modifier.weight(1f))
             }
             OutlinedTextField(
+                shape = RoundedCornerShape(24.dp),
                 value = query,
                 onValueChange = { query = it.take(60); requestNonce++ },
                 modifier = Modifier.fillMaxWidth(),
