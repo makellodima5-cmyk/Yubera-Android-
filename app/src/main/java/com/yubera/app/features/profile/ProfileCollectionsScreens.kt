@@ -221,9 +221,9 @@ fun CollectionFormScreen(
         Button(
             enabled = !saving && (collectionId == null || collection != null),
             onClick = {
-                val normalized = title.trim()
-                if (normalized.isBlank()) { error = "Введите название подборки."; return@Button }
-                if (normalized.length > 50) { error = "Название не должно превышать 50 символов."; return@Button }
+                val validationError = CollectionFormPolicy.validationError(title)
+                if (validationError != null) { error = validationError; return@Button }
+                val normalized = CollectionFormPolicy.normalizeTitle(title)
                 saving = true
                 scope.launch {
                     try {
