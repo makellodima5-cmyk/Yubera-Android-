@@ -3,19 +3,19 @@ package com.yubera.app.features.profile
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import java.util.Random
 
-private const val MILLIS_PER_UTC_DAY = 86_400_000L
+private const val MILLIS_PER_UTC_HOUR = 3_600_000L
 
 /**
- * UTC day number. Using the same time-zone boundary prevents different local
+ * UTC hour number. Using the same time-zone boundary prevents different local
  * time zones from rotating a shared collection cover at different hours.
  */
-internal fun collectionCoverUtcDay(epochMillis: Long): Long =
+internal fun collectionCoverUtcHour(epochMillis: Long): Long =
     Math.floorDiv(epochMillis, MILLIS_PER_UTC_DAY)
 
 /**
- * Picks a deterministic daily cover shared by every client with the same
+ * Picks a deterministic hourly cover shared by every client with the same
  * collection ID and anime membership. A stable seeded permutation means
- * consecutive UTC days select different items whenever at least two are
+ * consecutive UTC hours select different items whenever at least two are
  * available, without storing per-device state.
  */
 internal fun selectCollectionCoverId(
@@ -35,7 +35,7 @@ internal fun selectCollectionCoverId(
         shuffled[index] = shuffled[swapIndex]
         shuffled[swapIndex] = current
     }
-    val dayIndex = Math.floorMod(collectionCoverUtcDay(nowEpochMillis), shuffled.size.toLong()).toInt()
+    val hourIndex = Math.floorMod(collectionCoverUtcDay(nowEpochMillis), shuffled.size.toLong()).toInt()
     return shuffled[dayIndex]
 }
 
