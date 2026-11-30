@@ -13,16 +13,16 @@ class ProfileCollectionCoverPolicyTest {
     }
 
     @Test
-    fun coverIsStableForAllTimesWithinSameUtcDay() {
+    fun coverIsStableForAllTimesWithinSameUtcHour() {
         val before = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 1_000L)
-        val later = selectCollectionCoverId("collection-1", listOf("c", "a", "b"), 86_399_999L)
+        val later = selectCollectionCoverId("collection-1", listOf("c", "a", "b"), 3_599_999L)
         assertEquals(before, later)
     }
 
     @Test
-    fun coverChangesAtUtcMidnightAndDoesNotRepeatOnAdjacentDaysWhenAlternativesExist() {
+    fun coverChangesAtUtcHourAndDoesNotRepeatOnAdjacentHoursWhenAlternativesExist() {
         val dayOne = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 10_000L)
-        val dayTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 86_410_000L)
+        val dayTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 3_610_000L)
         assertNotNull(dayOne)
         assertNotNull(dayTwo)
         assertFalse(dayOne == dayTwo)
@@ -39,7 +39,7 @@ class ProfileCollectionCoverPolicyTest {
     @Test
     fun singleItemCollectionKeepsSameCoverEveryDay() {
         val firstDay = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
-        val nextDay = selectCollectionCoverId("only-one", listOf("a"), 86_401_000L)
+        val nextDay = selectCollectionCoverId("only-one", listOf("a"), 3_601_000L)
         assertEquals("a", firstDay)
         assertEquals(firstDay, nextDay)
     }
@@ -66,9 +66,9 @@ class ProfileCollectionCoverPolicyTest {
     }
 
     @Test
-    fun utcDayUsesUtcEpochBoundaries() {
-        assertEquals(0L, collectionCoverUtcDay(86_399_999L))
-        assertEquals(1L, collectionCoverUtcDay(86_400_000L))
+    fun utcHourUsesUtcEpochBoundaries() {
+        assertEquals(0L, collectionCoverUtcHour(86_399_999L))
+        assertEquals(1L, collectionCoverUtcDay(3_600_000L))
     }
 
     private fun anime(id: String, posterUrl: String?) = com.yubera.app.core.catalog.AnimeCatalogItem(
