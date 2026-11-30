@@ -81,7 +81,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
         Image(painterResource(R.drawable.yubera_login_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops=arrayOf(0f to Color.Transparent,.34f to Color.Transparent,.52f to YuberaBackground.copy(.24f),.70f to YuberaBackground.copy(.42f),1f to YuberaBackground.copy(.36f)))))
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.25f) {
+            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.1f) {
                 Modifier.verticalScroll(rememberScrollState())
             } else Modifier
             Column(
@@ -125,7 +125,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
         Image(painterResource(R.drawable.yubera_login_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops=arrayOf(0f to Color.Transparent,.36f to Color.Transparent,.58f to YuberaBackground.copy(.24f),.78f to YuberaBackground.copy(.46f),1f to YuberaBackground.copy(.42f)))))
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.25f) {
+            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.1f) {
                 Modifier.verticalScroll(rememberScrollState())
             } else Modifier
             Column(
@@ -204,7 +204,7 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
         Image(painterResource(R.drawable.yubera_login_background),null,Modifier.fillMaxSize(),contentScale=ContentScale.Crop,alignment=Alignment.TopCenter)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops=arrayOf(0f to Color.Transparent,.38f to Color.Transparent,.58f to YuberaBackground.copy(.22f),.78f to YuberaBackground.copy(.44f),1f to YuberaBackground.copy(.40f)))))
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.25f) {
+            val scrollModifier = if (maxHeight < 360.dp || LocalConfiguration.current.fontScale >= 1.1f) {
                 Modifier.verticalScroll(rememberScrollState())
             } else Modifier
             Column(
