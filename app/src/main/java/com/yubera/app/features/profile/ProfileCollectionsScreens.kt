@@ -186,10 +186,15 @@ fun CollectionFormScreen(
     var isPublic by remember(collectionId, collection?.is_public) { mutableStateOf(collection?.is_public == 1) }
     var error by remember { mutableStateOf<String?>(null) }
     var saving by remember { mutableStateOf(false) }
+    var showDiscardDialog by remember { mutableStateOf(false) }
+    val initialTitle = collection?.title.orEmpty()
+    val initialPublic = collection?.is_public == 1
+    val hasUnsavedChanges = title.trim() != initialTitle || isPublic != initialPublic
+    val attemptExit = { if (hasUnsavedChanges) showDiscardDialog = true else onBack() }
     val scope = rememberCoroutineScope()
     LaunchedEffect(viewModel, collectionId) { viewModel.refreshAccountProfile() }
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        TextButton(onClick = onBack) { Text("‹ Назад") }
+        TextButton(onClick = attemptExit) { Text("‹ Назад") }
         Text(if (collectionId == null) "Создание подборки" else "Редактирование подборки", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = title,
@@ -243,7 +248,7 @@ fun CollectionFormScreen(
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)
         ) { Text(if (saving) "Сохраняем…" else if (collectionId == null) "Создать подборку" else "Сохранить") }
-        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Отмена") }
+        TextButton(onClick = attemptExit, modifier = Modifier.fillMaxWidth()) { Text("Отмена") }
     }
 }
 
@@ -287,4 +292,14 @@ fun ProfileCollectionDetailScreen(
             }
         }
     }
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text("Отменить изменения?") },
+            text = { Text("Несохранённые данные будут потеряны.") },
+            confirmButton = { TextButton(onClick = { showDiscardDialog = false; onBack() }) { Text("Выйти", color = YuberaPrimary) } },
+            dismissButton = { TextButton(onClick = { showDiscardDialog = false }) { Text("Остаться") } }
+        )
+    }
+
 }
