@@ -42,10 +42,10 @@ class DataStoreUserSettingsRepositoryTest {
     }
 
     @Test
-    fun defaultsToSystemThemeAndOptInNotifications() = runBlocking {
+    fun defaultsToDarkThemeAndOptInNotifications() = runBlocking {
         val settings = repository.settings.first()
 
-        assertEquals(ThemeMode.SYSTEM, settings.themeMode)
+        assertEquals(ThemeMode.DARK, settings.themeMode)
         assertFalse(settings.notificationsEnabled)
         assertFalse(settings.newEpisodeNotificationsEnabled)
         assertFalse(settings.animeInfoNotificationsEnabled)
