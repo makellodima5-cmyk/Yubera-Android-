@@ -295,7 +295,10 @@ fun ProfileCollectionDetailScreen(
                 Text("Загружаем подборку…", color = YuberaMuted)
                 Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
             }
-            collection == null -> Text("Подборка не найдена.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
+            collection == null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Подборка не найдена.", color = YuberaMuted)
+                Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
+            }
             titles.isEmpty() -> Text("В подборке пока нет доступных тайтлов.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(titles, key = AnimeCatalogItem::id) { anime ->
