@@ -66,29 +66,42 @@ class ProfileEditViewModel @Inject constructor(
     private val profileCache = context.getSharedPreferences("yubera_profile_cache", Context.MODE_PRIVATE)
     private val profileJson = Json { ignoreUnknownKeys = true }
 
+    private var profileAccountId: String? = null
+    private var loadJob: kotlinx.coroutines.Job? = null
+
     fun load() {
-        if (mutable.value.loading && mutable.value.profile != null) return
+        loadJob?.cancel()
         mutable.value = mutable.value.copy(loading = true, error = null)
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val accountId = auth.getStoredAccountId()
+            if (profileAccountId != accountId) {
+                profileAccountId = accountId
+                mutable.value = ProfileEditState(loading = true)
+            }
             if (accountId != null) {
                 profileCache.getString("community_${accountId}", null)?.let { cached ->
                     runCatching { profileJson.decodeFromString<YuberaCommunityResponse>(cached) }
                         .getOrNull()?.profile?.let { p ->
-                            if (mutable.value.profile == null) mutable.value = mutable.value.copy(
-                                profile = p, bio = p.bio, visibility = p.visibility, selectedFrame = p.avatarFrame,
-                                category = initialFrameCategory(p)
-                            )
+                            if (profileAccountId == accountId && mutable.value.profile == null) {
+                                mutable.value = mutable.value.copy(
+                                    profile = p, bio = p.bio, visibility = p.visibility, selectedFrame = p.avatarFrame,
+                                    category = initialFrameCategory(p)
+                                )
+                            }
                         }
                 }
             }
             val authorization = auth.getSessionAuthorization()
-            if (authorization == null) {
+            if (authorization == null || accountId == null) {
                 mutable.value = mutable.value.copy(loading = false, error = "Войдите в аккаунт YUBERA.")
                 return@launch
             }
             try {
                 val result = api.getMyProfile(authorization)
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = ProfileEditState(loading = false, error = "Аккаунт изменился. Загрузите профиль заново.")
+                    return@launch
+                }
                 val p = result.profile
                 if (!result.authenticated || p == null) {
                     mutable.value = mutable.value.copy(loading = false, error = "Профиль не найден. Войдите в аккаунт заново.")
@@ -98,8 +111,13 @@ class ProfileEditViewModel @Inject constructor(
                     profile = p, bio = p.bio, visibility = p.visibility, selectedFrame = p.avatarFrame,
                     category = profileFrameCategory(p.avatarFrame, p.isAdmin), loading = false
                 )
-                if (accountId != null) profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(result)).apply()
-            } catch (_: Exception) {
+                profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(result)).apply()
+            } catch (cause: Exception) {
+                if (cause is kotlinx.coroutines.CancellationException) throw cause
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = ProfileEditState(loading = false, error = "Аккаунт изменился. Загрузите профиль заново.")
+                    return@launch
+                }
                 mutable.value = mutable.value.copy(loading = false, error = "Не удалось загрузить профиль. Сохранённые данные доступны офлайн.")
             }
         }
