@@ -123,7 +123,8 @@ fun FriendsScreen(
         try {
             followingCount = viewModel.loadPeoplePage(page = 0, direction = null).total
             followerCount = viewModel.loadPeoplePage(page = 0, direction = "followers").total
-        } catch (_: Exception) {
+        } catch (cause: Exception) {
+            if (cause is CancellationException) throw cause
             // Counts remain unavailable; the selected list still exposes its own total and retry state.
         }
     }
