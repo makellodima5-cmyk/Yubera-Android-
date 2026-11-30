@@ -56,6 +56,7 @@ data class AnimeDetailUiState(
     val isSubscribed: Boolean = false,
     val subscribedVoiceId: String? = null,
     val isLoading: Boolean = true,
+    val catalogError: String? = null,
     val progress: AnimeProgressEntity? = null,
     val social: AnimeSocialUiState = AnimeSocialUiState(),
     val availableSources: List<KodikSource> = emptyList(),
@@ -80,6 +81,7 @@ class AnimeDetailViewModel @Inject constructor(
 ) : ViewModel() {
     private val animeId: String = savedStateHandle.get<String>("animeId").orEmpty()
     private val catalogReadyState = MutableStateFlow(false)
+    private val catalogErrorState = MutableStateFlow<String?>(null)
     private val sourcesState = MutableStateFlow<List<KodikSource>>(emptyList())
     private val sourcesLoadingState = MutableStateFlow(false)
     private val relatedIdsState = MutableStateFlow<List<String>>(emptyList())
@@ -110,7 +112,7 @@ class AnimeDetailViewModel @Inject constructor(
         library to extras
     }
 
-    val uiState = combine(catalogRepository.observeAnime(animeId), detailState, catalogReadyState) { anime, detail, catalogReady ->
+    val uiState = combine(catalogRepository.observeAnime(animeId), detailState, catalogReadyState, catalogErrorState) { anime, detail, catalogReady, catalogError ->
         val library = detail.first
         val (sources, social) = detail.second
         AnimeDetailUiState(
@@ -120,6 +122,7 @@ class AnimeDetailViewModel @Inject constructor(
             isSubscribed = isAnimeSubscribed(library.subscriptions, animeId),
             subscribedVoiceId = library.subscriptions.firstOrNull { it.animeId == animeId && it.isSubscribed }?.voiceId,
             isLoading = !catalogReady,
+            catalogError = catalogError,
             progress = library.progress.firstOrNull { it.animeId == animeId },
             social = social,
             availableSources = sources.first,
@@ -135,20 +138,31 @@ class AnimeDetailViewModel @Inject constructor(
         AnimeRelatedPolicy.select(current, all, ids)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    private var catalogRefreshJob: kotlinx.coroutines.Job? = null
+
     init {
-        viewModelScope.launch {
+        refreshCatalog()
+        refreshSocial()
+        loadRelatedAnimeIds()
+    }
+
+    fun retryCatalog() = refreshCatalog()
+
+    private fun refreshCatalog() {
+        if (catalogRefreshJob?.isActive == true) return
+        catalogReadyState.value = false
+        catalogErrorState.value = null
+        catalogRefreshJob = viewModelScope.launch {
             try {
                 catalogRepository.refreshIfStale()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                // Cached catalog remains usable; an empty cache is treated as unavailable after refresh failure.
+                catalogErrorState.value = "Не удалось загрузить каталог. Проверьте подключение и попробуйте снова."
             } finally {
                 catalogReadyState.value = true
             }
         }
-        refreshSocial()
-        loadRelatedAnimeIds()
     }
 
     private fun loadRelatedAnimeIds() {
