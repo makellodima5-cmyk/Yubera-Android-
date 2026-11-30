@@ -56,3 +56,15 @@ Android repository only. PR #18 remains Draft/Open and unmerged. No website repo
 - Profile edit: avatar upload uses the scoped Android document picker. Backend accepts JPEG/PNG up to 150KB and 4MP / 2048px. Current compressor sends 512x512 JPEG, so cause of HTTP 400 remains unconfirmed.
 - Avatar frame drawing now fits the avatar preview bounds; About banner switched from crop to fit. Friends/catalog search UI now rounded and includes a search icon.
 - No D1 migrations executed or replayed; no website source modified in this Android batch.
+
+
+## Device QA follow-up — batch 2 (2026-11-30)
+- Confirmed Shikimori API media discrepancy: current API response includes `html_footer` containing uploaded news image previews and embedded YouTube markup. Android DTO now includes `html_body`/`html_footer`; repository extracts media URLs from body + footer for both feed refresh and full-article refresh. New JVM test covers image and trailer extraction. Text preview continues to use the safe normalized `body` only.
+- News search now uses rounded shape. Home recommendations hero is wide and places the badge top-left; welcome logo/tagline/actions are vertically grouped.
+- Popular/new/announcements/ongoing category pages now show two columns, 50 titles per local page, using shared catalog poster styling. Announcement uses an `Анонс` badge instead of rating.
+- Catalog minimum rating custom slider now matches website range behavior with 0.5 steps, rounded track and thumb.
+- Anime detail action row contains Favorite/Later/Subscribe on three columns when width allows; related card badges moved to poster corners; comment input rounded. Existing WebView player kept in place. Random-anime poster enlarged to 164x250dp with FIT.
+- Default theme changed to DARK for new installations and no stored value; explicit stored LIGHT remains untouched.
+- Profile HTTP 400: error body is now read only for a safe whitelisted `error` identifier and shown in UI. Exact server rejection not yet reproduced. Avatar is compressed to 512x512 JPEG under backend limits; selected document picker uses scoped URI permission.
+- Catalog screenshots remain blocked by existing website mobile endpoint: website stores screenshot maps separately, but its mobile handler does not attach them. No website API/UI changes, no D1 migration.
+- Visual pixel comparison and physical-device acceptance remain open. No emulator-based CI result is presented as physical-device verification.
