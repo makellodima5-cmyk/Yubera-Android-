@@ -238,6 +238,35 @@ class RemoteNewsRepositoryTest {
     }
 
     @Test
+    fun linkedAnimePosterIsUsedWhenArticleHasNoInlineImage() = runBlocking {
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(
+                ShikimoriTopicDto(
+                    id = 211L,
+                    topicTitle = "News about linked anime",
+                    body = "A short news summary",
+                    linked = ShikimoriLinkedDto(
+                        id = 77L,
+                        name = "Linked anime",
+                        image = ShikimoriImageDto(
+                            preview = "https://shikimori.one/system/animes/77/preview.webp"
+                        )
+                    ),
+                    createdAt = "2026-11-30"
+                )
+            )
+        }
+        val dao = FakeNewsDao(null)
+
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
+
+        assertEquals(
+            "https://shikimori.one/system/animes/77/preview.webp",
+            dao.article.value?.imageUrl
+        )
+    }
+
+    @Test
     fun feedRefreshExtractsImageAndTrailerFromHtmlFooter() = runBlocking {
         val footer = """
             <div class="b-shiki_wall">
