@@ -67,8 +67,8 @@ class ProfileCollectionCoverPolicyTest {
 
     @Test
     fun utcHourUsesUtcEpochBoundaries() {
-        assertEquals(0L, collectionCoverUtcHour(86_399_999L))
-        assertEquals(1L, collectionCoverUtcDay(3_600_000L))
+        assertEquals(0L, collectionCoverUtcHour(3_599_999L))
+        assertEquals(1L, collectionCoverUtcHour(3_600_000L))
     }
 
     private fun anime(id: String, posterUrl: String?) = com.yubera.app.core.catalog.AnimeCatalogItem(
