@@ -259,7 +259,7 @@ fun FriendsScreen(
                 Icon(Icons.Default.Group, contentDescription = null, tint = YuberaMuted, modifier = Modifier.size(40.dp))
                 Text(
                     when {
-                        searchMode -> if (query.isBlank()) "Введите имя или username для поиска." else "Пользователи не найдены."
+                        query.isNotBlank() -> "Пользователи не найдены."
                         tab == FriendsTab.FOLLOWING -> "Вы пока ни на кого не подписаны."
                         else -> "Подписчиков пока нет."
                     },
