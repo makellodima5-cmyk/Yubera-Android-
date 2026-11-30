@@ -258,6 +258,17 @@ fun CollectionFormScreen(
     }
 
 }
+    if (showDiscardDialog) {
+        AlertDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            title = { Text("Отменить изменения?") },
+            text = { Text("Несохранённые данные будут потеряны.") },
+            confirmButton = { TextButton(onClick = { showDiscardDialog = false; onBack() }) { Text("Выйти", color = YuberaPrimary) } },
+            dismissButton = { TextButton(onClick = { showDiscardDialog = false }) { Text("Остаться") } }
+        )
+    }
+
+}
 
 @Composable
 fun ProfileCollectionDetailScreen(
