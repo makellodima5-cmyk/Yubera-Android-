@@ -109,7 +109,7 @@ fun ProfileCollectionsScreen(
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(color = YuberaPrimary)
                 Text("Загружаем подборки…", color = YuberaMuted)
-                Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
+                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
             }
             collections.isEmpty() -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Подборок пока нет.", color = YuberaMuted)
@@ -297,7 +297,7 @@ fun ProfileCollectionDetailScreen(
             }
             collection == null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Подборка не найдена.", color = YuberaMuted)
-                Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
+                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
             }
             titles.isEmpty() -> Text("В подборке пока нет доступных тайтлов.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
