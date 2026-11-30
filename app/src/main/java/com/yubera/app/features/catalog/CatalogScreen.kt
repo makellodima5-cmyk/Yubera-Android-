@@ -444,7 +444,7 @@ private fun SiteRatingSlider(
                 center = Offset(thumbX, centerY)
             )
             drawCircle(
-                color = YuberaPrimary,
+                color = activeColor,
                 radius = thumbRadius,
                 center = Offset(thumbX, centerY),
                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = thumbStrokeWidth)
