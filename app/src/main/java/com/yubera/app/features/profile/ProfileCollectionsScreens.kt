@@ -79,7 +79,7 @@ fun ProfileCollectionsScreen(
 ) {
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
-    var coverDay by remember { mutableStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
+    var coverHour by remember { mutableStateOf(collectionCoverUtcHour(System.currentTimeMillis())) }
     var deleteTarget by remember { mutableStateOf<YuberaCollectionSummary?>(null) }
     var actionError by remember { mutableStateOf<String?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -87,9 +87,9 @@ fun ProfileCollectionsScreen(
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
-            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
-            delay((nextUtcDay - now).coerceAtLeast(1L))
-            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
+            val nextUtcHour = (collectionCoverUtcHour(now) + 1L) * 3_600_000L
+            delay((nextUtcHour - now).coerceAtLeast(1L)
+            coverHour = collectionCoverUtcHour(System.currentTimeMillis())
         }
     }
     LaunchedEffect(viewModel) {
@@ -134,7 +134,7 @@ fun ProfileCollectionsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 gridItems(collections, key = YuberaCollectionSummary::id) { collection ->
-                    val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverDay) {
+                    val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverHour) {
                         chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
                     }
                     val cover = catalog.firstOrNull { it.id == coverId }?.posterUrl
