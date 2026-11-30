@@ -198,6 +198,10 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
             try {
                 val compressedAvatar = if (s.selectedAvatarUri != null) compressAvatar(Uri.parse(s.selectedAvatarUri)) else null
                 if (s.selectedAvatarUri != null && compressedAvatar == null) throw IllegalStateException("Не удалось обработать изображение. Выберите другой файл.")
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился. Загрузите профиль заново.")
+                    return@launch
+                }
                 val result = api.updateProfile(authorization, YuberaProfileUpdateRequest(
                     bio = s.bio, visibility = s.visibility, avatarFrame = s.selectedFrame,
                     avatarDataUrl = compressedAvatar
@@ -214,6 +218,7 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
                 mutable.value = mutable.value.copy(saving = false, saved = true)
                 onSaved()
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 mutable.value = mutable.value.copy(saving = false, error = e.message ?: "Ошибка сохранения. Изменения не потеряны.")
             }
         }
