@@ -1937,3 +1937,13 @@ These supplemental criteria were added after reviewing the current notification 
 - Friends search intentionally returns public profiles only; default profile visibility in the schema is private. Search visibility should be verified before classifying a specific account as undiscoverable.
 - Profile edit request contract matches the current server action; the Android save state now reflects confirmed POST values and any successful refresh response.
 - Production HTTP 500 root cause remains NOT VERIFIED pending authenticated server response, Cloudflare logs, or read-only production schema inspection.
+
+
+## Device QA findings — follow-up batch 2026-11-30
+- Android friend-search and collection responses fail JSON decoding because API results include SQLite numeric boolean values (`is_following: 0/1`, `liked: 0/1`); the DTO now accepts integer and boolean JSON forms.
+- New-install/default settings now select DARK theme when DataStore contains no saved theme. Explicit stored LIGHT selections are preserved.
+- Avatar preview frame is drawn within avatar preview bounds; selection thumbnails use contained dimensions. The system document picker grants URI-specific access and does not require broad gallery storage permission.
+- About project artwork no longer crops the banner (FIT scaling).
+- Friends and catalog search fields have rounded outlines and an explicit search icon.
+- Profile save HTTP 400 response body still needs capture; backend frame asset IDs match Android names and avatar encoder targets JPEG 512px under 150KB. Root cause remains unconfirmed.
+- Website slider visual, recommendation hero, announcement/news images, player error 153 and remaining card-layout deviations remain open for further source-level work and physical-device verification.
