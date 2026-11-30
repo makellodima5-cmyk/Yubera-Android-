@@ -142,6 +142,8 @@ fun CatalogScreen(
         )
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
+                shape = RoundedCornerShape(24.dp),
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Поиск аниме") },
                 state.query,
                 viewModel::onQueryChange,
                 Modifier.weight(1f),
