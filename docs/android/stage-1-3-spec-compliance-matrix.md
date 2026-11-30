@@ -36,6 +36,8 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 - [Splash Screen — Specification 13](source-clause-crosswalk-splash.md): atomic clause ranges, implementation evidence, compact-height changes, and pending visual/runtime proof.
 - [Vertical logo — Specification 8](source-clause-crosswalk-vertical-logo.md): asset identity/reuse, format/transparency evidence, usage and visual verification gaps.
 - [About screen — Specification 20](source-clause-crosswalk-about.md): initial clause mapping for banner, description, app version, update entry point and Telegram links; visual and runtime acceptance remains open.
+- [Original 14 specifications](source-clause-crosswalk-original14.md): section-level source-to-implementation mapping for the original 14 files, with open visual/external/device evidence.
+- [Registration screen](source-clause-crosswalk-registration.md): detailed line-level registration mapping.
 - [Seven additional specifications](source-clause-crosswalk-added-seven.md): clause-level mappings for Notifications, Random Anime, Editorial Collections, All Personal Collections, Create Collection, About, and Friends/Search.
 - [All 21 source line ledger](source-line-ledger-all-21.md): exact archive-member identity, line counts and SHA-256 hashes.
 
