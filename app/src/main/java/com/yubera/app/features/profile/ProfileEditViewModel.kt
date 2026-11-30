@@ -157,6 +157,11 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         val s = mutable.value
         if (s.saving || s.profile == null) return
         val p = s.profile
+        val accountId = profileAccountId
+        if (accountId == null || auth.getStoredAccountId() != accountId) {
+            mutable.value = s.copy(error = "Аккаунт изменился. Загрузите профиль заново перед сохранением.")
+            return
+        }
         val frame = s.selectedFrame
         if (frame != null) {
             val available = isProfileFrameAvailable(frame, p)
@@ -168,8 +173,8 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         viewModelScope.launch {
             mutable.value = s.copy(saving = true, error = null)
             val authorization = auth.getSessionAuthorization()
-            if (authorization == null) {
-                mutable.value = mutable.value.copy(saving = false, error = "Сессия истекла. Войдите снова.")
+            if (authorization == null || auth.getStoredAccountId() != accountId) {
+                mutable.value = mutable.value.copy(saving = false, error = "Сессия или аккаунт изменились. Загрузите профиль заново.")
                 return@launch
             }
             try {
@@ -180,10 +185,13 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
                     avatarDataUrl = compressedAvatar
                 ))
                 if (!result.ok) throw IllegalStateException(result.error ?: "Не удалось сохранить профиль.")
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился во время сохранения. Повторно загрузите профиль.")
+                    return@launch
+                }
                 val refreshed = runCatching { api.getMyProfile(authorization) }.getOrNull()
-                val cachedAccountId = auth.getStoredAccountId()
-                if (cachedAccountId != null && refreshed?.profile != null && refreshed.authenticated) {
-                    profileCache.edit().putString("community_${cachedAccountId}", profileJson.encodeToString(refreshed)).apply()
+                if (auth.getStoredAccountId() == accountId && refreshed?.profile != null && refreshed.authenticated) {
+                    profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(refreshed)).apply()
                 }
                 mutable.value = mutable.value.copy(saving = false, saved = true)
                 onSaved()
