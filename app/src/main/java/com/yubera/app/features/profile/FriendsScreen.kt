@@ -83,6 +83,8 @@ fun FriendsScreen(
     var page by remember { mutableStateOf(0) }
     var hasMore by remember { mutableStateOf(false) }
     var total by remember { mutableStateOf(0) }
+    var followingCount by remember { mutableStateOf<Int?>(null) }
+    var followerCount by remember { mutableStateOf<Int?>(null) }
     var loading by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -112,6 +114,15 @@ fun FriendsScreen(
             error = cause.message ?: "Не удалось загрузить пользователей."
         } finally {
             loading = false
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        try {
+            followingCount = viewModel.loadPeoplePage(page = 0, direction = null).total
+            followerCount = viewModel.loadPeoplePage(page = 0, direction = "followers").total
+        } catch (_: Exception) {
+            // Counts remain unavailable; the selected list still exposes its own total and retry state.
         }
     }
 
@@ -211,11 +222,27 @@ fun FriendsScreen(
                 )
             }
             TabRow(selectedTabIndex = if (tab == FriendsTab.FOLLOWING) 0 else 1) {
-                FriendsTab.entries.forEachIndexed { index, item ->
+                FriendsTab.entries.forEach { item ->
+                    val count = if (item == FriendsTab.FOLLOWING) followingCount else followerCount
                     Tab(
                         selected = tab == item,
                         onClick = { tab = item; query = ""; searchMode = false; requestNonce++ },
-                        text = { Text(item.label) }
+                        text = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(item.label)
+                                count?.let {
+                                    Text(
+                                        it.toString(),
+                                        color = if (tab == item) YuberaOnBackground else YuberaMuted,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        modifier = Modifier.background(
+                                            if (tab == item) YuberaPrimary.copy(alpha = 0.18f) else YuberaSurface,
+                                            RoundedCornerShape(12.dp)
+                                        ).padding(horizontal = 7.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
                     )
                 }
             }
