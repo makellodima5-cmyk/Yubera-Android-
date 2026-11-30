@@ -37,7 +37,7 @@ class ProfileCollectionCoverPolicyTest {
     }
 
     @Test
-    fun singleItemCollectionKeepsSameCoverEveryDay() {
+    fun singleItemCollectionKeepsSameCoverEveryHour() {
         val firstDay = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
         val nextDay = selectCollectionCoverId("only-one", listOf("a"), 3_601_000L)
         assertEquals("a", firstDay)
