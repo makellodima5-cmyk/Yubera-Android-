@@ -103,6 +103,9 @@ fun FriendsScreen(
                 direction = if (search.isBlank()) tab.direction else null,
                 query = search.takeIf(String::isNotBlank)
             )
+            if (!response.error.isNullOrBlank()) {
+                throw IllegalStateException(response.error)
+            }
             people.clear()
             people.addAll(response.users)
             total = response.total
@@ -142,11 +145,18 @@ fun FriendsScreen(
         error = null
         val nextPage = page + 1
         try {
+            val requestedQuery = query.trim()
+            val requestedTab = tab
             val response = viewModel.loadPeoplePage(
                 page = nextPage,
-                direction = if (query.isBlank()) tab.direction else null,
-                query = query.trim().takeIf(String::isNotBlank)
+                direction = if (requestedQuery.isBlank()) requestedTab.direction else null,
+                query = requestedQuery.takeIf(String::isNotBlank)
             )
+            if (!response.error.isNullOrBlank()) {
+                throw IllegalStateException(response.error)
+            }
+            // Ignore a response if the user changed search/tab while the page was loading.
+            if (requestedQuery != query.trim() || requestedTab != tab) return
             val known = people.mapTo(hashSetOf()) { it.id }
             people.addAll(response.users.filterNot { it.id in known })
             page = nextPage
