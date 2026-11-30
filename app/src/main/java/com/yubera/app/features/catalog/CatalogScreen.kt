@@ -523,7 +523,14 @@ private fun FilterPanel(
                 fromError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 toError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 rangeError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                Text("Минимальная оценка: " + String.format("%.1f", f.minRating), color = YuberaOnBackground)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Минимальная оценка", color = YuberaOnBackground, style = MaterialTheme.typography.bodySmall)
+                    Text(String.format("%.1f", f.minRating), color = YuberaOnBackground, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                }
                 SiteRatingSlider(value = f.minRating.toFloat(), onValueChange = { onDraft(f.copy(minRating = it.toDouble())) })
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
