@@ -92,7 +92,7 @@ object EditorialCollections {
     fun resolve(theme: EditorialCollectionTheme, catalog: List<AnimeCatalogItem>, storedIds: List<String>): EditorialCollectionData {
         val matching = matching(theme, catalog)
         val selected = storedIds.mapNotNull { id -> matching.firstOrNull { it.id == id } }.distinctBy { it.id }
-        val posters = if (selected.size >= 3) selected.take(3) else matching.shuffled(Random()).take(3)
+        val posters = if (selected.size >= 3) selected.take(3) else matching.shuffled(Random.Default).take(3)
         return EditorialCollectionData(theme, matching, posters)
     }
 }
