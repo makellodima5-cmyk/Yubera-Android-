@@ -18,6 +18,8 @@ data class ShikimoriTopicDto(
     val id: Long,
     @SerialName("topic_title") val topicTitle: String,
     val body: String? = null,
+    @SerialName("html_body") val htmlBody: String? = null,
+    @SerialName("html_footer") val htmlFooter: String? = null,
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("comments_count") val commentsCount: Int? = null,
     val user: ShikimoriUserDto? = null,
