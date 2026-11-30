@@ -106,7 +106,7 @@ fun NotificationsScreen(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = YuberaOnBackground),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
                 ) {
-                    Icon(Icons.Default.Check, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(16.dp))
                     Text("Прочитать все", maxLines = 1, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 5.dp))
                 }
                 OutlinedButton(
@@ -116,7 +116,7 @@ fun NotificationsScreen(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = YuberaOnBackground),
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
                 ) {
-                    Icon(Icons.Default.Delete, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Filled.Delete, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(16.dp))
                     Text("Удалить прочитанные", maxLines = 1, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 5.dp))
                 }
             }
@@ -239,7 +239,7 @@ private fun EpisodeNotificationCard(
                     maxLines = 1
                 )
                 Icon(
-                    if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
                     contentDescription = if (expanded) "Свернуть уведомление" else "Раскрыть уведомление",
                     tint = YuberaPrimary
                 )
