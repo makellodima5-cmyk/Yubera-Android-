@@ -139,9 +139,11 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
             val alpha by animateFloatAsState(visual.alpha, springSpec, label = "carousel-alpha")
             val animatedTranslationX by animateFloatAsState(visual.translationXdp, springSpec, label = "carousel-translation")
             val animatedTranslationY by animateFloatAsState(visual.translationYdp, springSpec, label = "carousel-vertical-translation")
+            val targetCardWidth = (174f - abs(visualOffset) * 39f).coerceAtLeast(96f).dp
+            val cardWidth by animateDpAsState(targetCardWidth, springSpec, label = "carousel-card-width")
             Poster(
                 item.anime,
-                Modifier.width(174.dp).height(260.dp).graphicsLayer {
+                Modifier.width(cardWidth).height(cardWidth * 1.5f).graphicsLayer {
                     this.translationX = animatedTranslationX.dp.toPx()
                     translationY = animatedTranslationY.dp.toPx()
                     scaleX = scale; scaleY = scale; rotationY = rotation; cameraDistance = 24 * density; this.alpha = alpha
