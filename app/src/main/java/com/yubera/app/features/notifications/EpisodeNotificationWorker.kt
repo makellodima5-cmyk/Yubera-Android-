@@ -137,7 +137,7 @@ internal class AndroidEpisodeNotificationRuntime(
     }
 }
 
-class EpisodeNotificationWorker(
+class EpisodeNotificationWorker @JvmOverloads internal constructor(
     context: Context,
     params: WorkerParameters,
     private val runtime: EpisodeNotificationRuntime = AndroidEpisodeNotificationRuntime(context)
