@@ -1,6 +1,28 @@
 package com.yubera.app.features.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,16 +63,22 @@ import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.data.auth.YuberaCollectionSummary
+import com.yubera.app.data.auth.YuberaCommunityActionRequest
 
 @Composable
 fun ProfileCollectionsScreen(
     onBack: () -> Unit,
     onCollectionClick: (String) -> Unit,
+    onCreateCollection: () -> Unit,
+    onEditCollection: (String) -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
     var coverDay by remember { mutableStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
+    var deleteTarget by remember { mutableStateOf<YuberaCollectionSummary?>(null) }
+    var actionError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
@@ -61,36 +89,161 @@ fun ProfileCollectionsScreen(
     }
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
     Column(Modifier.fillMaxSize()) {
-        val backCollectionsInteraction = rememberYuberaPressInteractionSource()
-        TextButton(onBack, modifier = Modifier.yuberaPressScale(backCollectionsInteraction), interactionSource = backCollectionsInteraction) { Text("‹ Профиль") }
-        Text("Мои подборки", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val backInteraction = rememberYuberaPressInteractionSource()
+            TextButton(onBack, modifier = Modifier.yuberaPressScale(backInteraction), interactionSource = backInteraction) { Text("‹ Профиль") }
+            Text("Все подборки", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        }
+        Button(onClick = onCreateCollection, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Text("Создать подборку", modifier = Modifier.padding(start = 6.dp))
+        }
+        actionError?.let { Text(it, color = YuberaMuted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
         val collections = response?.collections.orEmpty()
         when {
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(color = YuberaPrimary)
                 Text("Загружаем подборки…", color = YuberaMuted)
             }
-            collections.isEmpty() -> Text("Подборок пока нет.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(collections, key = YuberaCollectionSummary::id) { collection ->
+            collections.isEmpty() -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Подборок пока нет.", color = YuberaMuted)
+                Button(onClick = onCreateCollection, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Создать подборку") }
+            }
+            else -> LazyVerticalGrid(
+                columns = GridCells.Fixed(3),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                gridItems(collections, key = YuberaCollectionSummary::id) { collection ->
                     val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverDay) {
                         chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
                     }
                     val cover = catalog.firstOrNull { it.id == coverId }?.posterUrl
-                    val interaction = rememberYuberaPressInteractionSource()
-                    Card(onClick = { onCollectionClick(collection.id) }, modifier = Modifier.fillMaxWidth().yuberaPressScale(interaction), interactionSource = interaction, colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp)) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            ProfileCollectionPoster(cover, collection.title, Modifier.height(112.dp).weight(0.7f))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text(collection.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(collection.description, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                                Text(collection.title_count.toString() + " тайтлов · " + collection.like_count + " лайков", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall)
+                    var menuOpen by remember(collection.id) { mutableStateOf(false) }
+                    Card(
+                        onClick = { onCollectionClick(collection.id) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = YuberaSurface),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Column {
+                            Box {
+                                ProfileCollectionPoster(cover, collection.title, Modifier.fillMaxWidth().height(132.dp))
+                                IconButton(onClick = { menuOpen = true }, modifier = Modifier.align(Alignment.TopEnd).size(36.dp)) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "Действия с подборкой", tint = YuberaOnBackground)
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(text = { Text("Редактировать") }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menuOpen = false; onEditCollection(collection.id) })
+                                    DropdownMenuItem(text = { Text("Удалить") }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menuOpen = false; deleteTarget = collection })
+                                }
+                            }
+                            Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(collection.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                Text("♥ ${collection.like_count}", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                 }
             }
         }
+    }
+    deleteTarget?.let { collection ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Удалить подборку?") },
+            text = { Text("Подборка «${collection.title}» будет удалена. Тайтлы и другие подборки не изменятся.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteTarget = null
+                    scope.launch {
+                        actionError = null
+                        try {
+                            viewModel.performCommunityAction(YuberaCommunityActionRequest(action = "collection.delete", id = collection.id))
+                            viewModel.refreshCommunityProfile()
+                        } catch (e: Exception) {
+                            actionError = e.message ?: "Не удалось удалить подборку."
+                        }
+                    }
+                }) { Text("Удалить", color = YuberaPrimary) }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Отмена") } }
+        )
+    }
+}
+
+@Composable
+fun CollectionFormScreen(
+    collectionId: String?,
+    onBack: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel()
+) {
+    val response by viewModel.communityData.collectAsState()
+    val collection = response?.collections?.firstOrNull { it.id == collectionId }
+    var title by remember(collectionId, collection?.title) { mutableStateOf(collection?.title.orEmpty()) }
+    var isPublic by remember(collectionId, collection?.is_public) { mutableStateOf(collection?.is_public == 1) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var saving by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(viewModel, collectionId) { viewModel.refreshAccountProfile() }
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Назад") }
+        Text(if (collectionId == null) "Создание подборки" else "Редактирование подборки", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it.take(50); error = null },
+            label = { Text("Название подборки") },
+            placeholder = { Text("Введите название подборки") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Text("Видимость", color = YuberaOnBackground, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(selected = isPublic, onClick = { isPublic = true })
+            Text("Публичная", color = YuberaOnBackground)
+            RadioButton(selected = !isPublic, onClick = { isPublic = false })
+            Text("Приватная", color = YuberaOnBackground)
+        }
+        error?.let { Text(it, color = YuberaPrimary) }
+        if (collectionId != null && response == null) {
+            CircularProgressIndicator(color = YuberaPrimary)
+        } else if (collectionId != null && collection == null) {
+            Text("Подборка не найдена или недоступна.", color = YuberaMuted)
+            Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }) { Text("Повторить") }
+        }
+        Button(
+            enabled = !saving && (collectionId == null || collection != null),
+            onClick = {
+                val normalized = title.trim()
+                if (normalized.isBlank()) { error = "Введите название подборки."; return@Button }
+                if (normalized.length > 50) { error = "Название не должно превышать 50 символов."; return@Button }
+                saving = true
+                scope.launch {
+                    try {
+                        val action = if (collectionId == null) "collection.create" else "collection.update"
+                        viewModel.performCommunityAction(
+                            YuberaCommunityActionRequest(
+                                action = action,
+                                id = collectionId,
+                                title = normalized,
+                                description = collection?.description.orEmpty(),
+                                coverKey = collection?.cover_key,
+                                isPublic = isPublic
+                            )
+                        )
+                        viewModel.refreshCommunityProfile()
+                        onBack()
+                    } catch (e: Exception) {
+                        error = e.message ?: "Не удалось сохранить подборку."
+                    } finally { saving = false }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)
+        ) { Text(if (saving) "Сохраняем…" else if (collectionId == null) "Создать подборку" else "Сохранить") }
+        TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Отмена") }
     }
 }
 
