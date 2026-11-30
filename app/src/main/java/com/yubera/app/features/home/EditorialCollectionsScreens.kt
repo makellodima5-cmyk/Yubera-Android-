@@ -93,7 +93,15 @@ object EditorialCollections {
         val matching = matching(theme, catalog)
         val selected = storedIds.mapNotNull { id -> matching.firstOrNull { it.id == id } }.distinctBy { it.id }
         val expectedPosterCount = matching.size.coerceAtMost(3)
-        val posters = if (expectedPosterCount > 0 && selected.size == expectedPosterCount) selected else matching.shuffled(Random.Default).take(3)
+        val posters = when {
+            expectedPosterCount == 0 -> emptyList()
+            selected.size >= expectedPosterCount -> selected.take(expectedPosterCount)
+            else -> {
+                val selectedIds = selected.mapTo(hashSetOf()) { it.id }
+                selected + matching.filterNot { it.id in selectedIds }.shuffled(Random.Default)
+                    .take(expectedPosterCount - selected.size)
+            }
+        }
         return EditorialCollectionData(theme, matching, posters)
     }
 }
@@ -110,15 +118,14 @@ class EditorialCollectionsViewModel @Inject constructor(
 
     fun resolve(theme: EditorialCollectionTheme): EditorialCollectionData {
         val currentCatalog = catalog.value
-        val matching = EditorialCollections.matching(theme, currentCatalog)
         val key = "poster_ids_${theme.id}"
         val stored = preferences.getString(key, null)?.split("|")?.filter(String::isNotBlank).orEmpty()
-        val storedResolved = stored.mapNotNull { id -> matching.firstOrNull { it.id == id } }.distinctBy { it.id }
-        val expectedPosterCount = matching.size.coerceAtMost(3)
-        val posters = if (expectedPosterCount > 0 && storedResolved.size == expectedPosterCount) storedResolved else matching.shuffled(Random.Default).take(3).also { chosen ->
-            if (chosen.isNotEmpty()) preferences.edit().putString(key, chosen.joinToString("|") { it.id }).apply()
+        val resolved = EditorialCollections.resolve(theme, currentCatalog, stored)
+        val posterIds = resolved.posterAnime.map { it.id }
+        if (posterIds.isNotEmpty() && posterIds != stored) {
+            preferences.edit().putString(key, posterIds.joinToString("|")).apply()
         }
-        return EditorialCollectionData(theme, matching, posters)
+        return resolved
     }
 }
 

@@ -114,3 +114,6 @@ The Profile specification asks for a locally selected cover that rotates hourly 
 
 
 The daily public-cover selection is now derived from sorted collection membership IDs and collection ID alone—not from which poster URLs happen to be available in a device’s local catalog. This avoids devices selecting different titles merely because their catalog/poster cache is incomplete; a missing local poster renders the neutral fallback without changing the daily selected ID. Runtime cross-device proof remains pending.
+
+
+**Poster-selection stability remediation:** the editorial-collections resolver now preserves every still-valid stored poster ID and fills only missing slots when the catalog grows or becomes more complete. It no longer replaces all previously pinned posters merely because the candidate count changed. This is code-level behavior; persistence/runtime proof remains for final tests.
