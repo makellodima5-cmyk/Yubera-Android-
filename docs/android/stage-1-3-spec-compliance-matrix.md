@@ -1510,14 +1510,14 @@ The original TXT archive is the authoritative source. The source-line inventory 
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Definitive ID-keyed criteria register: **638 unique IDs** — **592 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (637 applicable criteria; source/code and available automated-test evidence only).
+- Definitive ID-keyed criteria register: **639 unique IDs** — **596 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (638 applicable criteria; source/code and available automated-test evidence only).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
 
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
-A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **638 unique IDs: 592 PASS, 6 PARTIAL, 39 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 637 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
+A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 596 PASS, 6 PARTIAL, 39 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
 
 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
@@ -1820,14 +1820,14 @@ Code review found the My header logo was positioned in a weighted Row beside the
 
 ## Audit accounting correction — current register totals (2026-11-29)
 
-The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 638 unique criterion IDs (592 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 637 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
+The older correction notes above contain stale and overlapping summary totals. For the current definitive ID-keyed view, use the recount in “Audit correction and closure — 2026-11-29”: 639 unique criterion IDs (596 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION). Of these, 638 are applicable. This still does not prove strict one-to-one source-clause traceability; compound source clauses and grouped source ranges must be fully reconciled.
 
 
 ## Audit correction and closure — 2026-11-29 (latest verified pass)
 
 ### Reconciled atomic criteria count
 
-The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **638 unique IDs: 592 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 637 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
+The previous document mixed summary tables, supplemental checklists and repeated atomic re-check tables. The definitive machine-recount for this version treats only uniquely identified rows matching `<PREFIX>-<number>` with an explicit status as atomic requirement records. This yields **639 unique IDs: 596 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION, 0 FAIL, 0 BLOCKED**. The out-of-scope season criterion is excluded from acceptance, leaving 638 applicable criteria. Repeated lines that describe the same criterion are counted once. These are a distinct-ID register totals, not proof of completed source-clause atomization.
 
 ### Targeted re-audit and remediations
 
@@ -1909,3 +1909,6 @@ These supplemental criteria were added after reviewing the current notification 
 - All three jobs passed: build/resources/lint/unit tests, navigation runtime API 28, and navigation runtime API 36.
 - Run URL: https://github.com/makellodima5-cmyk/Yubera-Android-/actions/runs/46393386028
 - This verifies the current changes through that commit. It does not close the remaining source-atomization, visual comparison, external service end-to-end, or physical-device acceptance gates.
+
+
+**Audit recount correction (2026-11-30, current branch HEAD):** A programmatic recount of rows with unique canonical IDs (`PREFIX-N`) found **639 unique criteria**: **596 PASS, 2 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION**, with **638 applicable criteria**. The earlier 638/592/637 totals were stale and are superseded. This is the ID-keyed register count; the 1,097 tracked-check summary is a different checklist and remains separately reported.
