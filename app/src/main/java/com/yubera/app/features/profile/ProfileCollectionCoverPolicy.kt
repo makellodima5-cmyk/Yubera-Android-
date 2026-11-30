@@ -42,16 +42,8 @@ internal fun selectCollectionCoverId(
 internal fun chooseCollectionCover(
     collectionId: String,
     animeIds: List<String>,
-    catalog: List<AnimeCatalogItem>,
     nowEpochMillis: Long
-): String? {
-    val membership = animeIds.toHashSet()
-    val availablePosterIds = catalog.asSequence()
-        .filter { it.id in membership && !it.posterUrl.isNullOrBlank() }
-        .map(AnimeCatalogItem::id)
-        .toList()
-    return selectCollectionCoverId(collectionId, availablePosterIds, nowEpochMillis)
-}
+): String? = selectCollectionCoverId(collectionId, animeIds, nowEpochMillis)
 
 /**
  * Compose key for collection-cover selection. A newly loaded catalog item or
@@ -77,7 +69,7 @@ internal fun collectionCoverMembershipKey(animeIds: List<String>): String =
 /**
  * Resolves a locally cached cover selection. A valid selection is reused for
  * the rest of its UTC day and while the device is offline. A new selection
- * is committed only when the catalog currently has a poster candidate.
+ * is committed from collection membership even if the local catalog is incomplete.
  */
 internal fun resolveCollectionCoverSelection(
     collectionId: String,
@@ -96,7 +88,7 @@ internal fun resolveCollectionCoverSelection(
         return CollectionCoverResolution(savedSelection, shouldPersist = false)
     }
 
-    val candidateId = chooseCollectionCover(collectionId, animeIds, catalog, nowEpochMillis)
+    val candidateId = chooseCollectionCover(collectionId, animeIds, nowEpochMillis)
     if (candidateId != null) {
         val next = CollectionCoverSelection(candidateId, nowEpochMillis, membershipKey)
         return CollectionCoverResolution(next, shouldPersist = next != savedSelection)
