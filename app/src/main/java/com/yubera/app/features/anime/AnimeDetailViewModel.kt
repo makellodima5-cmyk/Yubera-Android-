@@ -79,6 +79,7 @@ class AnimeDetailViewModel @Inject constructor(
     private val relatedRepository: ShikimoriRelatedRepository
 ) : ViewModel() {
     private val animeId: String = savedStateHandle.get<String>("animeId").orEmpty()
+    private val catalogReadyState = MutableStateFlow(false)
     private val sourcesState = MutableStateFlow<List<KodikSource>>(emptyList())
     private val sourcesLoadingState = MutableStateFlow(false)
     private val relatedIdsState = MutableStateFlow<List<String>>(emptyList())
@@ -109,7 +110,7 @@ class AnimeDetailViewModel @Inject constructor(
         library to extras
     }
 
-    val uiState = combine(catalogRepository.observeAnime(animeId), detailState) { anime, detail ->
+    val uiState = combine(catalogRepository.observeAnime(animeId), detailState, catalogReadyState) { anime, detail, catalogReady ->
         val library = detail.first
         val (sources, social) = detail.second
         AnimeDetailUiState(
@@ -118,7 +119,7 @@ class AnimeDetailViewModel @Inject constructor(
             isInWatchLater = library.watchLater.any { it.animeId == animeId && it.isInWatchLater },
             isSubscribed = isAnimeSubscribed(library.subscriptions, animeId),
             subscribedVoiceId = library.subscriptions.firstOrNull { it.animeId == animeId && it.isSubscribed }?.voiceId,
-            isLoading = false,
+            isLoading = !catalogReady,
             progress = library.progress.firstOrNull { it.animeId == animeId },
             social = social,
             availableSources = sources.first,
@@ -135,6 +136,17 @@ class AnimeDetailViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
+        viewModelScope.launch {
+            try {
+                catalogRepository.refreshIfStale()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Cached catalog remains usable; an empty cache is treated as unavailable after refresh failure.
+            } finally {
+                catalogReadyState.value = true
+            }
+        }
         refreshSocial()
         loadRelatedAnimeIds()
     }
