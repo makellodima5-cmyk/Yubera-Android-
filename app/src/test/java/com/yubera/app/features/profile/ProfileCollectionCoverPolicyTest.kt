@@ -13,19 +13,19 @@ class ProfileCollectionCoverPolicyTest {
     }
 
     @Test
-    fun coverIsStableForAllTimesWithinSameUtcHour() {
+    fun coverIsStableForAllTimesWithinSameUtcDay() {
         val before = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 1_000L)
-        val later = selectCollectionCoverId("collection-1", listOf("c", "a", "b"), 3_599_999L)
+        val later = selectCollectionCoverId("collection-1", listOf("c", "a", "b"), 86_399_999L)
         assertEquals(before, later)
     }
 
     @Test
-    fun coverChangesAtUtcHourAndDoesNotRepeatOnAdjacentHoursWhenAlternativesExist() {
-        val hourOne = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 10_000L)
-        val hourTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 3_610_000L)
-        assertNotNull(hourOne)
-        assertNotNull(hourTwo)
-        assertFalse(hourOne == hourTwo)
+    fun coverChangesOnAdjacentUtcDaysWhenAlternativesExist() {
+        val dayOne = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 1_000L)
+        val dayTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 86_401_000L)
+        assertNotNull(dayOne)
+        assertNotNull(dayTwo)
+        assertFalse(dayOne == dayTwo)
     }
 
     @Test
@@ -37,22 +37,25 @@ class ProfileCollectionCoverPolicyTest {
     }
 
     @Test
-    fun singleItemCollectionKeepsSameCoverEveryHour() {
-        val firstHour = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
-        val nextHour = selectCollectionCoverId("only-one", listOf("a"), 3_601_000L)
-        assertEquals("a", firstHour)
-        assertEquals(firstHour, nextHour)
+    fun singleItemCollectionKeepsSameCoverEveryDay() {
+        val firstDay = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
+        val nextDay = selectCollectionCoverId("only-one", listOf("a"), 86_401_000L)
+        assertEquals("a", firstDay)
+        assertEquals(firstDay, nextDay)
     }
 
     @Test
-    fun collectionMembershipFiltersOutCatalogItemsWithoutPosters() {
-        val selected = chooseCollectionCover(
-            collectionId = "c",
-            animeIds = listOf("one", "two"),
-            catalog = listOf(anime("one", null), anime("two", "https://image.example/two.webp"), anime("three", "https://image.example/three.webp")),
-            nowEpochMillis = 1_000L
+    fun coverSelectionDoesNotDependOnDevicePosterCache() {
+        val incompleteCatalog = resolveCollectionCoverSelection(
+            collectionId = "c", animeIds = listOf("one", "two"), catalog = listOf(anime("one", null)),
+            nowEpochMillis = 1_000L, savedSelection = null
         )
-        assertEquals("two", selected)
+        val completeCatalog = resolveCollectionCoverSelection(
+            collectionId = "c", animeIds = listOf("one", "two"), catalog = listOf(anime("one", "https://image.example/one.webp"), anime("two", "https://image.example/two.webp")),
+            nowEpochMillis = 1_000L, savedSelection = null
+        )
+        assertEquals(incompleteCatalog.selection?.animeId, completeCatalog.selection?.animeId)
+        assertTrue(incompleteCatalog.selection?.animeId?.let { it in listOf("one", "two") } == true)
     }
 
     @Test
@@ -66,9 +69,9 @@ class ProfileCollectionCoverPolicyTest {
     }
 
     @Test
-    fun utcHourUsesUtcEpochBoundaries() {
-        assertEquals(0L, collectionCoverUtcHour(3_599_999L))
-        assertEquals(1L, collectionCoverUtcHour(3_600_000L))
+    fun utcDayUsesUtcEpochBoundaries() {
+        assertEquals(0L, collectionCoverUtcDay(86_399_999L))
+        assertEquals(1L, collectionCoverUtcDay(86_400_000L))
     }
 
     private fun anime(id: String, posterUrl: String?) = com.yubera.app.core.catalog.AnimeCatalogItem(

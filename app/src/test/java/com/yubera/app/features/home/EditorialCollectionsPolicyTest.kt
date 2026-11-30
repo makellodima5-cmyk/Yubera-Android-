@@ -26,6 +26,22 @@ class EditorialCollectionsPolicyTest {
         assertEquals(listOf("a", "b"), result.map { it.id })
     }
 
+    @Test fun resolveKeepsPinnedPosterIdsAndOnlyFillsMissingSlotsWhenCatalogExpands() {
+        val theme = EditorialCollections.themes.first { it.id == "battles" }
+        val source = listOf(anime("a", listOf("Action")), anime("b", listOf("Action")), anime("c", listOf("Action")), anime("d", listOf("Action")))
+        val result = EditorialCollections.resolve(theme, source, storedIds = listOf("b", "a"))
+        assertEquals(listOf("b", "a"), result.posterAnime.take(2).map { it.id })
+        assertEquals(3, result.posterAnime.size)
+        assertEquals(3, result.posterAnime.map { it.id }.distinct().size)
+    }
+
+    @Test fun resolvePreservesThreePinnedPosterIdsWhenMoreCandidatesArrive() {
+        val theme = EditorialCollections.themes.first { it.id == "battles" }
+        val source = listOf(anime("a", listOf("Action")), anime("b", listOf("Action")), anime("c", listOf("Action")), anime("d", listOf("Action")))
+        val result = EditorialCollections.resolve(theme, source, storedIds = listOf("c", "b", "a"))
+        assertEquals(listOf("c", "b", "a"), result.posterAnime.map { it.id })
+    }
+
     @Test fun titleCountUsesRussianPluralRules() {
         assertEquals("тайтл", RussianTitleCount.label(1))
         assertEquals("тайтла", RussianTitleCount.label(2))
