@@ -59,3 +59,53 @@ internal fun chooseCollectionCover(
  */
 internal fun collectionCoverCatalogKey(catalog: List<AnimeCatalogItem>): List<Pair<String, String?>> =
     catalog.map { it.id to it.posterUrl }
+
+internal data class CollectionCoverSelection(
+    val animeId: String,
+    val selectedAtEpochMillis: Long,
+    val membershipKey: String
+)
+
+internal data class CollectionCoverResolution(
+    val selection: CollectionCoverSelection?,
+    val shouldPersist: Boolean
+)
+
+internal fun collectionCoverMembershipKey(animeIds: List<String>): String =
+    animeIds.distinct().sorted().joinToString(",")
+
+/**
+ * Resolves a locally cached cover selection. A valid selection is reused for
+ * the rest of its UTC hour and while the device is offline. A new selection
+ * is committed only when the catalog currently has a poster candidate.
+ */
+internal fun resolveCollectionCoverSelection(
+    collectionId: String,
+    animeIds: List<String>,
+    catalog: List<AnimeCatalogItem>,
+    nowEpochMillis: Long,
+    savedSelection: CollectionCoverSelection?
+): CollectionCoverResolution {
+    val membershipKey = collectionCoverMembershipKey(animeIds)
+    val savedIsMember = savedSelection?.animeId in animeIds
+    val sameMembership = savedSelection?.membershipKey == membershipKey
+    val sameUtcHour = savedSelection != null &&
+        collectionCoverUtcHour(savedSelection.selectedAtEpochMillis) == collectionCoverUtcHour(nowEpochMillis)
+
+    if (savedSelection != null && savedIsMember && sameMembership && sameUtcHour) {
+        return CollectionCoverResolution(savedSelection, shouldPersist = false)
+    }
+
+    val candidateId = chooseCollectionCover(collectionId, animeIds, catalog, nowEpochMillis)
+    if (candidateId != null) {
+        val next = CollectionCoverSelection(candidateId, nowEpochMillis, membershipKey)
+        return CollectionCoverResolution(next, shouldPersist = next != savedSelection)
+    }
+
+    // Offline or an incomplete catalog must not discard a previously selected
+    // cover. A stale membership key is harmless while the saved ID is still a member.
+    if (savedSelection != null && savedIsMember) {
+        return CollectionCoverResolution(savedSelection, shouldPersist = false)
+    }
+    return CollectionCoverResolution(null, shouldPersist = false)
+}
