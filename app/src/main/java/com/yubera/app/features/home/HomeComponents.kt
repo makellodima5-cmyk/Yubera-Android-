@@ -171,13 +171,15 @@ fun HomeProgressCard(anime: AnimeCatalogItem, progress: AnimeProgressEntity, onC
 @Composable
 fun RecommendedCard(anime: AnimeCatalogItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val cardInteraction = rememberYuberaPressInteractionSource()
-    Box(modifier.width(270.dp).height(218.dp).yuberaPressScale(cardInteraction).clip(RoundedCornerShape(20.dp)).background(YuberaSurface).clickable(interactionSource=cardInteraction,indication=LocalIndication.current,onClick=onClick)) {
+    Box(modifier.width(318.dp).height(142.dp).yuberaPressScale(cardInteraction).clip(RoundedCornerShape(20.dp)).background(YuberaSurface).clickable(interactionSource=cardInteraction,indication=LocalIndication.current,onClick=onClick)) {
         AnimeImage(anime,Modifier.fillMaxSize(),preferBanner=true)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,YuberaScrim))))
-        Column(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(.84f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.align(Alignment.TopStart).padding(14.dp)) {
             Pill("Рекомендуем")
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(start=14.dp,end=58.dp,bottom=14.dp).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(anime.title,color=YuberaOnAccent,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text(anime.genres.take(3).joinToString(" · "),color=YuberaMuted,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(anime.genres.take(3).joinToString(" · "),color=YuberaOnAccent.copy(alpha = 0.82f),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
         val playInteraction = rememberYuberaPressInteractionSource()
         androidx.compose.material3.IconButton(
