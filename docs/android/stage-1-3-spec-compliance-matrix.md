@@ -1947,3 +1947,16 @@ These supplemental criteria were added after reviewing the current notification 
 - Friends and catalog search fields have rounded outlines and an explicit search icon.
 - Profile save HTTP 400 response body still needs capture; backend frame asset IDs match Android names and avatar encoder targets JPEG 512px under 150KB. Root cause remains unconfirmed.
 - Website slider visual, recommendation hero, announcement/news images, player error 153 and remaining card-layout deviations remain open for further source-level work and physical-device verification.
+
+
+## Device QA continuation — batch 2 (2026-11-30)
+- News images/videos: live Shikimori topic payload includes `html_footer` with image and YouTube markup; Android DTO and repository now decode/use `html_footer` and `html_body` for media extraction while the plain-text summary remains based on `body`. Unit coverage verifies extracted preview image, video URL, and video list.
+- Home recommendation hero changed to the wide horizontal reference composition; welcome logo/CTA group is centered with the tagline between them.
+- Category browse pages (popular/new/announcements/ongoing) use a two-column catalog-style grid and 50-item local pages; announcement badge replaces the rating chip.
+- Catalog rating control replaced with a custom 0–10 range slider at 0.5 increments. Friends, catalog and news search fields are rounded and include search affordances.
+- Anime detail actions are grouped into three reference-style actions when applicable; similar-title cards align metadata badges with the catalog style; comment input is rounded. Existing Kodik/WebView player behavior was retained.
+- Random-anime poster increased to 164x250dp and keeps FIT scaling (no crop). About banner uses FIT.
+- Default theme is DARK for new installs/missing preference. Explicit previously saved LIGHT remains respected.
+- Remaining confirmed blocker: catalog screenshot assets exist in the website catalog state but are not attached by the website mobile API; Android DTO and display path already exist. Website changes were not made in this Android-only batch.
+- Profile HTTP 400 is not closed: app now displays a sanitized backend error code from the HTTP response, but the specific server rejection still needs an app-side repro. No production data was accessed.
+- UI pixel acceptance and physical-device acceptance remain NOT VERIFIED; CI emulators do not replace device testing.
