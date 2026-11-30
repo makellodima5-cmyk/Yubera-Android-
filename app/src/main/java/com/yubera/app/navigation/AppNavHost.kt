@@ -57,6 +57,7 @@ import com.yubera.app.features.profile.PublicCollectionDetailScreen
 import com.yubera.app.features.profile.ProfileScreen
 import com.yubera.app.features.profile.ProfileEditScreen
 import com.yubera.app.features.profile.ProfileCollectionsScreen
+import com.yubera.app.features.profile.CollectionFormScreen
 import com.yubera.app.features.profile.ProfileCollectionDetailScreen
 import com.yubera.app.features.profile.SettingsViewModel
 import com.yubera.app.features.support.SupportScreen
@@ -250,7 +251,18 @@ fun AppNavHost(
             }
             composable("profile-legal") { HomeSimpleDestination("Правовая информация", "Пользовательское соглашение и политика конфиденциальности проекта.", { navController.popBackStack() }) }
             composable("profile-about") { AboutScreen(onBack = { navController.popBackStack() }) }
-            composable("profile-collections") { ProfileCollectionsScreen(onBack = { navController.popBackStack() }, onCollectionClick = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") }) }
+            composable("profile-collections") {
+                ProfileCollectionsScreen(
+                    onBack = { navController.popBackStack() },
+                    onCollectionClick = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") },
+                    onCreateCollection = { navController.navigate("profile-collection-create") },
+                    onEditCollection = { id -> navController.navigate("profile-collection-edit/${Uri.encode(id)}") }
+                )
+            }
+            composable("profile-collection-create") { CollectionFormScreen(collectionId = null, onBack = { navController.popBackStack() }) }
+            composable("profile-collection-edit/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                CollectionFormScreen(collectionId = entry.arguments?.getString("id"), onBack = { navController.popBackStack() })
+            }
             composable("profile-collection/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry -> ProfileCollectionDetailScreen(collectionId = entry.arguments?.getString("id").orEmpty(), onBack = { navController.popBackStack() }, onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }) }
             composable("support") { SupportScreen(onBack = { navController.popBackStack() }) }
             composable(
