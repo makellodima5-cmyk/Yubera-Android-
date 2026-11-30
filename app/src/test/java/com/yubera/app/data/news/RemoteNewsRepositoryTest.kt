@@ -236,6 +236,45 @@ class RemoteNewsRepositoryTest {
         assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: 0L) >= nowForTest - 2_000L)
         assertTrue((dao.article.value?.feedFetchedAtEpochMillis ?: Long.MAX_VALUE) <= nowForTest + 2_000L)
     }
+
+    @Test
+    fun feedRefreshExtractsImageAndTrailerFromHtmlFooter() = runBlocking {
+        val footer = """
+            <div class="b-shiki_wall">
+              <div class="b-video youtube">
+                <a class="video-link" data-href="https://youtube.com/embed/abc123" href="https://youtu.be/abc123"></a>
+              </div>
+              <a href="https://shikimori.io/system/user_images_h/original/image.jpg">
+                <img src="https://shikimori.io/system/user_images_h/preview/image.jpg">
+              </a>
+            </div>
+        """.trimIndent()
+        val api = FakeNewsApi().apply {
+            feedItems = listOf(
+                ShikimoriTopicDto(
+                    id = 21L,
+                    topicTitle = "News with media",
+                    body = "News summary",
+                    htmlFooter = footer,
+                    createdAt = "2026-11-30"
+                )
+            )
+        }
+        val dao = FakeNewsDao(null)
+
+        RemoteNewsRepository(api, dao, FakeBookmarkDao()).refresh(force = true)
+
+        assertEquals(
+            "https://shikimori.io/system/user_images_h/preview/image.jpg",
+            dao.article.value?.imageUrl
+        )
+        assertEquals("https://www.youtube.com/watch?v=abc123", dao.article.value?.videoUrl)
+        assertEquals(
+            """["https://www.youtube.com/watch?v=abc123"]""",
+            dao.article.value?.videoUrlsJson
+        )
+    }
+
 }
 
 private class FakeNewsApi : ShikimoriNewsApi {
