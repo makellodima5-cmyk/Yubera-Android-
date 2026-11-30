@@ -14,6 +14,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -72,6 +74,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
@@ -199,7 +202,13 @@ fun AnimeDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 TitleHero(anime)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                @OptIn(ExperimentalLayoutApi::class)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    maxItemsInEachRow = if (LocalConfiguration.current.screenWidthDp < 360) 1 else 2,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     val favoriteInteraction = rememberYuberaPressInteractionSource()
                     OutlinedButton(onClick = { viewModel.toggleFavorite(!state.isFavorite) }, modifier = Modifier.weight(1f).yuberaPressScale(favoriteInteraction), interactionSource = favoriteInteraction) {
                         Text(if (state.isFavorite) "♥ В избранном" else "♡ В избранное", maxLines = 1)
@@ -470,6 +479,7 @@ fun AnimeDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TitleHero(anime: AnimeCatalogItem) {
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
@@ -486,13 +496,22 @@ private fun TitleHero(anime: AnimeCatalogItem) {
             Text(anime.title, color = YuberaOnBackground, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             anime.originalTitle.takeIf(String::isNotBlank)?.let { Text(it, color = YuberaMuted, style = MaterialTheme.typography.bodySmall) }
             anime.englishTitle?.takeIf(String::isNotBlank)?.let { Text(it, color = YuberaMuted, style = MaterialTheme.typography.bodySmall) }
-            listOfNotNull(anime.status.takeIf(String::isNotBlank), anime.kind?.takeIf(String::isNotBlank), anime.year.takeIf { it > 0 }?.toString(),
-                anime.episodes.takeIf { it > 0 }?.let { "$it сер." }, anime.episodesAired?.takeIf { it > 0 }?.let { "Вышло $it" }).forEach { MetaPill(it) }
-            anime.genres.forEach { MetaPill(it) }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOfNotNull(
+                    anime.status.takeIf(String::isNotBlank),
+                    anime.kind?.takeIf(String::isNotBlank),
+                    anime.year.takeIf { it > 0 }?.toString(),
+                    anime.episodes.takeIf { it > 0 }?.let { "${it} сер." },
+                    anime.episodesAired?.takeIf { it > 0 }?.let { "Вышло ${it}" }
+                ).forEach { MetaPill(it) }
+                anime.genres.forEach { MetaPill(it) }
+            }
         }
     }
 }
-
 
 @Composable
 private fun EpisodeProgressCard(
