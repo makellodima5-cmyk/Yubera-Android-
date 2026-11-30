@@ -109,7 +109,7 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
                             val avatar = state.selectedAvatarUri ?: profile.avatarDataUrl?.takeIf(String::isNotBlank) ?: profile.avatarUrl?.takeIf(String::isNotBlank) ?: profile.photoUrl
                             if (!avatar.isNullOrBlank()) AsyncImage(avatar, "Аватар пользователя", Modifier.size(76.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                             else Icon(Icons.Default.AccountCircle, null, tint = YuberaMuted, modifier = Modifier.size(76.dp))
-                            state.selectedFrame?.let { selected -> frameResource(selected)?.let { Image(painterResource(it), "Выбранная рамка", Modifier.size(92.dp)) } }
+                            state.selectedFrame?.let { selected -> frameResource(selected)?.let { Image(painterResource(it), "Выбранная рамка", Modifier.size(76.dp)) } }
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(profile.displayName, color = YuberaOnBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
