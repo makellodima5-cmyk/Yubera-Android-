@@ -31,4 +31,17 @@ data class ShikimoriTopicDto(
 data class ShikimoriUserDto(val nickname: String? = null)
 
 @Serializable
-data class ShikimoriLinkedDto(val id: Long? = null, val name: String? = null, val russian: String? = null)
+data class ShikimoriLinkedDto(
+    val id: Long? = null,
+    val name: String? = null,
+    val russian: String? = null,
+    val image: ShikimoriImageDto? = null
+)
+
+@Serializable
+data class ShikimoriImageDto(
+    val original: String? = null,
+    val preview: String? = null,
+    val x96: String? = null,
+    val x48: String? = null
+)
