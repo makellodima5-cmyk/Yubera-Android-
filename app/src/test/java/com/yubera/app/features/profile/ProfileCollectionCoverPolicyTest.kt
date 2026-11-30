@@ -21,11 +21,11 @@ class ProfileCollectionCoverPolicyTest {
 
     @Test
     fun coverChangesAtUtcHourAndDoesNotRepeatOnAdjacentHoursWhenAlternativesExist() {
-        val dayOne = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 10_000L)
-        val dayTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 3_610_000L)
-        assertNotNull(dayOne)
-        assertNotNull(dayTwo)
-        assertFalse(dayOne == dayTwo)
+        val hourOne = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 10_000L)
+        val hourTwo = selectCollectionCoverId("collection-1", listOf("a", "b", "c"), 3_610_000L)
+        assertNotNull(hourOne)
+        assertNotNull(hourTwo)
+        assertFalse(hourOne == hourTwo)
     }
 
     @Test
@@ -38,10 +38,10 @@ class ProfileCollectionCoverPolicyTest {
 
     @Test
     fun singleItemCollectionKeepsSameCoverEveryHour() {
-        val firstDay = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
-        val nextDay = selectCollectionCoverId("only-one", listOf("a"), 3_601_000L)
-        assertEquals("a", firstDay)
-        assertEquals(firstDay, nextDay)
+        val firstHour = selectCollectionCoverId("only-one", listOf("a"), 1_000L)
+        val nextHour = selectCollectionCoverId("only-one", listOf("a"), 3_601_000L)
+        assertEquals("a", firstHour)
+        assertEquals(firstHour, nextHour)
     }
 
     @Test
