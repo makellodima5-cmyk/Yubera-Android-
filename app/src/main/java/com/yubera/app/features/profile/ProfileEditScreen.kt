@@ -109,7 +109,7 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
                             val avatar = state.selectedAvatarUri ?: profile.avatarDataUrl?.takeIf(String::isNotBlank) ?: profile.avatarUrl?.takeIf(String::isNotBlank) ?: profile.photoUrl
                             if (!avatar.isNullOrBlank()) AsyncImage(avatar, "Аватар пользователя", Modifier.size(76.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                             else Icon(Icons.Default.AccountCircle, null, tint = YuberaMuted, modifier = Modifier.size(76.dp))
-                            state.selectedFrame?.let { selected -> frameResource(selected)?.let { Image(painterResource(it), "Выбранная рамка", Modifier.fillMaxSize()) } }
+                            state.selectedFrame?.let { selected -> frameResource(selected)?.let { Image(painterResource(it), "Выбранная рамка", Modifier.size(92.dp)) } }
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(profile.displayName, color = YuberaOnBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -236,7 +236,7 @@ private fun FrameOption(id: String?, title: String, resource: Int?, requirement:
     Column(Modifier.width(112.dp).yuberaPressScale(interaction).clip(RoundedCornerShape(14.dp)).background(YuberaSurfaceElevated).clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, enabled = available, onClick = onClick).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
             Icon(Icons.Default.AccountCircle, null, tint = YuberaMuted, modifier = Modifier.size(64.dp))
-            if (resource != null) Image(painterResource(resource), null, Modifier.fillMaxSize())
+            if (resource != null) Image(painterResource(resource), null, Modifier.size(76.dp))
             if (!available) Icon(Icons.Default.Lock, null, tint = YuberaGold, modifier = Modifier.align(Alignment.TopEnd).size(18.dp).background(YuberaSurface, CircleShape))
             if (selected) Icon(Icons.Default.Check, null, tint = YuberaPrimary, modifier = Modifier.align(Alignment.BottomEnd).size(22.dp).background(YuberaSurface, CircleShape))
         }
