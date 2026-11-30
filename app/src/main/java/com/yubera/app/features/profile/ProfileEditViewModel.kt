@@ -220,10 +220,33 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
                 } catch (_: Exception) {
                     null
                 }
-                if (auth.getStoredAccountId() == accountId && refreshed?.profile != null && refreshed.authenticated) {
-                    profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(refreshed)).apply()
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился после сохранения. Повторно загрузите профиль.")
+                    return@launch
                 }
-                mutable.value = mutable.value.copy(saving = false, saved = true)
+                if (refreshed?.profile != null && refreshed.authenticated) {
+                    val updatedProfile = refreshed.profile
+                    profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(refreshed)).apply()
+                    mutable.value = mutable.value.copy(
+                        profile = updatedProfile,
+                        bio = updatedProfile.bio,
+                        visibility = updatedProfile.visibility,
+                        selectedFrame = updatedProfile.avatarFrame,
+                        category = profileFrameCategory(updatedProfile.avatarFrame, updatedProfile.isAdmin),
+                        selectedAvatarUri = null,
+                        saving = false,
+                        saved = true
+                    )
+                } else {
+                    // The POST returned ok=true; the server has confirmed the write.
+                    mutable.value = mutable.value.copy(
+                        bio = s.bio,
+                        visibility = s.visibility,
+                        profile = p.copy(bio = s.bio, visibility = s.visibility, avatarFrame = s.selectedFrame),
+                        saving = false,
+                        saved = true
+                    )
+                }
                 onSaved()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

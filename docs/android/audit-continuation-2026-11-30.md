@@ -21,3 +21,30 @@ Implementation/audit changes are being accumulated before the next push so GitHu
 ## Scope
 
 Android repository only. PR #18 remains Draft/Open and unmerged. No website repository, D1, or `main` changes.
+
+## Findings from source + live endpoint audit (2026-11-30)
+
+### Android collection detail
+- **Confirmed Android defect:** `ProfileCollectionDetailScreen` used `action=me` collection summaries and resolved `animeIds` rather than calling the existing `GET action=collection&id=...` detail endpoint. The detail endpoint returns the ordered `items` array separately; Android now loads that endpoint and resolves its item IDs against the local catalog in server position order. Pure policy tests cover ordering, missing catalog records and duplicate records.
+- Collection list/create action names and request keys inspected in Android and backend match (`action=me`, `collection.create`, `collection.update`, `collection.delete`, `collection.item.add`, `collection.item.remove`). This does **not** establish the cause of the reported production HTTP 500.
+
+### Friends search
+- Android and website use `GET /api/yubera/community?action=friends&q=...&page=...`; backend caps query length at 60 and page size at 30.
+- Backend filters candidates to `yume_profiles.visibility='public'`. The profile schema migration defaults visibility to `private`; registered users who have not changed this setting are intentionally excluded from search. This may explain some not-found cases, but does not prove the visibility of the specific account reported.
+- Live unauthenticated GET returns `{"authenticated":false}`; account-specific visibility/results were not inspected.
+
+### Anime screenshots
+- Live public `GET /api/mobile/catalog?page=1&pageSize=5` returned catalog revision 143, but none of the five returned anime objects had a `screenshots` field.
+- Website source stores frames separately in `CatalogState.screenshots[animeId]`; `attachMobileCatalogScreenshots` exists but `api.mobile.catalog.ts` currently does not call it before returning page items.
+- Android DTO, Room payload and detail UI already support/render `screenshots`. Therefore the current production absence is a **website mobile API response defect**, not a missing Android image widget. No synthetic image/poster fallback was introduced.
+- No D1 migrations executed or replayed; physical-device testing was not claimed.
+
+### Profile edit
+- Android POST request (`profile.update`, `bio`, `visibility`, `avatarFrame`, `avatarDataUrl`) matches backend handler validation and update fields. Backend returns `{ok:true}`; Android subsequently GETs `action=me`.
+- Android now updates the form/cache from the refreshed server profile when the GET succeeds. If the POST itself succeeded but the follow-up GET failed, the accepted form data is retained locally; the successful write remains tied to the POST acknowledgement.
+- Collection detail `added_at` is returned by SQLite as a timestamp string; the Android DTO now models it as `String?`.
+
+### HTTP 500 and website profile
+- Website `action=me` performs many parallel database reads, then loads collection summaries. A schema/runtime exception would fail the whole response. Source confirms these SQL paths rely on YUBERA community tables and later profile/statistics tables.
+- D1 inspection was unavailable through the connected read-only inspector (HTTP 405); no production rows, secrets, or logs were accessed. Root cause of the reported HTTP 500 remains **unconfirmed** pending an authenticated response or Cloudflare error log/production schema comparison.
+- Website profile page calls the same `action=me` endpoint; its source includes loading/error handling, but authenticated production profile rendering could not be reproduced without a session. No website source was modified.

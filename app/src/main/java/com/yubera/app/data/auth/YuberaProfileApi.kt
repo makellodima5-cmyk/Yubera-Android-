@@ -188,7 +188,7 @@ data class YuberaCollectionDetailResponse(
 data class YuberaCollectionItem(
     val anime_id: String = "",
     val position: Int = 0,
-    val added_at: Long? = null
+    val added_at: String? = null
 )
 
 @Serializable

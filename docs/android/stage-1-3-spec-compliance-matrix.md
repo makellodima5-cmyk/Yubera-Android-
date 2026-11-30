@@ -1929,3 +1929,11 @@ These supplemental criteria were added after reviewing the current notification 
 
 
 **Canonical status correction (2026-11-30, reconciled after NEWS-70):** A fresh ID/status recount found one criterion (`TITLE-39`) with the valid status text `PASS (source-level)`, which the strict status parser had omitted. The latest unique-ID totals are **639 unique IDs: 597 PASS, 3 PARTIAL, 38 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION**; 638 applicable = 597 PASS + 3 PARTIAL + 38 NOT VERIFIED. The third PARTIAL is NEWS-70 (40,000-character article-body cap). This supersedes earlier 2-PARTIAL/39-NOT-VERIFIED recounts. No status conflicts or duplicate canonical IDs were found.
+
+## API/runtime audit addendum — 2026-11-30
+- Android collection detail now calls the existing server detail endpoint and maps `items` to catalog records in API order; pure tests cover order and missing catalog entries.
+- Collection detail's `added_at` type now matches the server timestamp string.
+- Live catalog API currently omits `screenshots` in returned anime records. Website code stores screenshot maps separately but does not attach them in `api.mobile.catalog.ts`; this remains a website API dependency.
+- Friends search intentionally returns public profiles only; default profile visibility in the schema is private. Search visibility should be verified before classifying a specific account as undiscoverable.
+- Profile edit request contract matches the current server action; the Android save state now reflects confirmed POST values and any successful refresh response.
+- Production HTTP 500 root cause remains NOT VERIFIED pending authenticated server response, Cloudflare logs, or read-only production schema inspection.

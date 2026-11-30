@@ -323,33 +323,50 @@ fun ProfileCollectionDetailScreen(
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
     val scope = rememberCoroutineScope()
+    var collectionDetail by remember(collectionId) { mutableStateOf<com.yubera.app.data.auth.YuberaCollectionDetailResponse?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(viewModel) {
-        try {
-            viewModel.refreshCommunityProfile()
+    var loading by remember { mutableStateOf(true) }
+
+    fun loadCollectionDetail() {
+        scope.launch {
+            loading = true
             loadError = null
-        } catch (cause: Exception) {
-            loadError = cause.message ?: "Не удалось загрузить подборку."
+            try {
+                val detail = viewModel.loadCollection(collectionId)
+                if (detail.collection == null) {
+                    throw IllegalStateException(detail.error ?: "Подборка не найдена или недоступна.")
+                }
+                collectionDetail = detail
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (cause: Exception) {
+                loadError = cause.message ?: "Не удалось загрузить подборку."
+            } finally {
+                loading = false
+            }
         }
     }
-    val collection = response?.collections?.firstOrNull { it.id == collectionId }
-    val titles = collection?.animeIds.orEmpty().mapNotNull { id -> catalog.firstOrNull { it.id == id } }
+
+    LaunchedEffect(collectionId) { loadCollectionDetail() }
+
+    val collection = collectionDetail?.collection
+        ?: response?.collections?.firstOrNull { it.id == collectionId }
+    val titles = resolveCollectionAnime(collectionDetail?.items.orEmpty(), catalog)
     Column(Modifier.fillMaxSize()) {
         val backDetailInteraction = rememberYuberaPressInteractionSource()
         TextButton(onBack, modifier = Modifier.yuberaPressScale(backDetailInteraction), interactionSource = backDetailInteraction) { Text("‹ Подборки") }
         Text(collection?.title ?: "Подборка", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
         when {
-            response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp) ) {
-                if (loadError == null) CircularProgressIndicator(color = YuberaPrimary)
-                Text(loadError ?: "Загружаем подборку…", color = YuberaMuted)
-                Button(onClick = { scope.launch {
-                    loadError = null
-                    try { viewModel.refreshCommunityProfile() } catch (cause: Exception) { loadError = cause.message ?: "Не удалось загрузить подборку." }
-                } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
+            loading -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = YuberaPrimary)
+            }
+            loadError != null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(loadError.orEmpty(), color = YuberaMuted)
+                Button(onClick = ::loadCollectionDetail, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
             }
             collection == null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Подборка не найдена.", color = YuberaMuted)
-                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
+                Button(onClick = ::loadCollectionDetail, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
             }
             titles.isEmpty() -> Text("В подборке пока нет доступных тайтлов.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
