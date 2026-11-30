@@ -260,6 +260,7 @@ fun FriendsScreen(
                     FriendPersonCard(
                         person = person,
                         canToggle = true,
+                        following = person.is_following || tab == FriendsTab.FOLLOWING && query.isBlank(),
                         busy = mutationUserId == person.id,
                         onClick = { onProfileClick(person.id) },
                         onFollow = { scope.launch { toggleFollow(person) } }
@@ -293,6 +294,7 @@ fun FriendsScreen(
 private fun FriendPersonCard(
     person: YuberaCommunityPerson,
     canToggle: Boolean,
+    following: Boolean,
     busy: Boolean,
     onClick: () -> Unit,
     onFollow: () -> Unit
@@ -336,7 +338,6 @@ private fun FriendPersonCard(
                 ) {
                     if (busy) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     else {
-                        val following = person.is_following
                         Icon(if (following) Icons.Default.PersonRemove else Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text(if (following) "Отписаться" else "Подписаться", modifier = Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelSmall)
                     }
