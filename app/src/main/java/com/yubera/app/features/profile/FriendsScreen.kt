@@ -62,6 +62,7 @@ import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.data.auth.YuberaCommunityPerson
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -108,6 +109,7 @@ fun FriendsScreen(
             total = response.total
             hasMore = response.hasMore
         } catch (cause: Exception) {
+            if (cause is CancellationException) throw cause
             people.clear()
             total = 0
             hasMore = false
@@ -156,6 +158,7 @@ fun FriendsScreen(
             hasMore = response.hasMore
             total = response.total
         } catch (cause: Exception) {
+            if (cause is CancellationException) throw cause
             error = cause.message ?: "Не удалось загрузить следующую страницу."
         } finally {
             loadingMore = false
@@ -173,6 +176,7 @@ fun FriendsScreen(
             refreshCounts()
             viewModel.refreshCommunityProfile()
         } catch (cause: Exception) {
+            if (cause is CancellationException) throw cause
             error = cause.message ?: "Не удалось обновить подписку."
         } finally {
             mutationUserId = null
