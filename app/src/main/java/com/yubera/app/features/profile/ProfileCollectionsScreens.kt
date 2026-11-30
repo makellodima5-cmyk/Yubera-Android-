@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -61,6 +63,7 @@ import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.core.ui.components.yuberaPressScale
+import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 import com.yubera.app.data.auth.YuberaCollectionSummary
 import com.yubera.app.data.auth.YuberaCommunityActionRequest
@@ -89,6 +92,7 @@ fun ProfileCollectionsScreen(
     }
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
     Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { YuberaLogo(width = 126.dp) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val backInteraction = rememberYuberaPressInteractionSource()
             TextButton(onBack, modifier = Modifier.yuberaPressScale(backInteraction), interactionSource = backInteraction) { Text("‹ Профиль") }
@@ -193,7 +197,8 @@ fun CollectionFormScreen(
     val attemptExit = { if (hasUnsavedChanges) showDiscardDialog = true else onBack() }
     val scope = rememberCoroutineScope()
     LaunchedEffect(viewModel, collectionId) { viewModel.refreshAccountProfile() }
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { YuberaLogo(width = 126.dp) }
         TextButton(onClick = attemptExit) { Text("‹ Назад") }
         Text(if (collectionId == null) "Создание подборки" else "Редактирование подборки", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         OutlinedTextField(
