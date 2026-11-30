@@ -30,3 +30,29 @@ The user supplied **18 Android screenshots** as layout references. The files are
 - No generated Android screenshots at matching device sizes have yet been compared against these references. Pixel/layout acceptance therefore remains **NOT VERIFIED**.
 - The screenshots are user-provided references, not production assets, and were not copied into the repository.
 - Physical-device QA remains a separate acceptance gate.
+
+
+## Attachment filename cross-reference
+
+The 18 uploaded reference JPEGs are inventoried below. Screen names are identified from the provided images; filenames remain conversation attachment names and are not copied into the Android repository as assets.
+
+| Attachment filename | Identified screen/reference |
+|---|---|
+| `EA6356B5-20B5-43C8-A18A-5998E244169E.jpeg` | Welcome / entry screen with sign-in and registration actions |
+| `3D8F5CDA-02FF-48CE-8968-E5FA63810D65.jpeg` | Profile edit |
+| `3E38C8C1-0C32-43EE-9D93-A999DB9D9956.jpeg` | Splash / brand loading |
+| `50F4A505-950F-45D2-B558-8B0227381ED1.jpeg` | My section |
+| `5FF4A8D9-9577-4836-A631-7F39D6DC6B6B.jpeg` | Catalog |
+| `53FF9F60-4137-4ED0-A680-2E4CDBEB001F.jpeg` | Friends |
+| `226F2CC3-2477-489E-88D0-9FCF49299183.jpeg` | Profile |
+| `D49C69E6-A4EE-4B04-8DAF-39623769C93F.jpeg` | Anime title detail |
+| `AF96BFD8-01FA-4175-9BC3-E80651516E20.jpeg` | About |
+| `975B173F-9323-477C-AE14-06756C963A97.jpeg` | News feed |
+| `38CDB39E-6B60-400D-8F9D-2E57411B2B0A.jpeg` | Notifications |
+| `9F30BA33-505B-4637-9F0B-02723777389D.jpeg` | Catalog filter panel |
+| `1852EA04-CC48-4DB9-9FD1-A2531827CE19.jpeg` | Random anime |
+| `5FFC1599-BF0C-4F4A-BF80-796FB87A30A9.jpeg` | Registration |
+| `FD7C26FE-1308-46EB-ABEE-548B4BC65959.jpeg` | Editorial collections |
+| `5831AEBF-6EE9-4169-B2AD-3B5FAE57F771.jpeg` | All personal collections |
+| `77D20855-42DB-41EA-B42E-47E4487CB8F5.jpeg` | Home |
+| `75AD6966-E6C8-4B04-B23C-7A50A41493B8.jpeg` | Sign-in |
