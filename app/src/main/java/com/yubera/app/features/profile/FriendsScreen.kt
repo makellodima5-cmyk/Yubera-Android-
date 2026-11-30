@@ -94,30 +94,39 @@ fun FriendsScreen(
     val people = remember { mutableStateListOf<YuberaCommunityPerson>() }
 
     suspend fun fetchFirstPage(search: String) {
+        val requestedTab = tab
+        val requestedNonce = requestNonce
+        val normalizedSearch = search.take(60)
         loading = true
         error = null
         page = 0
         try {
             val response = viewModel.loadPeoplePage(
                 page = 0,
-                direction = if (search.isBlank()) tab.direction else null,
-                query = search.takeIf(String::isNotBlank)
+                direction = if (normalizedSearch.isBlank()) requestedTab.direction else null,
+                query = normalizedSearch.takeIf(String::isNotBlank)
             )
             if (!response.error.isNullOrBlank()) {
                 throw IllegalStateException(response.error)
             }
+            // Ignore stale first-page responses after a tab/search change, even if the
+            // underlying API call completes after the effect has been cancelled.
+            if (requestedTab != tab || requestedNonce != requestNonce || normalizedSearch != query.trim().take(60)) return
             people.clear()
             people.addAll(response.users)
             total = response.total
             hasMore = response.hasMore
         } catch (cause: Exception) {
             if (cause is CancellationException) throw cause
+            if (requestedTab != tab || requestedNonce != requestNonce || normalizedSearch != query.trim().take(60)) return
             people.clear()
             total = 0
             hasMore = false
             error = cause.message ?: "Не удалось загрузить пользователей."
         } finally {
-            loading = false
+            if (requestedTab == tab && requestedNonce == requestNonce && normalizedSearch == query.trim().take(60)) {
+                loading = false
+            }
         }
     }
 
