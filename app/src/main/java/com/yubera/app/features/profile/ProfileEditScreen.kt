@@ -201,13 +201,24 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
                 }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val cancelInteraction = rememberYuberaPressInteractionSource()
-                OutlinedButton(onClick = { leave() }, modifier = Modifier.weight(1f).yuberaPressScale(cancelInteraction), interactionSource = cancelInteraction, enabled = !state.saving) { Text("Отменить") }
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val saveInteraction = rememberYuberaPressInteractionSource()
-                Button(onClick = { viewModel.save(onSaved) }, modifier = Modifier.weight(1f).yuberaPressScale(saveInteraction), interactionSource = saveInteraction, enabled = !state.saving, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) {
+                Button(
+                    onClick = { viewModel.save(onSaved) },
+                    modifier = Modifier.fillMaxWidth().yuberaPressScale(saveInteraction),
+                    interactionSource = saveInteraction,
+                    enabled = !state.saving,
+                    colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)
+                ) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("Сохранить изменения")
                 }
+                val cancelInteraction = rememberYuberaPressInteractionSource()
+                OutlinedButton(
+                    onClick = { leave() },
+                    modifier = Modifier.fillMaxWidth().yuberaPressScale(cancelInteraction),
+                    interactionSource = cancelInteraction,
+                    enabled = !state.saving
+                ) { Text("Отменить") }
             }
         }
     }
