@@ -82,6 +82,7 @@ fun ProfileCollectionsScreen(
     var coverDay by remember { mutableStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
     var deleteTarget by remember { mutableStateOf<YuberaCollectionSummary?>(null) }
     var actionError by remember { mutableStateOf<String?>(null) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
         while (true) {
@@ -91,7 +92,14 @@ fun ProfileCollectionsScreen(
             coverDay = collectionCoverUtcDay(System.currentTimeMillis())
         }
     }
-    LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
+    LaunchedEffect(viewModel) {
+        try {
+            viewModel.refreshCommunityProfile()
+            loadError = null
+        } catch (cause: Exception) {
+            loadError = cause.message ?: "Не удалось загрузить подборки."
+        }
+    }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { YuberaLogo(width = 126.dp) }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -107,9 +115,12 @@ fun ProfileCollectionsScreen(
         val collections = response?.collections.orEmpty()
         when {
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(color = YuberaPrimary)
-                Text("Загружаем подборки…", color = YuberaMuted)
-                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
+                if (loadError == null) CircularProgressIndicator(color = YuberaPrimary)
+                Text(loadError ?: "Загружаем подборки…", color = YuberaMuted)
+                Button(onClick = { scope.launch {
+                    loadError = null
+                    try { viewModel.refreshCommunityProfile() } catch (cause: Exception) { loadError = cause.message ?: "Не удалось загрузить подборки." }
+                } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
             }
             collections.isEmpty() -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Подборок пока нет.", color = YuberaMuted)
@@ -283,7 +294,15 @@ fun ProfileCollectionDetailScreen(
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
+    var loadError by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(viewModel) {
+        try {
+            viewModel.refreshCommunityProfile()
+            loadError = null
+        } catch (cause: Exception) {
+            loadError = cause.message ?: "Не удалось загрузить подборку."
+        }
+    }
     val collection = response?.collections?.firstOrNull { it.id == collectionId }
     val titles = collection?.animeIds.orEmpty().mapNotNull { id -> catalog.firstOrNull { it.id == id } }
     Column(Modifier.fillMaxSize()) {
@@ -292,9 +311,12 @@ fun ProfileCollectionDetailScreen(
         Text(collection?.title ?: "Подборка", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
         when {
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp) ) {
-                CircularProgressIndicator(color = YuberaPrimary)
-                Text("Загружаем подборку…", color = YuberaMuted)
-                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
+                if (loadError == null) CircularProgressIndicator(color = YuberaPrimary)
+                Text(loadError ?: "Загружаем подборку…", color = YuberaMuted)
+                Button(onClick = { scope.launch {
+                    loadError = null
+                    try { viewModel.refreshCommunityProfile() } catch (cause: Exception) { loadError = cause.message ?: "Не удалось загрузить подборку." }
+                } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить") }
             }
             collection == null -> Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Подборка не найдена.", color = YuberaMuted)
