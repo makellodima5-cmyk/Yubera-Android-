@@ -88,7 +88,7 @@ fun ProfileCollectionsScreen(
         while (true) {
             val now = System.currentTimeMillis()
             val nextUtcHour = (collectionCoverUtcHour(now) + 1L) * 3_600_000L
-            delay((nextUtcHour - now).coerceAtLeast(1L)
+            delay((nextUtcHour - now).coerceAtLeast(1L))
             coverHour = collectionCoverUtcHour(System.currentTimeMillis())
         }
     }
