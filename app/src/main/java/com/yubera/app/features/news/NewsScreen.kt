@@ -48,6 +48,7 @@ import com.yubera.app.core.ui.theme.*
     value=state.query,
     onValueChange=viewModel::onQueryChange,
     modifier=Modifier.weight(1f),
+    shape=RoundedCornerShape(24.dp),
     placeholder={Text("Поиск новостей")},
     leadingIcon={Icon(Icons.Default.Search,null)},
     trailingIcon=if(state.query.isNotEmpty()) {
