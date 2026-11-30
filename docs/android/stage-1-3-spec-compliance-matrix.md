@@ -737,7 +737,7 @@ The original source `YUBERA_ТЗ_Экран_тайтла.txt` was re-read direct
 | TITLE-53 | Empty comments state still leaves input available | `CommentsSection` | PASS | Code-level |
 | TITLE-54 | Loading, retry, paging and empty states are present | `CommentsSection` / ViewModel | PASS | Code-level; paging is “show more”, not an “all comments” page |
 | TITLE-55 | Missing poster metadata, original title, description, frames, video modes, related items and ratings do not create empty placeholders | Screen conditions | PASS | Code-level |
-| TITLE-56 | Loading avoids abrupt content layout and uses coherent loading state | Screen/ViewModel | PARTIAL | ViewModel now holds loading until catalog refresh/check completes, then resolves cached content or not-found; automated verification and screenshot/layout stability remain pending |
+| TITLE-56 | Loading avoids abrupt content layout and uses coherent loading state | Screen/ViewModel | PARTIAL | ViewModel now holds loading until catalog refresh/check completes, distinguishes refresh failure from not-found, and offers retry; automated verification and screenshot/layout stability remain pending |
 | TITLE-57 | Horizontal strips do not break vertical scrolling and compact-width layout | Compose scroll containers | NOT VERIFIED | Screenshot/layout QA is explicitly deferred |
 | TITLE-58 | Metadata wraps; controls remain readable and touchable at supported sizes | Compose source | NOT VERIFIED | Multi-viewport/font-scale QA deferred |
 
