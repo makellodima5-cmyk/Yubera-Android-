@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Column
@@ -94,9 +93,9 @@ fun ProfileCollectionsScreen(
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
-            val nextUtcDay = (collectionCoverUtcHour(now) + 1L) * 86_400_000L
-            delay((nextUtcHour - now).coerceAtLeast(1L))
-            coverHour = collectionCoverUtcHour(System.currentTimeMillis())
+            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
+            delay((nextUtcDay - now).coerceAtLeast(1L))
+            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
         }
     }
     LaunchedEffect(viewModel) {
@@ -126,7 +125,7 @@ fun ProfileCollectionsScreen(
         }
         actionError?.let { Text(it, color = YuberaMuted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
         val collections = response?.collections.orEmpty()
-        val coverIds = rememberCollectionCoverIds(collections, catalog, coverHour)
+        val coverIds = rememberCollectionCoverIds(collections, catalog, coverDay)
         when {
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (loadError == null) CircularProgressIndicator(color = YuberaPrimary)

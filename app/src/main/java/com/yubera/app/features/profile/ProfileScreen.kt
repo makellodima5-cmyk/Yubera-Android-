@@ -74,9 +74,9 @@ fun ProfileScreen(
     LaunchedEffect(Unit) {
         while (true) {
             val now = System.currentTimeMillis()
-            val nextUtcDay = (collectionCoverUtcHour(now) + 1L) * 86_400_000L
-            delay((nextUtcHour - now).coerceAtLeast(1L))
-            coverHour = collectionCoverUtcHour(System.currentTimeMillis())
+            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
+            delay((nextUtcDay - now).coerceAtLeast(1L))
+            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
         }
     }
     DisposableEffect(viewModel, lifecycleOwner) {
@@ -200,7 +200,7 @@ fun ProfileScreen(
                 }
             }
             val collections = response?.collections.orEmpty()
-            val coverIds = rememberCollectionCoverIds(collections, catalog, coverHour)
+            val coverIds = rememberCollectionCoverIds(collections, catalog, coverDay)
             if (collections.isEmpty() && response == null && account.isLoading) {
                 Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = YuberaPrimary); Text("Загружаем подборки…", color = YuberaMuted) }
