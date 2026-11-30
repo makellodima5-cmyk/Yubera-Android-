@@ -1346,7 +1346,7 @@ Original `YUBERA_Android_News_TZ.txt` was read directly from `Архив 2.zip`.
 | NEWS-67 | News navigation preserves feed query/category/scroll and bookmark context on return | Nav back stack state | PASS |
 | NEWS-68 | News tab reselect resets to initial feed state | AppNavHost reset behavior | PASS |
 | NEWS-69 | Loading/cache/error/empty search/category/bookmark states are represented | NewsScreen | PASS |
-| NEWS-70 | Full article text is guaranteed complete for every source topic | Shikimori body availability is variable | NOT VERIFIED |
+| NEWS-70 | Full article text is guaranteed complete for every source topic | `RemoteNewsRepository.MAX_BODY = 40,000` and `refreshArticle()` truncates normalized text at the explicit bound | PARTIAL | The implementation has a deliberate 40k-character cap; source content longer than the cap is not guaranteed complete. This bounded storage/payload behavior is code-verified. |
 | NEWS-71 | Visual reference, compact viewport and font-scale acceptance validated | Source only | NOT VERIFIED |
 | NEWS-72 | Physical device playback, bookmark and navigation interaction validated | Source only | NOT VERIFIED |
 

@@ -114,7 +114,7 @@ Detailed mapping: [source-clause-crosswalk-vertical-logo.md](source-clause-cross
 | 1–3 | Android-local Shikimori fetch, graphite/orange screen, header/search/bookmarks/categories | `NewsScreen.kt`, `NewsViewModel.kt`, `NewsSearch.kt` | PASS | Reference screenshot |
 | 4–5 | Main story and feed cards, local classification | Local feed presentation and classification | PASS | External feed content parity |
 | 6 | Android-only API fetch/update, no website news API | `RemoteNewsRepository.kt`, local Retrofit client | PASS | Live Shikimori contract |
-| 7–9 | Local cache/bookmarks/search/category | Room news DAO/entities, local search and bookmark state | PASS | Offline and cache-expiration device proof |
+| 7–9 | Local cache/bookmarks/search/category and bounded retention | Room news DAO/entities, local search/bookmark state; feed replacement marks outside-feed rows and deletes unbookmarked rows, while bookmarked records remain | PASS | Offline and cache-expiration device proof |
 | 10–12 | Trailer links, detail page, bookmarks page | News detail route and bookmark list | PASS | External video/content security/device proof |
 | 13–17 | Loading/error/offline/navigation/performance/restrictions | WorkManager refresh, cached state, screen states | PARTIAL | Background refresh under OS restrictions, long-content and physical-device proof |
 
@@ -153,3 +153,6 @@ Detailed mapping: [source-clause-crosswalk-splash.md](source-clause-crosswalk-sp
 - Live external services (Telegram OAuth, Kodik, Shikimori, community endpoints) are not fully validated by CI.
 - Android emulator CI cannot replace final QA on the user's physical phone.
 - These crosswalks summarize section-to-implementation mapping. They do not turn remaining PARTIAL/NOT VERIFIED rows into PASS.
+
+
+**NEWS-70 boundary correction (2026-11-30):** the detail article body is normalized and stored with a deliberate 40,000-character cap (`RemoteNewsRepository.MAX_BODY`). Therefore the claim that every source topic is guaranteed complete is **PARTIAL**, not NOT VERIFIED: the cap is source-visible, but topics longer than 40k may be truncated. The cap remains intentional to bound local storage and payload processing.
