@@ -87,7 +87,7 @@ internal fun resolveCollectionCoverSelection(
     savedSelection: CollectionCoverSelection?
 ): CollectionCoverResolution {
     val membershipKey = collectionCoverMembershipKey(animeIds)
-    val savedIsMember = savedSelection?.animeId in animeIds
+    val savedIsMember = savedSelection != null && savedSelection.animeId in animeIds
     val sameMembership = savedSelection?.membershipKey == membershipKey
     val sameUtcHour = savedSelection != null &&
         collectionCoverUtcHour(savedSelection.selectedAtEpochMillis) == collectionCoverUtcHour(nowEpochMillis)
