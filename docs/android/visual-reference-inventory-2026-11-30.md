@@ -63,3 +63,13 @@ The 18 uploaded reference JPEGs are inventoried below. Screen names are identifi
 - The friends and collection errors show numeric SQLite boolean values rejected by Boolean DTO fields; Android now decodes both formats.
 - Avatar preview frame now remains inside the avatar size; system photo picker is already permission-scoped. HTTP 400 on profile save remains unconfirmed at the rejected-field level.
 - About banner no longer crops artwork; search fields have rounded shape plus search affordance.
+
+
+## Implemented from screenshot review — batch 2 (2026-11-30)
+- Welcome logo/tagline/CTA group is now center-composed rather than vertically separated by SpaceBetween.
+- Recommendation hero is wide, with top-left badge, bottom-left title/genres and bottom-right play action.
+- News search has rounded input shape; Shikimori media in html_footer now feeds article image/video metadata.
+- Home category lists are two-column catalog-style grids with 50 titles per page; announcements show a label in place of rating.
+- Anime detail action row is consolidated; related poster badge placement, comment field radius and random poster scale have been adjusted.
+- The catalog slider uses 0.5-point steps from 0 to 10 and a rounded custom track/thumb.
+- Remaining visual pixel comparison and physical-device QA are NOT VERIFIED.
