@@ -1,6 +1,15 @@
 package com.yubera.app.data.auth
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonPrimitive
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -45,6 +54,33 @@ interface YuberaProfileApi {
         @Header("Authorization") authorization: String,
         @Body request: YuberaProfileUpdateRequest
     ): YuberaProfileUpdateResponse
+}
+
+object JsonBooleanIntSerializer : KSerializer<Boolean> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("YuberaBooleanInt", PrimitiveKind.BOOLEAN)
+
+    override fun deserialize(decoder: Decoder): Boolean {
+        if (decoder is JsonDecoder) {
+            val primitive = decoder.decodeJsonElement() as? JsonPrimitive
+                ?: throw SerializationException("Expected boolean or integer 0/1")
+            return when {
+                primitive.isString -> when (primitive.content.lowercase()) {
+                    "true", "1" -> true
+                    "false", "0" -> false
+                    else -> throw SerializationException("Expected boolean or integer 0/1")
+                }
+                primitive.content == "true" -> true
+                primitive.content == "false" -> false
+                primitive.content == "1" -> true
+                primitive.content == "0" -> false
+                else -> throw SerializationException("Expected boolean or integer 0/1")
+            }
+        }
+        return decoder.decodeBoolean()
+    }
+
+    override fun serialize(encoder: Encoder, value: Boolean) = encoder.encodeBoolean(value)
 }
 
 @Serializable
@@ -102,7 +138,7 @@ data class YuberaCollectionSummary(
     val is_pinned: Int = 0,
     val title_count: Int = 0,
     val like_count: Int = 0,
-    val liked: Boolean = false,
+    @Serializable(with = JsonBooleanIntSerializer::class) val liked: Boolean = false,
     val animeIds: List<String> = emptyList()
 )
 
@@ -160,7 +196,7 @@ data class YuberaCommunityPerson(
     val telegram_photo_url: String? = null,
     val bio: String? = null,
     val avatar_frame: String? = null,
-    val is_following: Boolean = false,
+    @Serializable(with = JsonBooleanIntSerializer::class) val is_following: Boolean = false,
     val created_at: String? = null
 ) {
     val displayName: String
