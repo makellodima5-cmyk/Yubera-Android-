@@ -56,3 +56,10 @@ The 18 uploaded reference JPEGs are inventoried below. Screen names are identifi
 | `5831AEBF-6EE9-4169-B2AD-3B5FAE57F771.jpeg` | All personal collections |
 | `77D20855-42DB-41EA-B42E-47E4487CB8F5.jpeg` | Home |
 | `75AD6966-E6C8-4B04-B23C-7A50A41493B8.jpeg` | Sign-in |
+
+
+## Device QA observations — 2026-11-30
+- The screenshot shows default app surfaces in light mode; default new-install theme is corrected to DARK while preserving an explicit saved LIGHT choice.
+- The friends and collection errors show numeric SQLite boolean values rejected by Boolean DTO fields; Android now decodes both formats.
+- Avatar preview frame now remains inside the avatar size; system photo picker is already permission-scoped. HTTP 400 on profile save remains unconfirmed at the rejected-field level.
+- About banner no longer crops artwork; search fields have rounded shape plus search affordance.
