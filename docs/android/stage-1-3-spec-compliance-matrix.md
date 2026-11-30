@@ -40,6 +40,7 @@ Statuses: **PASS** = requirement supported by code/resource and/or relevant auto
 - [Registration screen](source-clause-crosswalk-registration.md): detailed line-level registration mapping.
 - [Seven additional specifications](source-clause-crosswalk-added-seven.md): clause-level mappings for Notifications, Random Anime, Editorial Collections, All Personal Collections, Create Collection, About, and Friends/Search.
 - [All 21 source line ledger](source-line-ledger-all-21.md): exact archive-member identity, line counts and SHA-256 hashes.
+- [Visual reference inventory (2026-11-30)](visual-reference-inventory-2026-11-30.md): eight newly supplied screen references and their mapping to source specs; screenshots are reference-only, with rendered comparison still pending.
 
 These supplements are source-clause audits for individual documents and are not yet a complete canonical-ID reconciliation of all 21 specifications.
 
@@ -87,7 +88,7 @@ Combined 21-document inventory: **3,690 source lines**, **3,093 non-empty lines*
 |---:|---:|---:|---:|---:|---:|
 | 1,097 | 1,023 | 10 | 64 | 0 | 0 |
 
-The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 21 original specifications. The 64 NOT VERIFIED checks include visual/reference, large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 10 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp, but final-head CI is still pending and visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
+The 1,097 checks are a consolidated code/evidence checklist, not a complete atomic decomposition of the 21 original specifications. The 64 NOT VERIFIED checks include rendered visual comparison (eight user-provided reference screenshots are now available and inventoried, but matching Android screenshots have not yet been captured), large-font-scale, accessibility, external player-contract, and end-to-end runtime evidence. The 10 PARTIAL checks include title-screen loading/layout stability, notification-worker end-to-end coverage, responsive auth viewport evidence (Welcome, Sign-in, Registration), and Splash compact-height adaptation: Splash layout/runtime tests were added for 320dp and 360dp, but final-head CI is still pending and visual/reference acceptance remains incomplete. The filter-button-to-overlay shared-bounds morph is implemented and CI-verified on the current head; screenshot/reference acceptance remains NOT VERIFIED. The worker end-to-end gap is tracked once under NOTIFY-05, not duplicated as a second partial row. The distribution above was recomputed from the current matrix rows and replaces the older 451-check progress snapshot.
 
 ## 1. Personal profile
 
