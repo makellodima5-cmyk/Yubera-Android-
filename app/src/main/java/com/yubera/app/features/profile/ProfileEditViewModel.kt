@@ -7,6 +7,7 @@ import com.yubera.app.data.auth.YuberaProfileApi
 import com.yubera.app.data.auth.YuberaCommunityProfile
 import com.yubera.app.data.auth.YuberaCommunityResponse
 import com.yubera.app.data.auth.YuberaProfileUpdateRequest
+import com.yubera.app.data.auth.safeYuberaHttpError
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -250,7 +251,9 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
                 onSaved()
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                mutable.value = mutable.value.copy(saving = false, error = e.message ?: "Ошибка сохранения. Изменения не потеряны.")
+                val message = if (e is retrofit2.HttpException) safeYuberaHttpError(e)
+                else e.message ?: "Ошибка сохранения. Изменения не потеряны."
+                mutable.value = mutable.value.copy(saving = false, error = message)
             }
         }
     }
