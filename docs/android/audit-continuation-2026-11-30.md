@@ -48,3 +48,11 @@ Android repository only. PR #18 remains Draft/Open and unmerged. No website repo
 - Website `action=me` performs many parallel database reads, then loads collection summaries. A schema/runtime exception would fail the whole response. Source confirms these SQL paths rely on YUBERA community tables and later profile/statistics tables.
 - D1 inspection was unavailable through the connected read-only inspector (HTTP 405); no production rows, secrets, or logs were accessed. Root cause of the reported HTTP 500 remains **unconfirmed** pending an authenticated response or Cloudflare error log/production schema comparison.
 - Website profile page calls the same `action=me` endpoint; its source includes loading/error handling, but authenticated production profile rendering could not be reproduced without a session. No website source was modified.
+
+
+## Device QA follow-up — 2026-11-30
+- Friends screen JSON failure is caused by SQLite integer boolean `is_following`; collection/create JSON failure is caused by integer boolean `liked`. Android parser now accepts numeric and boolean representations.
+- Default theme changed to DARK for new installs and absent DataStore value; an explicit user choice of LIGHT remains respected.
+- Profile edit: avatar upload uses the scoped Android document picker. Backend accepts JPEG/PNG up to 150KB and 4MP / 2048px. Current compressor sends 512x512 JPEG, so cause of HTTP 400 remains unconfirmed.
+- Avatar frame drawing now fits the avatar preview bounds; About banner switched from crop to fit. Friends/catalog search UI now rounded and includes a search icon.
+- No D1 migrations executed or replayed; no website source modified in this Android batch.
