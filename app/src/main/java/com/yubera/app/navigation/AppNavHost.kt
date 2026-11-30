@@ -39,6 +39,8 @@ import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.features.anime.AnimeDetailScreen
 import com.yubera.app.features.catalog.CatalogScreen
 import com.yubera.app.features.home.RandomAnimeScreen
+import com.yubera.app.features.home.EditorialCollectionsScreen
+import com.yubera.app.features.home.EditorialCollectionDetailScreen
 import com.yubera.app.features.home.HomeScreen
 import com.yubera.app.features.home.HomeCategoryScreen
 import com.yubera.app.features.home.HomeViewModel
@@ -180,7 +182,17 @@ fun AppNavHost(
                 )
             }
             composable("collections") {
-                HomeSimpleDestination("Подборки", "Тематические коллекции будут оформлены отдельным техническим заданием.", { navController.popBackStack() })
+                EditorialCollectionsScreen(
+                    onBack = { navController.popBackStack() },
+                    onCollectionClick = { id -> navController.navigate("editorial-collection/${Uri.encode(id)}") }
+                )
+            }
+            composable("editorial-collection/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                EditorialCollectionDetailScreen(
+                    collectionId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
             }
             composable("notifications") {
                 NotificationsScreen(
