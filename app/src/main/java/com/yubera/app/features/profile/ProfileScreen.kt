@@ -335,7 +335,7 @@ private fun ProfileDestinationCard(icon: androidx.compose.ui.graphics.vector.Ima
 }
 
 
-private fun profileFrameResource(frame: String): Int? = when(frame) {
+internal fun profileFrameResource(frame: String): Int? = when(frame) {
     "Admin_Frame_01.webp" -> R.drawable.admin_frame_01
     "Admin_Frame_02.webp" -> R.drawable.admin_frame_02
     "Admin_Frame_03.webp" -> R.drawable.admin_frame_03
