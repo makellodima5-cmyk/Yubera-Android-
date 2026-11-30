@@ -1,6 +1,7 @@
 package com.yubera.app.features.profile
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -207,15 +209,14 @@ fun FriendsScreen(
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     placeholder = { Text("Например, @username") }
                 )
-            } else {
-                TabRow(selectedTabIndex = if (tab == FriendsTab.FOLLOWING) 0 else 1) {
-                    FriendsTab.entries.forEachIndexed { index, item ->
-                        Tab(
-                            selected = tab == item,
-                            onClick = { tab = item; query = ""; requestNonce++ },
-                            text = { Text(item.label) }
-                        )
-                    }
+            }
+            TabRow(selectedTabIndex = if (tab == FriendsTab.FOLLOWING) 0 else 1) {
+                FriendsTab.entries.forEachIndexed { index, item ->
+                    Tab(
+                        selected = tab == item,
+                        onClick = { tab = item; query = ""; searchMode = false; requestNonce++ },
+                        text = { Text(item.label) }
+                    )
                 }
             }
             if (!searchMode && tab == FriendsTab.FOLLOWING) {
@@ -258,7 +259,7 @@ fun FriendsScreen(
                 items(people, key = YuberaCommunityPerson::id) { person ->
                     FriendPersonCard(
                         person = person,
-                        canToggle = searchMode || tab == FriendsTab.FOLLOWERS,
+                        canToggle = true,
                         busy = mutationUserId == person.id,
                         onClick = { onProfileClick(person.id) },
                         onFollow = { scope.launch { toggleFollow(person) } }
@@ -297,18 +298,26 @@ private fun FriendPersonCard(
     onFollow: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.dp, YuberaMuted.copy(alpha = 0.25f)),
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = YuberaSurface)
     ) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AsyncImage(
-                model = person.telegram_photo_url,
-                contentDescription = person.displayName,
-                modifier = Modifier.size(52.dp).clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
+            Box(Modifier.size(52.dp)) {
+                AsyncImage(
+                    model = person.telegram_photo_url,
+                    contentDescription = person.displayName,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+                person.avatar_frame?.let { frame ->
+                    profileFrameResource(frame)?.let { resource ->
+                        Image(painterResource(resource), contentDescription = "Рамка аватара", modifier = Modifier.fillMaxSize())
+                    }
+                }
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(person.displayName, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 person.telegram_username?.takeIf(String::isNotBlank)?.let {
@@ -316,9 +325,6 @@ private fun FriendPersonCard(
                 }
                 person.bio?.takeIf(String::isNotBlank)?.let {
                     Text(it, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-                    Text("Открыть профиль", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall)
                 }
             }
             if (canToggle) {
