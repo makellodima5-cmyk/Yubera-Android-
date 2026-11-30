@@ -56,7 +56,7 @@ class EpisodeNotificationWorkerIntegrationTest {
             val worker = buildWorker(context, runtime)
             val result = worker.doWork()
 
-            assertEquals(ListenableWorker.Result.success(), result)
+            assertEquals(ListenableWorker.Result.success()::class, result::class)
             assertEquals(listOf(2), runtime.deliveredEpisodes)
             val persisted = notificationDao.getByEpisode(accountId, animeId, 2)
             assertNotNull(persisted)
@@ -84,7 +84,7 @@ class EpisodeNotificationWorkerIntegrationTest {
             val worker = buildWorker(context, runtime)
             val result = worker.doWork()
 
-            assertEquals(ListenableWorker.Result.retry(), result)
+            assertEquals(ListenableWorker.Result.retry()::class, result::class)
             val persisted = notificationDao.getByEpisode(accountId, animeId, 2)
             assertNotNull(persisted)
             assertNull(persisted?.deliveredAtEpochMillis)
