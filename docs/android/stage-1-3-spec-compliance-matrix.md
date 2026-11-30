@@ -1524,14 +1524,14 @@ The original TXT archive is the authoritative source. The source-line inventory 
 ### Coverage summary
 
 - All 14 source documents were re-read from the uploaded archive.
-- Definitive ID-keyed criteria register: **639 unique IDs** — **596 PASS, 6 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (638 applicable criteria; source/code and available automated-test evidence only).
+- Definitive ID-keyed criteria register: **639 unique IDs** — **597 PASS, 2 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION** (638 applicable criteria; source/code and available automated-test evidence only).
 - These supplemental rows provide section-level acceptance coverage but are not a substitute for the exact source-line mapping.
 - Next audit phase: map source line ranges/paragraphs to criterion IDs, split compound criteria where necessary, and then audit implementation evidence/tests for any newly exposed criteria. No 100% compliance claim is made until this traceability phase is completed.
 
 
 ## Audit correction — tracked-check and supplemental status totals (2026-11-29)
 
-A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 596 PASS, 6 PARTIAL, 39 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
+A programmatic recount of the latest matrix revision found that the earlier summary tables contain stale totals. The 451 tracked-check summary remains a separate, older subset (423 PASS, 28 NOT VERIFIED). The current ID-keyed requirement register contains **639 unique IDs: 597 PASS, 2 PARTIAL, 39 NOT VERIFIED, and 1 OUT OF SCOPE BY USER DECISION**. The out-of-scope season criterion is excluded from the 638 applicable criteria. This is a register recount, not proof that every source clause has already been atomized and linked one-to-one.
 
 
 ## Catalog reliability fix — retry on empty-catalog error (2026-11-29)
@@ -1925,7 +1925,7 @@ These supplemental criteria were added after reviewing the current notification 
 - This verifies the current changes through that commit. It does not close the remaining source-atomization, visual comparison, external service end-to-end, or physical-device acceptance gates.
 
 
-**Audit recount correction (2026-11-30, current branch HEAD):** A programmatic recount of rows with unique canonical IDs (`PREFIX-N`) found **639 unique criteria**: **596 PASS, 2 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION**, with **638 applicable criteria**. The earlier 638/592/637 totals were stale and are superseded. This is the ID-keyed register count; the 1,097 tracked-check summary is a different checklist and remains separately reported.
+**Audit recount correction (2026-11-30, current branch HEAD):** A programmatic recount of rows with unique canonical IDs (`PREFIX-N`) found **639 unique criteria**: **597 PASS, 2 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION**, with **638 applicable criteria**. The earlier 638/592/637 totals were stale and are superseded. This is the ID-keyed register count; the 1,097 tracked-check summary is a different checklist and remains separately reported.
 
 
 **Canonical status correction (2026-11-30):** A fresh ID/status recount found one criterion (`TITLE-39`) with the valid status text `PASS (source-level)`, which the strict status parser had omitted. Therefore the definitive ID-keyed totals are **639 unique IDs: 597 PASS, 2 PARTIAL, 39 NOT VERIFIED, 1 OUT OF SCOPE BY USER DECISION**; 638 applicable = 597 PASS + 2 PARTIAL + 39 NOT VERIFIED. This supersedes the prior 596-PASS recount. No status conflicts or duplicate canonical IDs were found.
