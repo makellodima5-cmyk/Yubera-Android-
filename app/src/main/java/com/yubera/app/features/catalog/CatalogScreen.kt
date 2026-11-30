@@ -37,12 +37,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.ContentScale
+import kotlin.math.roundToInt
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -146,12 +149,12 @@ fun CatalogScreen(
         )
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                shape = RoundedCornerShape(24.dp),
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Поиск аниме") },
-                state.query,
-                viewModel::onQueryChange,
-                Modifier.weight(1f),
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                modifier = Modifier.weight(1f),
                 placeholder = { Text("Название аниме") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Поиск аниме") },
+                shape = RoundedCornerShape(24.dp),
                 singleLine = true
             )
             AnimatedContent(
@@ -381,6 +384,11 @@ private fun SiteRatingSlider(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val trackHeight = with(density) { 8.dp.toPx() }
     val thumbRadius = with(density) { 8.dp.toPx() }
+    val thumbGlowRadius = thumbRadius + with(density) { 2.dp.toPx() }
+    val thumbStrokeWidth = with(density) { 1.5.dp.toPx() }
+    val trackColor = YuberaPrimary.copy(alpha = 0.22f)
+    val activeColor = YuberaPrimary
+    val thumbBackground = YuberaBackground
     var widthPx by remember { mutableFloatStateOf(1f) }
 
     fun updateFromPosition(x: Float) {
@@ -412,26 +420,26 @@ private fun SiteRatingSlider(
             val thumbX = start + (end - start) * fraction
 
             drawLine(
-                color = YuberaPrimary.copy(alpha = 0.22f),
+                color = trackColor,
                 start = Offset(start, centerY),
                 end = Offset(end, centerY),
                 strokeWidth = trackHeight,
                 cap = StrokeCap.Round
             )
             drawLine(
-                color = YuberaPrimary,
+                color = activeColor,
                 start = Offset(start, centerY),
                 end = Offset(thumbX, centerY),
                 strokeWidth = trackHeight,
                 cap = StrokeCap.Round
             )
             drawCircle(
-                color = YuberaPrimary.copy(alpha = 0.18f),
-                radius = thumbRadius + with(density) { 2.dp.toPx() },
+                color = activeColor.copy(alpha = 0.18f),
+                radius = thumbGlowRadius,
                 center = Offset(thumbX, centerY)
             )
             drawCircle(
-                color = YuberaBackground,
+                color = thumbBackground,
                 radius = thumbRadius,
                 center = Offset(thumbX, centerY)
             )
@@ -439,7 +447,7 @@ private fun SiteRatingSlider(
                 color = YuberaPrimary,
                 radius = thumbRadius,
                 center = Offset(thumbX, centerY),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = with(density) { 1.5.dp.toPx() })
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = thumbStrokeWidth)
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
