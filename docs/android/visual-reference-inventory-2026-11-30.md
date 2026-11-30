@@ -1,23 +1,32 @@
 # Android visual-reference inventory — 2026-11-30
 
-The user supplied eight screenshots as layout references for Android implementation. These references are available in the conversation and are **not** repository assets. Their purpose is to inform composition, hierarchy, spacing, icon placement, and component arrangement only. The TXT specifications remain authoritative for colors, dimensions, card/title sizes, and other explicit design values.
+The user supplied **18 Android screenshots** as layout references. The files are conversation attachments, not repository assets. They inform composition, hierarchy, spacing, icon placement, and component arrangement only. The TXT specifications remain authoritative for palette, dimensions, typography, card/title sizes, spacing, and other explicit design values.
 
-| Reference | Screen | Relevant source specification | Visual intent / notes |
-|---|---|---|---|
-| 1 | Profile | `YUBERA_Android_Profile_TZ.txt` | Header/logo and notification action; profile identity/avatar/frame; level/support combined card; counters; horizontal collection previews; Friends, legal and About destination rows; bottom navigation. |
-| 2 | Profile edit | `YUBERA_Profile_Edit_TZ.txt` | Avatar/name block and upload; bio/counter; public-profile toggle; frame-category selector and frame grid; Save/Cancel actions. |
-| 3 | Friends | `YUBERA_Friends_Screen_TZ.txt` | Search; following/follower segmented tabs; profile rows with avatar/frame, name, username, level/Plus when the API provides it, follow state. |
-| 4 | About | `YUBERA_About_Screen_TZ.txt` | Banner and project description; version/update action; useful links; Telegram channel/community links. |
-| 5 | All collections | `ТЗ_Экран_Все_подборки_YUBERA.txt` | Create CTA; three-column personal-collection grid; poster/title/privacy/likes; per-card edit/delete menu; bottom navigation. |
-| 6 | Editorial collections | `ТЗ_Подборки_YUBERA.txt` | Five editorial-theme rows with poster stack, title, description, count, chevron; detail screen shares pinned posters and theme. |
-| 7 | Random anime | `ТЗ_Случайное_аниме_YUBERA.txt` | Random-result card with poster and metadata; Open anime and Again actions. |
-| 8 | Notifications | `ТЗ_Экран_Уведомления_Внешний_вид.txt` | Bulk read/delete actions; filters; expandable notification cards; unread markers; action buttons and timestamp hierarchy. |
+| # | Screen | Relevant source specification | Visual intent / notes |
+|---:|---|---|---|
+| 1 | Random anime | `ТЗ_Случайное_аниме_YUBERA.txt` | Result header, selected anime poster, rating/year/type/seasons/status/genres/synopsis, Open anime and Again actions. |
+| 2 | Profile | `YUBERA_Android_Profile_TZ.txt` | Header/logo and notification action; identity/avatar/frame; level/support card; counters; collection previews; Friends/legal/About rows; bottom navigation. |
+| 3 | Notifications | `ТЗ_Экран_Уведомления_Внешний_вид.txt` | Bulk read/delete actions; filters; expandable cards; unread markers; action buttons and timestamp hierarchy. |
+| 4 | Profile edit | `YUBERA_Profile_Edit_TZ.txt` | Avatar/name/upload; bio/counter; public-profile toggle; frame categories/grid; Save/Cancel. |
+| 5 | Splash / brand art | `YUBERA_SplashScreen_TZ.txt`, `YUBERA_Logo_Vertical_TZ.txt` | Mascot artwork, logo lock-up, loading indicator and dark/orange visual direction. The screenshot is not a substitute for the specified motion/timing behavior. |
+| 6 | My section | `YUBERA_MySection_and_GlobalColor_TZ.txt` | Favorites and grouped personal watch lists, horizontal anime cards, bottom navigation. |
+| 7 | Friends | `YUBERA_Friends_Screen_TZ.txt` | Search, following/follower tabs, profile rows, avatar/frame, username, Plus/level only where API provides the data, follow state. |
+| 8 | All personal collections | `ТЗ_Экран_Все_подборки_YUBERA.txt` | Create CTA, three-column grid, poster/title/privacy/likes and per-card edit/delete menu. |
+| 9 | Catalog | `ТЗ_Каталог_Yubera.txt` | Search, filter entry, poster grid, title metadata, pagination and bottom navigation. |
+| 10 | Registration | `YUBERA_RegistrationScreen_TZ.txt` | Branded background, vertical logo, primary registration action and alternate sign-in link. |
+| 11 | Sign-in | `YUBERA_LoginScreen_TZ.txt`, `YUBERA_TelegramLoginScreen_TZ.txt` | Branded sign-in layout, Telegram action and alternate registration navigation. |
+| 12 | Home | `YUBERA_HomeScreen_TZ.txt` | Recommendation hero, continue watching, popular/new/seasonal rows and navigation. |
+| 13 | News | `YUBERA_Android_News_TZ.txt` | News feed, categories, cards, metadata, bookmark action and navigation. |
+| 14 | Catalog filter panel | `YUBERA_ТЗ_Панель_фильтров.txt` | Overlay panel, filter controls, range sliders, reset/apply actions and transition from filter affordance. |
+| 15 | About | `YUBERA_About_Screen_TZ.txt` | Banner, project description, version/update action, useful links and Telegram destinations. |
+| 16 | Anime title detail | `YUBERA_ТЗ_Экран_тайтла.txt` | Title hero, metadata/rating, description, watch action/player, episodes and related content. |
+| 17 | Welcome | `YUBERA_LoginScreen_TZ.txt` | Entry screen with logo/tagline, sign-in and registration actions. |
+| 18 | Editorial collections | `ТЗ_Подборки_YUBERA.txt` | Five editorial theme rows, poster stacks, titles/descriptions/counts, detail screen and pinned posters. |
 
 ## Evidence boundary
 
-- The screenshots resolve the previously missing **layout reference availability** for these eight screens.
-- They do not override source-TЗ requirements for palette, sizes, typography, or spacing.
-- The screenshots have not yet been captured from the Android branch at matching device sizes; pixel/visual acceptance is still **NOT VERIFIED**.
-- The screenshots are user-provided conversation attachments and were not copied into the repository or treated as production assets.
-- Physical-device QA remains a separate user-side gate.
-
+- Eighteen reference images are now accounted for. Some depict related auth/brand variants and are not eighteen distinct feature specifications.
+- The screenshots do not override source-TЗ requirements for palette, sizes, typography, or spacing.
+- No generated Android screenshots at matching device sizes have yet been compared against these references. Pixel/layout acceptance therefore remains **NOT VERIFIED**.
+- The screenshots are user-provided references, not production assets, and were not copied into the repository.
+- Physical-device QA remains a separate acceptance gate.
