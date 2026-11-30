@@ -86,18 +86,29 @@ private object AuthRoute { const val Welcome="welcome"; const val SignIn="sign-i
             } else Modifier
             Column(
                 Modifier.fillMaxWidth().heightIn(min = maxHeight).then(scrollModifier)
-                    .padding(WindowInsets.safeDrawing.asPaddingValues()).padding(horizontal=28.dp,vertical=16.dp),
+                    .padding(WindowInsets.safeDrawing.asPaddingValues()).padding(horizontal=28.dp,vertical=20.dp),
                 horizontalAlignment=Alignment.CenterHorizontally,
-                verticalArrangement=Arrangement.SpaceBetween
+                verticalArrangement=Arrangement.Center
             ) {
-                Spacer(Modifier.height(2.dp))
-                Image(painterResource(R.drawable.yubera_logo_vertical),"Фирменный знак и название YUBERA",Modifier.width(156.dp),contentScale=ContentScale.Fit)
+                Image(
+                    painterResource(R.drawable.yubera_logo_vertical),
+                    "Фирменный знак и название YUBERA",
+                    Modifier.width(156.dp),
+                    contentScale=ContentScale.Fit
+                )
+                Spacer(Modifier.height(26.dp))
                 Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("Твой мир аниме в одном приложении",color=YuberaMuted,fontSize=17.sp,lineHeight=23.sp,textAlign=TextAlign.Center,modifier=Modifier.padding(bottom=22.dp))
+                    Text(
+                        "Твой мир аниме в одном приложении",
+                        color=YuberaMuted,
+                        fontSize=17.sp,
+                        lineHeight=23.sp,
+                        textAlign=TextAlign.Center,
+                        modifier=Modifier.padding(bottom=22.dp)
+                    )
                     WelcomeButton("Войти",Icons.Default.Login,true,onSignIn)
                     WelcomeButton("Регистрация",Icons.Default.PersonAdd,false,onRegister,Modifier.padding(top=12.dp))
                 }
-                Spacer(Modifier.height(2.dp))
             }
         }
     }
