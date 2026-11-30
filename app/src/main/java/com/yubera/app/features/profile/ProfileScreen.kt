@@ -200,6 +200,7 @@ fun ProfileScreen(
                 }
             }
             val collections = response?.collections.orEmpty()
+            val coverIds = rememberCollectionCoverIds(collections, catalog, coverHour)
             if (collections.isEmpty() && response == null && account.isLoading) {
                 Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = YuberaPrimary); Text("Загружаем подборки…", color = YuberaMuted) }
@@ -211,9 +212,7 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverHour) {
-                            chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
-                        }
+                        val chosenId = coverIds[collection.id]
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
                         val interaction = rememberYuberaPressInteractionSource()
                         Card(
