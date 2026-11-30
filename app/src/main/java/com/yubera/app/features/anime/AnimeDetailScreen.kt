@@ -194,7 +194,15 @@ fun AnimeDetailScreen(
                 AnimeDetailLoadingPlaceholder()
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Тайтл не найден в каталоге.", color = YuberaMuted)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(state.catalogError ?: "Тайтл не найден в каталоге.", color = YuberaMuted)
+                        if (state.catalogError != null) {
+                            val retryInteraction = rememberYuberaPressInteractionSource()
+                            Button(onClick = viewModel::retryCatalog, modifier = Modifier.yuberaPressScale(retryInteraction), interactionSource = retryInteraction) {
+                                Text("Повторить")
+                            }
+                        }
+                    }
                 }
             }
         } else {
