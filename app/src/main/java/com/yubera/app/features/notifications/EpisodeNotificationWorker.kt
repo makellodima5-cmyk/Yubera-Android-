@@ -281,11 +281,7 @@ class EpisodeNotificationWorker(
     }
 
     private fun showNotification(id: Int, title: String, animeId: String, episode: Int): Boolean {
-        // Permission can be revoked between the worker's initial check and delivery.
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(applicationContext, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) return false
+        if (!runtime.notificationsPermissionGranted()) return false
 
         val intent = android.content.Intent(applicationContext, MainActivity::class.java).apply {
             action = MainActivity.ACTION_OPEN_EPISODE
@@ -307,9 +303,7 @@ class EpisodeNotificationWorker(
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        return try {
-            runtime.notify(id, notification)
-        }
+        return runtime.notify(id, notification)
     }
 
     private fun showInfoNotification(id: Int, title: String, animeId: String): Boolean {
@@ -333,10 +327,7 @@ class EpisodeNotificationWorker(
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        return try {
-            NotificationManagerCompat.from(applicationContext).notify(id, notification)
-            true
-        }
+        return runtime.notify(id, notification)
     }
 
     private fun stableInfoId(accountId: String, animeId: String): Int =
