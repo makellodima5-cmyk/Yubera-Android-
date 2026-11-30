@@ -92,7 +92,8 @@ object EditorialCollections {
     fun resolve(theme: EditorialCollectionTheme, catalog: List<AnimeCatalogItem>, storedIds: List<String>): EditorialCollectionData {
         val matching = matching(theme, catalog)
         val selected = storedIds.mapNotNull { id -> matching.firstOrNull { it.id == id } }.distinctBy { it.id }
-        val posters = if (selected.size >= 3) selected.take(3) else matching.shuffled(Random.Default).take(3)
+        val expectedPosterCount = matching.size.coerceAtMost(3)
+        val posters = if (expectedPosterCount > 0 && selected.size == expectedPosterCount) selected else matching.shuffled(Random.Default).take(3)
         return EditorialCollectionData(theme, matching, posters)
     }
 }
@@ -113,8 +114,9 @@ class EditorialCollectionsViewModel @Inject constructor(
         val key = "poster_ids_${theme.id}"
         val stored = preferences.getString(key, null)?.split("|")?.filter(String::isNotBlank).orEmpty()
         val storedResolved = stored.mapNotNull { id -> matching.firstOrNull { it.id == id } }.distinctBy { it.id }
-        val posters = if (storedResolved.size == 3) storedResolved else matching.shuffled(Random()).take(3).also { chosen ->
-            if (chosen.size == 3) preferences.edit().putString(key, chosen.joinToString("|") { it.id }).apply()
+        val expectedPosterCount = matching.size.coerceAtMost(3)
+        val posters = if (expectedPosterCount > 0 && storedResolved.size == expectedPosterCount) storedResolved else matching.shuffled(Random.Default).take(3).also { chosen ->
+            if (chosen.isNotEmpty()) preferences.edit().putString(key, chosen.joinToString("|") { it.id }).apply()
         }
         return EditorialCollectionData(theme, matching, posters)
     }
