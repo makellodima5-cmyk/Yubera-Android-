@@ -107,7 +107,6 @@ fun MyScreen(
 @Composable
 private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> Unit, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
     val motionAllowed = rememberSystemAnimationsEnabled()
-    val duration = if (motionAllowed) 260 else 0
     val scope = rememberCoroutineScope()
     var pendingNavigation by remember { mutableStateOf<Job?>(null) }
     var center by rememberSaveable { mutableIntStateOf(initial) }
@@ -121,7 +120,7 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
             detectHorizontalDragGestures(
                 onDragStart = { pendingNavigation?.cancel(); pendingNavigation = null; drag = 0f },
                 onHorizontalDrag = { change, delta -> change.consume(); drag += delta },
-                onDragEnd = { if (abs(drag) > 48 && n > 1) { center = (center + (if (drag < 0) 1 else -1) + n) % n; onCenter(center) }; drag = 0f },
+                onDragEnd = { if (abs(drag) > 72 && n > 1) { center = (center + (if (drag < 0) 1 else -1) + n) % n; onCenter(center) }; drag = 0f },
                 onDragCancel = { pendingNavigation?.cancel(); pendingNavigation = null; drag = 0f }
             )
         },
@@ -130,18 +129,22 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
         cards.forEach { (index, offset, item) ->
             val visualOffset = offset + (drag / 120f).coerceIn(-0.9f, 0.9f)
             val visual = favoriteCarouselVisual(visualOffset, motionAllowed)
-            val scale by animateFloatAsState(visual.scale, tween(duration), label = "carousel-scale")
-            val rotation by animateFloatAsState(visual.rotation, tween(duration), label = "carousel-rotation")
-            val blur by animateFloatAsState(visual.blur, tween(duration), label = "carousel-blur")
-            val alpha by animateFloatAsState(visual.alpha, tween(duration), label = "carousel-alpha")
-            val animatedTranslationX by animateFloatAsState(visual.translationXdp, tween(duration), label = "carousel-translation")
+            val springSpec = androidx.compose.animation.core.spring<Float>(
+                dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+                stiffness = androidx.compose.animation.core.Spring.StiffnessLow
+            )
+            val scale by animateFloatAsState(visual.scale, springSpec, label = "carousel-scale")
+            val rotation by animateFloatAsState(visual.rotation, springSpec, label = "carousel-rotation")
+            val blur by animateFloatAsState(visual.blur, springSpec, label = "carousel-blur")
+            val alpha by animateFloatAsState(visual.alpha, springSpec, label = "carousel-alpha")
+            val animatedTranslationX by animateFloatAsState(visual.translationXdp, springSpec, label = "carousel-translation")
+            val animatedTranslationY by animateFloatAsState(visual.translationYdp, springSpec, label = "carousel-vertical-translation")
             Poster(
                 item.anime,
-                Modifier.width(214.dp).height(318.dp).graphicsLayer {
+                Modifier.width(174.dp).height(260.dp).graphicsLayer {
                     this.translationX = animatedTranslationX.dp.toPx()
-                    translationY = visual.translationYdp.dp.toPx()
-                    
-                    scaleX = scale; scaleY = scale; rotationY = rotation; cameraDistance = 18 * density; this.alpha = alpha
+                    translationY = animatedTranslationY.dp.toPx()
+                    scaleX = scale; scaleY = scale; rotationY = rotation; cameraDistance = 24 * density; this.alpha = alpha
                 }.blur(blur.dp).zIndex(-abs(visualOffset).toFloat()),
                 offset == 0,
                 click = {
@@ -152,7 +155,7 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
                         center = index
                         onCenter(index)
                         pendingNavigation = scope.launch {
-                            delay(duration.toLong())
+                            delay(420L)
                             if (center == index && fav.getOrNull(center)?.anime?.id == selectedAnimeId) {
                                 onOpen(selectedAnimeId)
                             }
@@ -217,13 +220,14 @@ internal data class FavoriteCarouselVisual(
 
 internal fun favoriteCarouselVisual(visualOffset: Float, motionAllowed: Boolean): FavoriteCarouselVisual {
     val depth = abs(visualOffset)
+    val boundedDepth = depth.coerceAtMost(3f)
     return FavoriteCarouselVisual(
-        scale = (1f - depth * .20f).coerceIn(.48f, 1f),
-        rotation = visualOffset * if (motionAllowed) -20f else -4f,
-        blur = if (motionAllowed) (depth * 2.1f).coerceIn(0f, 5f) else 0f,
-        alpha = (1f - depth * .18f).coerceIn(.28f, 1f),
-        translationXdp = visualOffset * 120f,
-        translationYdp = (1f - kotlin.math.cos(visualOffset * .58f)) * 16f
+        scale = (1f - boundedDepth * .14f).coerceIn(.58f, 1f),
+        rotation = visualOffset * if (motionAllowed) -16f else -2f,
+        blur = if (motionAllowed) (depth * 1.6f).coerceIn(0f, 4f) else 0f,
+        alpha = (1f - depth * .22f).coerceIn(.24f, 1f),
+        translationXdp = visualOffset * 108f,
+        translationYdp = (1f - kotlin.math.cos(visualOffset * .48f)) * 18f
     )
 }
 
