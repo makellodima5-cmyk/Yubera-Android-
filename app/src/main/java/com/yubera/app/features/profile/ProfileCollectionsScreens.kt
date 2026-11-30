@@ -109,6 +109,7 @@ fun ProfileCollectionsScreen(
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(color = YuberaPrimary)
                 Text("Загружаем подборки…", color = YuberaMuted)
+                Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
             }
             collections.isEmpty() -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Подборок пока нет.", color = YuberaMuted)
@@ -219,7 +220,11 @@ fun CollectionFormScreen(
         }
         error?.let { Text(it, color = YuberaPrimary) }
         if (collectionId != null && response == null) {
-            CircularProgressIndicator(color = YuberaPrimary)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CircularProgressIndicator(color = YuberaPrimary)
+                Text("Загружаем подборку…", color = YuberaMuted)
+                Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
+            }
         } else if (collectionId != null && collection == null) {
             Text("Подборка не найдена или недоступна.", color = YuberaMuted)
             Button(onClick = { scope.launch { viewModel.refreshCommunityProfile() } }) { Text("Повторить") }
@@ -288,6 +293,7 @@ fun ProfileCollectionDetailScreen(
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp) ) {
                 CircularProgressIndicator(color = YuberaPrimary)
                 Text("Загружаем подборку…", color = YuberaMuted)
+                Button(onClick = { viewModel.refreshCommunityProfile() }, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) { Text("Повторить загрузку") }
             }
             collection == null -> Text("Подборка не найдена.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
             titles.isEmpty() -> Text("В подборке пока нет доступных тайтлов.", color = YuberaMuted, modifier = Modifier.padding(18.dp))
