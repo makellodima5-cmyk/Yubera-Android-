@@ -12,12 +12,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -47,11 +52,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.yubera.app.core.catalog.AnimeCatalogItem
+import kotlin.math.ceil
 import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
@@ -185,29 +192,137 @@ private fun AnimeStrip(title:String,items:List<AnimeCatalogItem>,category:String
     }
 }
 
+private const val HOME_CATEGORY_PAGE_SIZE = 50
+
+internal fun homeCategoryPageCount(total: Int): Int =
+    maxOf(1, ceil(total.coerceAtLeast(0) / HOME_CATEGORY_PAGE_SIZE.toDouble()).toInt())
+
+internal fun <T> homeCategoryPage(items: List<T>, page: Int): List<T> {
+    val safePage = page.coerceIn(0, homeCategoryPageCount(items.size) - 1)
+    val from = safePage * HOME_CATEGORY_PAGE_SIZE
+    return items.drop(from).take(HOME_CATEGORY_PAGE_SIZE)
+}
+
 @Composable
-fun HomeCategoryScreen(category:String,onAnimeClick:(String)->Unit,onContinueClick:(String,Int?)->Unit,onBack:()->Unit,viewModel:HomeViewModel=hiltViewModel()) {
+fun HomeCategoryScreen(
+    category: String,
+    onAnimeClick: (String) -> Unit,
+    onContinueClick: (String, Int?) -> Unit,
+    onBack: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsState()
-    val title=when(category) {
-        "continue"->"Продолжить просмотр"; "popular"->"Популярное"; "new"->"Новинки"; "announcements"->"Анонсы"; "ongoing"->"Онгоинги"; else->"Категория"
+    var page by remember(category) { mutableIntStateOf(0) }
+    val title = when (category) {
+        "continue" -> "Продолжить просмотр"
+        "popular" -> "Популярное"
+        "new" -> "Новинки"
+        "announcements" -> "Анонсы"
+        "ongoing" -> "Онгоинги"
+        else -> "Категория"
     }
-    val items=when(category) {
-        "continue"->state.continueWatching.map{it.anime}
-        "popular"->state.popular
-        "new"->state.newReleases
-        "announcements"->state.announcements
-        "ongoing"->state.ongoing
-        else->emptyList()
+    val items = when (category) {
+        "continue" -> state.continueWatching.map { it.anime }
+        "popular" -> state.popular
+        "new" -> state.newReleases
+        "announcements" -> state.announcements
+        "ongoing" -> state.ongoing
+        else -> emptyList()
     }
+    val pageCount = homeCategoryPageCount(items.size)
+    val safePage = page.coerceIn(0, pageCount - 1)
+
+    LaunchedEffect(items.size) {
+        if (page >= homeCategoryPageCount(items.size)) page = homeCategoryPageCount(items.size) - 1
+    }
+
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
-            val categoryBackInteraction=rememberYuberaPressInteractionSource();Text("‹",fontSize=30.sp,color=YuberaPrimary,modifier=Modifier.yuberaPressScale(categoryBackInteraction).clickable(interactionSource=categoryBackInteraction,indication=androidx.compose.foundation.LocalIndication.current,onClick=onBack).padding(end=14.dp))
-            Text(title,color=YuberaOnBackground,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.titleLarge)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val categoryBackInteraction = rememberYuberaPressInteractionSource()
+            Text(
+                "‹",
+                fontSize = 30.sp,
+                color = YuberaPrimary,
+                modifier = Modifier.yuberaPressScale(categoryBackInteraction)
+                    .clickable(
+                        interactionSource = categoryBackInteraction,
+                        indication = androidx.compose.foundation.LocalIndication.current,
+                        onClick = onBack
+                    )
+                    .padding(end = 14.dp)
+            )
+            Text(
+                title,
+                color = YuberaOnBackground,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleLarge
+            )
         }
-        if(items.isEmpty()) Text("Здесь пока нет тайтлов.",color=YuberaMuted,modifier=Modifier.padding(18.dp))
-        else LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            if(category=="continue") items(state.continueWatching,key={it.anime.id}) { row -> HomeProgressCard(row.anime,row.progress){onContinueClick(row.anime.id,row.progress.episodeNumber)} }
-            else items(items,key=AnimeCatalogItem::id) { anime -> if(category=="announcements") HomeAnnouncementTile(anime,onClick={onAnimeClick(anime.id)}) else HomeAnimeTile(anime,onClick={onAnimeClick(anime.id)}) }
+
+        when {
+            items.isEmpty() -> Text(
+                "Здесь пока нет тайтлов.",
+                color = YuberaMuted,
+                modifier = Modifier.padding(18.dp)
+            )
+            category == "continue" -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(state.continueWatching, key = { it.anime.id }) { row ->
+                    HomeProgressCard(row.anime, row.progress) {
+                        onContinueClick(row.anime.id, row.progress.episodeNumber)
+                    }
+                }
+            }
+            else -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(homeCategoryPage(items, safePage), key = AnimeCatalogItem::id) { anime ->
+                        CatalogAnimeTile(
+                            anime = anime,
+                            onClick = { onAnimeClick(anime.id) },
+                            badge = if (category == "announcements") "Анонс" else null
+                        )
+                    }
+                }
+                if (pageCount > 1) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val previousInteraction = rememberYuberaPressInteractionSource()
+                        TextButton(
+                            onClick = { page = (safePage - 1).coerceAtLeast(0) },
+                            enabled = safePage > 0,
+                            modifier = Modifier.yuberaPressScale(previousInteraction),
+                            interactionSource = previousInteraction
+                        ) { Text("‹") }
+                        Text(
+                            "${safePage + 1} / $pageCount",
+                            color = YuberaMuted,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                        val nextInteraction = rememberYuberaPressInteractionSource()
+                        TextButton(
+                            onClick = { page = (safePage + 1).coerceAtMost(pageCount - 1) },
+                            enabled = safePage < pageCount - 1,
+                            modifier = Modifier.yuberaPressScale(nextInteraction),
+                            interactionSource = nextInteraction
+                        ) { Text("›") }
+                    }
+                }
+            }
         }
     }
 }
