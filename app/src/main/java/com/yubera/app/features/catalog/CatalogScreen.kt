@@ -16,6 +16,11 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.drawBehind
@@ -43,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -367,6 +371,84 @@ private fun CatalogFilterToggle(
     }
 }
 
+
+@Composable
+private fun SiteRatingSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit
+) {
+    val safeValue = (value.coerceIn(0f, 10f) * 2f).roundToInt() / 2f
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val trackHeight = with(density) { 8.dp.toPx() }
+    val thumbRadius = with(density) { 8.dp.toPx() }
+    var widthPx by remember { mutableFloatStateOf(1f) }
+
+    fun updateFromPosition(x: Float) {
+        val usable = (widthPx - thumbRadius * 2f).coerceAtLeast(1f)
+        val fraction = ((x - thumbRadius) / usable).coerceIn(0f, 1f)
+        val stepped = (fraction * 20f).roundToInt() / 2f
+        onValueChange(stepped)
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Canvas(
+            Modifier.fillMaxWidth()
+                .height(32.dp)
+                .pointerInput(widthPx) {
+                    detectTapGestures { position -> updateFromPosition(position.x) }
+                }
+                .pointerInput(widthPx) {
+                    detectDragGestures { change, _ ->
+                        updateFromPosition(change.position.x)
+                        change.consume()
+                    }
+                }
+        ) {
+            widthPx = size.width
+            val start = thumbRadius
+            val end = (size.width - thumbRadius).coerceAtLeast(start + 1f)
+            val centerY = size.height / 2f
+            val fraction = safeValue / 10f
+            val thumbX = start + (end - start) * fraction
+
+            drawLine(
+                color = YuberaPrimary.copy(alpha = 0.22f),
+                start = Offset(start, centerY),
+                end = Offset(end, centerY),
+                strokeWidth = trackHeight,
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = YuberaPrimary,
+                start = Offset(start, centerY),
+                end = Offset(thumbX, centerY),
+                strokeWidth = trackHeight,
+                cap = StrokeCap.Round
+            )
+            drawCircle(
+                color = YuberaPrimary.copy(alpha = 0.18f),
+                radius = thumbRadius + with(density) { 2.dp.toPx() },
+                center = Offset(thumbX, centerY)
+            )
+            drawCircle(
+                color = YuberaBackground,
+                radius = thumbRadius,
+                center = Offset(thumbX, centerY)
+            )
+            drawCircle(
+                color = YuberaPrimary,
+                radius = thumbRadius,
+                center = Offset(thumbX, centerY),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = with(density) { 1.5.dp.toPx() })
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("0", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
+            Text("10", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
 @Composable private fun PosterCard(anime:AnimeCatalogItem,onClick:()->Unit){
  val interaction = rememberYuberaPressInteractionSource()
   Column(Modifier.fillMaxWidth().yuberaPressScale(interaction).clickable(interactionSource=interaction,indication=LocalIndication.current,onClick=onClick).padding(bottom=4.dp)){
@@ -434,7 +516,7 @@ private fun FilterPanel(
                 toError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 rangeError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                 Text("Минимальная оценка: " + String.format("%.1f", f.minRating), color = YuberaOnBackground)
-                Slider(f.minRating.toFloat(), { onDraft(f.copy(minRating = it.toDouble())) }, valueRange = 0f..10f, steps = 19)
+                SiteRatingSlider(value = f.minRating.toFloat(), onValueChange = { onDraft(f.copy(minRating = it.toDouble())) })
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
