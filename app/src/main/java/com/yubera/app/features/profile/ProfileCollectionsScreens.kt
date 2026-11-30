@@ -14,6 +14,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,6 +54,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -140,25 +145,41 @@ fun ProfileCollectionsScreen(
                     var menuOpen by remember(collection.id) { mutableStateOf(false) }
                     Card(
                         onClick = { onCollectionClick(collection.id) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(190.dp),
                         colors = CardDefaults.cardColors(containerColor = YuberaSurface),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Column {
-                            Box {
-                                ProfileCollectionPoster(cover, collection.title, Modifier.fillMaxWidth().height(132.dp))
-                                IconButton(onClick = { menuOpen = true }, modifier = Modifier.align(Alignment.TopEnd).size(36.dp)) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "Действия с подборкой", tint = YuberaOnBackground)
+                        Box(Modifier.fillMaxSize()) {
+                            ProfileCollectionPoster(cover, collection.title, Modifier.fillMaxSize())
+                            Box(
+                                Modifier.fillMaxSize().background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(Color.Transparent, YuberaSurface.copy(alpha = 0.38f), YuberaSurface.copy(alpha = 0.96f)),
+                                        startY = 0f,
+                                        endY = 720f
+                                    )
+                                )
+                            )
+                            Column(
+                                Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(collection.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(if (collection.is_public == 1) Icons.Default.Public else Icons.Default.Lock, contentDescription = null, tint = YuberaMuted, modifier = Modifier.size(14.dp))
+                                    Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                 }
-                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                    DropdownMenuItem(text = { Text("Редактировать") }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menuOpen = false; onEditCollection(collection.id) })
-                                    DropdownMenuItem(text = { Text("Удалить") }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menuOpen = false; deleteTarget = collection })
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(15.dp))
+                                    Text(collection.like_count.toString(), color = YuberaOnBackground, style = MaterialTheme.typography.labelSmall)
                                 }
                             }
-                            Column(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(collection.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                                Text("♥ ${collection.like_count}", color = YuberaPrimary, style = MaterialTheme.typography.labelSmall)
+                            IconButton(onClick = { menuOpen = true }, modifier = Modifier.align(Alignment.TopEnd).size(40.dp)) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "Действия с подборкой", tint = YuberaOnBackground)
+                            }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(text = { Text("Редактировать") }, leadingIcon = { Icon(Icons.Default.Edit, null) }, onClick = { menuOpen = false; onEditCollection(collection.id) })
+                                DropdownMenuItem(text = { Text("Удалить") }, leadingIcon = { Icon(Icons.Default.Delete, null) }, onClick = { menuOpen = false; deleteTarget = collection })
                             }
                         }
                     }
