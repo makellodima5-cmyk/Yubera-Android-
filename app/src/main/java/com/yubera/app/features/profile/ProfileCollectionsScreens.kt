@@ -49,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -255,7 +256,7 @@ fun CollectionFormScreen(
         ) { Text(if (saving) "Сохраняем…" else if (collectionId == null) "Создать подборку" else "Сохранить") }
         TextButton(onClick = attemptExit, modifier = Modifier.fillMaxWidth()) { Text("Отмена") }
     }
-}
+
 
 @Composable
 fun ProfileCollectionDetailScreen(
