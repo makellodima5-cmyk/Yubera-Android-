@@ -1,6 +1,7 @@
 package com.yubera.app.features.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -27,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,9 +114,15 @@ fun ProfileCollectionsScreen(
             TextButton(onBack, modifier = Modifier.yuberaPressScale(backInteraction), interactionSource = backInteraction) { Text("‹ Профиль") }
             Text("Все подборки", color = YuberaOnBackground, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         }
-        Button(onClick = onCreateCollection, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Text("Создать подборку", modifier = Modifier.padding(start = 6.dp))
+        OutlinedButton(
+            onClick = onCreateCollection,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(52.dp),
+            border = BorderStroke(1.5.dp, YuberaPrimary),
+            shape = RoundedCornerShape(36.dp),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = YuberaSurface, contentColor = YuberaOnBackground)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(24.dp))
+            Text("Создать подборку", modifier = Modifier.padding(start = 8.dp), fontWeight = FontWeight.SemiBold)
         }
         actionError?.let { Text(it, color = YuberaMuted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
         val collections = response?.collections.orEmpty()
