@@ -117,3 +117,6 @@ The daily public-cover selection is now derived from sorted collection membershi
 
 
 **Poster-selection stability remediation:** the editorial-collections resolver now preserves every still-valid stored poster ID and fills only missing slots when the catalog grows or becomes more complete. It no longer replaces all previously pinned posters merely because the candidate count changed. This is code-level behavior; persistence/runtime proof remains for final tests.
+
+
+**Public-profile cover synchronization:** the public profile now uses the same persisted daily UTC cover-selection helper as the owner profile and All Collections grid, ensuring a collection ID/membership selects the same daily title across Android screens. Screenshot/runtime proof remains pending.
