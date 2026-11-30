@@ -256,8 +256,8 @@ private fun RandomAnimeDetails(anime: AnimeCatalogItem) {
             model = anime.posterUrl,
             contentDescription = anime.title,
             modifier = Modifier
-                .width(112.dp)
-                .height(168.dp)
+                .width(164.dp)
+                .height(250.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .border(1.dp, YuberaPrimary, RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Fit
