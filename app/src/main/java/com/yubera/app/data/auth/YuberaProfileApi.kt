@@ -10,6 +10,9 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import retrofit2.HttpException
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -81,6 +84,24 @@ object JsonBooleanIntSerializer : KSerializer<Boolean> {
     }
 
     override fun serialize(encoder: Encoder, value: Boolean) = encoder.encodeBoolean(value)
+}
+
+internal fun safeYuberaHttpError(exception: HttpException): String {
+    val code = runCatching {
+        val raw = exception.response()?.errorBody()?.string().orEmpty()
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val payload = json.parseToJsonElement(raw) as? JsonObject
+        payload?.get("error")?.jsonPrimitive?.content
+    }.getOrNull()
+    val safeCode = code?.takeIf { it.matches(Regex("[a-z0-9_]{1,64}")) }
+    val suffix = safeCode?.let { " (" + it + ")" }.orEmpty()
+    return when (exception.code()) {
+        400 -> "Сервер отклонил изменения профиля" + suffix + "."
+        401 -> "Сессия истекла. Войдите заново."
+        403 -> "Недостаточно прав для этого изменения" + suffix + "."
+        413 -> "Изображение слишком большое" + suffix + "."
+        else -> "Не удалось сохранить профиль (HTTP " + exception.code() + ")" + suffix + "."
+    }
 }
 
 @Serializable
