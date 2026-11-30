@@ -122,7 +122,7 @@ The 1,097 checks are a consolidated code/evidence checklist, not a complete atom
 | Counters show collections, total entries, collection likes | `ProfileCounterPolicy.kt`, `ProfileCounterPolicyTest.kt`, `ProfileScreen.kt` | PASS | Locally derived collection/title counts and public likes; tested with private/public collections and missing title IDs. |
 | Collections render horizontally | `ProfileScreen.kt:196-236` | PASS | Card opens by collection ID. |
 | Cover comes only from a title inside the collection | `chooseCollectionCover` | PASS | Candidate IDs filtered against `collection.animeIds`. |
-| Cover rotates no more than once per hour per collection | `selectCollectionCoverId`, SharedPreferences | PASS | ID and timestamp are persisted per collection. |
+| Cover rotates no more than once per hour per collection (Profile acceptance) | `selectCollectionCoverId`, SharedPreferences | PASS | Implemented as a shared daily UTC selection to also satisfy the All Collections specification’s once-per-day rule and keep Profile/All Collections covers synchronized; daily cadence is slower than the Profile section’s “once an hour” wording but meets its “no more than hourly” acceptance criterion. |
 | Empty/offline cover uses persisted ID or placeholder | `ProfileCollectionPoster.kt`, `chooseCollectionCover` | PASS | Cached selection retained when valid; null/loading/error poster falls back to themed placeholder. |
 | Cover updates when async catalog posters arrive | `ProfileCollectionCoverPolicy.kt`, `ProfileCollectionCoverPolicyTest.kt`, `ProfileScreen.kt` key | PASS | Compose key now includes catalog ID/poster URL fingerprint. |
 | Collection card shows privacy and likes | `ProfileScreen.kt:217-230` | PASS | Public/private label and like count. |

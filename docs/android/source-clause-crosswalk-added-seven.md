@@ -106,3 +106,8 @@ Source: `YUBERA_Friends_Screen_TZ.txt`, 183 lines.
 - No Cloudflare D1 migrations or schema changes were made.
 - The uploaded source archive contains 21 unique TXT specifications (14 exact duplicates from `Архив 2.zip` plus 7 additional documents), not 27. If a separate 27-document source set exists, it was not present in the two uploaded archives.
 - A PASS here means source/code contract evidence, not final physical-device or visual acceptance.
+
+
+## Shared personal-collection cover cadence reconciliation (specifications 1 and 18)
+
+The Profile specification asks for a locally selected cover that rotates hourly (and its acceptance criteria constrain it to **no more often than hourly**). The All Personal Collections specification requires a **daily** stable selection shared across the profile preview and full grid, including the same title across users for public collections. To avoid the same collection displaying different covers on two Android screens or different devices during the day, the implementation now uses a deterministic **UTC-day** selection keyed by collection ID and membership. It changes daily, is stable throughout that UTC day, and satisfies the Profile acceptance frequency ceiling; it does not satisfy the stricter descriptive “once an hour” sentence. This is a documented reconciliation of conflicting cadence requirements, not an unqualified claim that both literal cadences are identical.
