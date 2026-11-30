@@ -113,6 +113,7 @@ fun ProfileCollectionsScreen(
         }
         actionError?.let { Text(it, color = YuberaMuted, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
         val collections = response?.collections.orEmpty()
+        val coverIds = rememberCollectionCoverIds(collections, catalog, coverHour)
         when {
             response == null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (loadError == null) CircularProgressIndicator(color = YuberaPrimary)
@@ -134,9 +135,7 @@ fun ProfileCollectionsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 gridItems(collections, key = YuberaCollectionSummary::id) { collection ->
-                    val coverId = remember(collection.id, collection.animeIds, collectionCoverCatalogKey(catalog), coverHour) {
-                        chooseCollectionCover(collection.id, collection.animeIds, catalog, System.currentTimeMillis())
-                    }
+                    val coverId = coverIds[collection.id]
                     val cover = catalog.firstOrNull { it.id == coverId }?.posterUrl
                     var menuOpen by remember(collection.id) { mutableStateOf(false) }
                     Card(
