@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -213,23 +214,43 @@ fun AnimeDetailScreen(
                 TitleHero(anime)
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    maxItemsInEachRow = if (LocalConfiguration.current.screenWidthDp < 360) 1 else 2,
+                    maxItemsInEachRow = if (LocalConfiguration.current.screenWidthDp < 360) 1 else 3,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     val favoriteInteraction = rememberYuberaPressInteractionSource()
-                    OutlinedButton(onClick = { viewModel.toggleFavorite(!state.isFavorite) }, modifier = Modifier.weight(1f).yuberaPressScale(favoriteInteraction), interactionSource = favoriteInteraction) {
-                        Text(if (state.isFavorite) "♥ В избранном" else "♡ В избранное", maxLines = 1)
+                    OutlinedButton(
+                        onClick = { viewModel.toggleFavorite(!state.isFavorite) },
+                        modifier = Modifier.weight(1f).yuberaPressScale(favoriteInteraction),
+                        interactionSource = favoriteInteraction,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)
+                    ) {
+                        Text(if (state.isFavorite) "♥ Избранное" else "♡ В избранное", maxLines = 1)
                     }
                     val watchLaterInteraction = rememberYuberaPressInteractionSource()
-                    OutlinedButton(onClick = { viewModel.toggleWatchLater(!state.isInWatchLater) }, modifier = Modifier.weight(1f).yuberaPressScale(watchLaterInteraction), interactionSource = watchLaterInteraction) {
-                        Text(if (state.isInWatchLater) "✓ В моём списке" else "+ Смотреть позже", maxLines = 1)
+                    OutlinedButton(
+                        onClick = { viewModel.toggleWatchLater(!state.isInWatchLater) },
+                        modifier = Modifier.weight(1f).yuberaPressScale(watchLaterInteraction),
+                        interactionSource = watchLaterInteraction,
+                        shape = RoundedCornerShape(14.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)
+                    ) {
+                        Text(if (state.isInWatchLater) "✓ В списке" else "+ Позже", maxLines = 1)
                     }
-                }
-                if (anime.status.contains("ongoing", true) || anime.status.contains("онгоинг", true) || anime.nextEpisodeAt != null) {
-                    val subscribeInteraction = rememberYuberaPressInteractionSource()
-                    Button(onClick = { selectedVoiceId = state.subscribedVoiceId; viewModel.loadSubscriptionSources(); showSubscribeDialog = true }, modifier = Modifier.fillMaxWidth().yuberaPressScale(subscribeInteraction), interactionSource = subscribeInteraction) {
-                        Text(if (state.isSubscribed) "Подписка включена" else "Подписаться на серии")
+                    if (anime.status.contains("ongoing", true) || anime.status.contains("онгоинг", true) || anime.nextEpisodeAt != null) {
+                        val subscribeInteraction = rememberYuberaPressInteractionSource()
+                        Button(
+                            onClick = { selectedVoiceId = state.subscribedVoiceId; viewModel.loadSubscriptionSources(); showSubscribeDialog = true },
+                            modifier = Modifier.weight(1f).yuberaPressScale(subscribeInteraction),
+                            interactionSource = subscribeInteraction,
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 12.dp)
+                        ) {
+                            Icon(Icons.Default.Notifications, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(if (state.isSubscribed) "Подписка" else "Подписаться", maxLines = 1)
+                        }
                     }
                 }
                 RatingSection(anime.rating, state.social.rating, state.social.ratingLoading, state.social.ratingSaving, state.social.ratingError, viewModel::saveRating)
@@ -591,14 +612,44 @@ private fun SectionTitle(title: String) {
 @Composable
 private fun RelatedAnimeCard(anime: AnimeCatalogItem, onClick: () -> Unit) {
     val interaction = rememberYuberaPressInteractionSource()
-    Card(onClick = onClick, colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(14.dp), modifier = Modifier.width(146.dp).yuberaPressScale(interaction), interactionSource = interaction) {
-        Box {
-            AsyncImage(model = anime.posterUrl, contentDescription = anime.title, modifier = Modifier.fillMaxWidth().height(206.dp), contentScale = ContentScale.Crop)
-            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(YuberaBackground.copy(alpha = 0.92f)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                anime.rating?.let { Text("★ %.1f".format(it), color = YuberaPrimary, style = MaterialTheme.typography.labelSmall) }
-                anime.ageRating?.takeIf(String::isNotBlank)?.let { Text(it, color = YuberaMuted, style = MaterialTheme.typography.labelSmall) }
-                Text(anime.title, color = YuberaOnBackground, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = YuberaSurface),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.width(146.dp).yuberaPressScale(interaction),
+        interactionSource = interaction
+    ) {
+        Box(Modifier.fillMaxWidth().height(206.dp).clip(RoundedCornerShape(12.dp))) {
+            AsyncImage(
+                model = anime.posterUrl,
+                contentDescription = anime.title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, YuberaScrim))))
+            anime.rating?.let {
+                Surface(
+                    color = YuberaOverlayStrong,
+                    shape = RoundedCornerShape(6.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
+                ) { Text("★ %.1f".format(it), color = YuberaGold, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) }
             }
+            anime.ageRating?.takeIf(String::isNotBlank)?.let {
+                Surface(
+                    color = YuberaOverlayStrong,
+                    shape = RoundedCornerShape(6.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+                ) { Text(it, color = YuberaOnAccent, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) }
+            }
+            Text(
+                anime.title,
+                color = YuberaOnAccent,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(8.dp)
+            )
         }
     }
 }
@@ -646,6 +697,7 @@ private fun CommentsSection(
             value = draft,
             onValueChange = onDraftChange,
             modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
             placeholder = { Text("Написать комментарий…") },
             supportingText = { Text(if (hasSession) "${draft.length}/1000" else "Войдите через Telegram, чтобы отправить комментарий.") },
             maxLines = 4,
