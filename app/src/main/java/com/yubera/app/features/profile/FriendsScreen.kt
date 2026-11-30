@@ -117,7 +117,7 @@ fun FriendsScreen(
         }
     }
 
-    LaunchedEffect(viewModel) {
+    suspend fun refreshCounts() {
         try {
             followingCount = viewModel.loadPeoplePage(page = 0, direction = null).total
             followerCount = viewModel.loadPeoplePage(page = 0, direction = "followers").total
@@ -125,6 +125,8 @@ fun FriendsScreen(
             // Counts remain unavailable; the selected list still exposes its own total and retry state.
         }
     }
+
+    LaunchedEffect(viewModel) { refreshCounts() }
 
     LaunchedEffect(tab, searchMode) {
         if (!searchMode || query.isBlank()) fetchFirstPage("")
@@ -168,6 +170,7 @@ fun FriendsScreen(
             val isFollowing = person.is_following || tab == FriendsTab.FOLLOWING && query.isBlank()
             viewModel.followPerson(person.id, !isFollowing)
             fetchFirstPage(query.trim())
+            refreshCounts()
             viewModel.refreshCommunityProfile()
         } catch (cause: Exception) {
             error = cause.message ?: "Не удалось обновить подписку."
