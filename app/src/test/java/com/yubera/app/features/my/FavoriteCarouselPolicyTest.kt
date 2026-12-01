@@ -51,13 +51,13 @@ class FavoriteCarouselPolicyTest {
         assertEquals(16f, near.rotation, 0.0001f)
         assertEquals(1.6f, near.blur, 0.0001f)
         assertEquals(0.78f, near.alpha, 0.0001f)
-        assertEquals(108f, near.translationXdp, 0.0001f)
+        assertEquals(-108f, near.translationXdp, 0.0001f)
 
         assertEquals(0.72f, far.scale, 0.0001f)
         assertEquals(32f, far.rotation, 0.0001f)
         assertEquals(3.2f, far.blur, 0.0001f)
         assertEquals(0.56f, far.alpha, 0.0001f)
-        assertEquals(216f, far.translationXdp, 0.0001f)
+        assertEquals(-216f, far.translationXdp, 0.0001f)
     }
 
     @Test
