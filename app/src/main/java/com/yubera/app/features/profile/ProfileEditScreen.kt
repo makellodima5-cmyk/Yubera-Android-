@@ -67,11 +67,9 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
     val profile = state.profile
     val context = androidx.compose.ui.platform.LocalContext.current
     var confirmDiscard by remember { mutableStateOf(false) }
-    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent() // system Photo Picker, no broad media permission) { uri ->
-        if (uri != null) {
-            
-            viewModel.setAvatarUri(uri.toString())
-        }
+    // Uses the system Photo Picker; no broad media permission is needed.
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) viewModel.setAvatarUri(uri.toString())
     }
     val original = state.profile?.let { it.bio == state.bio && it.visibility == state.visibility && it.avatarFrame == state.selectedFrame && state.selectedAvatarUri == null } ?: true
     fun leave() { if (original) onBack() else confirmDiscard = true }
