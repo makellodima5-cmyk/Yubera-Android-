@@ -3,9 +3,7 @@ package com.yubera.app
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToLog
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -24,7 +22,6 @@ class MainActivityStartupRuntimeTest {
                 }.getOrDefault(false)
             }
         }.isSuccess
-        if (!welcomeReached) composeRule.onRoot().printToLog("YUBERA_STARTUP_FAILURE")
         assertTrue("MainActivity did not reach welcome/registration within 30 seconds.", welcomeReached)
 
         composeRule.onNodeWithText("Регистрация").performClick()
