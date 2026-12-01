@@ -137,7 +137,7 @@ fun NewsDetailScreen(
                         WebView(context).apply {
                             settings.apply {
                                 javaScriptEnabled = true
-                                domStorageEnabled = false
+                                domStorageEnabled = true
                                 allowFileAccess = false
                                 allowContentAccess = false
                                 javaScriptCanOpenWindowsAutomatically = false
@@ -146,7 +146,7 @@ fun NewsDetailScreen(
                                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
                             }
-                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                             webViewClient = object : WebViewClient() {
                                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
                                     !isAllowedYoutubeEmbed(request.url.toString())
@@ -157,7 +157,7 @@ fun NewsDetailScreen(
                                     return !isAllowedYoutubeEmbed(target.toString())
                                 }
                             }
-                            loadUrl("https://www.youtube-nocookie.com/embed/$videoId?playsinline=1&rel=0")
+                            loadDataWithBaseURL("https://www.youtube.com/", """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#000"><iframe width="100%" height="220" src="https://www.youtube.com/embed/$videoId?playsinline=1&rel=0&origin=https%3A%2F%2Fwww.youtube.com" title="YouTube video" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></body></html>""", "text/html", "UTF-8", null)
                         }
                     }
                     DisposableEffect(player) {
