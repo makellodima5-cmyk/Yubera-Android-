@@ -7,6 +7,7 @@ import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import android.view.View
 import android.view.WindowManager
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -232,6 +233,8 @@ internal fun KodikEmbedWebView(
                     settings.loadsImagesAutomatically = true
                     settings.cacheMode = WebSettings.LOAD_DEFAULT
                     settings.userAgentString = WebSettings.getDefaultUserAgent(viewContext)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    CookieManager.getInstance().setAcceptCookie(true)
                     webChromeClient = chromeClient
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
