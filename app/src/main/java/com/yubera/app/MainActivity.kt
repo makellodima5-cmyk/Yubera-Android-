@@ -2,6 +2,11 @@ package com.yubera.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Build
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.activity.ComponentActivity
@@ -21,6 +26,9 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    // Notification permission is requested once at first launch on Android 13+.
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     private val startupViewModel: StartupViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
     private var pendingAnimeRoute by mutableStateOf<PendingAnimeRoute?>(null)
@@ -43,6 +51,13 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            val prefs = getSharedPreferences("yubera_permissions", MODE_PRIVATE)
+            if (!prefs.getBoolean("notifications_requested", false)) {
+                prefs.edit().putBoolean("notifications_requested", true).apply()
+                window.decorView.post { notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
             }
         }
     }

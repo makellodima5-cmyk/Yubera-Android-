@@ -67,11 +67,9 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
     val profile = state.profile
     val context = androidx.compose.ui.platform.LocalContext.current
     var confirmDiscard by remember { mutableStateOf(false) }
-    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            viewModel.setAvatarUri(uri.toString())
-        }
+    // Uses the system Photo Picker; no broad media permission is needed.
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) viewModel.setAvatarUri(uri.toString())
     }
     val original = state.profile?.let { it.bio == state.bio && it.visibility == state.visibility && it.avatarFrame == state.selectedFrame && state.selectedAvatarUri == null } ?: true
     fun leave() { if (original) onBack() else confirmDiscard = true }
@@ -116,7 +114,7 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
                             profile.username?.let { Text("@$it", color = YuberaMuted, style = MaterialTheme.typography.bodySmall) }
                             Text("Аватар", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
                             val uploadInteraction = rememberYuberaPressInteractionSource()
-                            OutlinedButton(onClick = { avatarPicker.launch(arrayOf("image/*")) }, modifier = Modifier.yuberaPressScale(uploadInteraction), interactionSource = uploadInteraction) { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text("Загрузить") }
+                            OutlinedButton(onClick = { avatarPicker.launch("image/*") }, modifier = Modifier.yuberaPressScale(uploadInteraction), interactionSource = uploadInteraction) { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text("Загрузить") }
                         }
                     }
                     Text("Максимальный размер файла — 2 МБ.", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
