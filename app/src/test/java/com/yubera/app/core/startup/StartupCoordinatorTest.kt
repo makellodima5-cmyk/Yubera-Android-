@@ -31,7 +31,23 @@ class StartupCoordinatorTest {
     }
 
     @Test
-    fun initializeFallsBackToSignInWhenSessionRestoreTimesOut() = runTest {\n        val sessionProvider = SlowSessionStateProvider()\n        val coordinator = StartupCoordinator(sessionProvider)\n\n        val destination = coordinator.initialize()\n\n        assertEquals(StartupDestination.SignIn, destination)\n    }\n\n    private class SlowSessionStateProvider : SessionStateProvider {\n        override suspend fun hasRestorableSession(): Boolean {\n            delay(StartupCoordinator.SESSION_RESTORE_TIMEOUT_MS + 1_000L)\n            return true\n        }\n    }\n\n    private class FakeSessionStateProvider(
+    fun initializeFallsBackToSignInWhenSessionRestoreTimesOut() = runTest {
+        val sessionProvider = SlowSessionStateProvider()
+        val coordinator = StartupCoordinator(sessionProvider)
+
+        val destination = coordinator.initialize()
+
+        assertEquals(StartupDestination.SignIn, destination)
+    }
+
+    private class SlowSessionStateProvider : SessionStateProvider {
+        override suspend fun hasRestorableSession(): Boolean {
+            delay(StartupCoordinator.SESSION_RESTORE_TIMEOUT_MS + 1_000L)
+            return true
+        }
+    }
+
+    private class FakeSessionStateProvider(
         private val hasSession: Boolean
     ) : SessionStateProvider {
         var readCount: Int = 0
