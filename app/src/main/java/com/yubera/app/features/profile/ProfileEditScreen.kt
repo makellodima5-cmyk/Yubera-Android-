@@ -114,7 +114,7 @@ fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewMode
                             profile.username?.let { Text("@$it", color = YuberaMuted, style = MaterialTheme.typography.bodySmall) }
                             Text("Аватар", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
                             val uploadInteraction = rememberYuberaPressInteractionSource()
-                            OutlinedButton(onClick = { avatarPicker.launch(arrayOf("image/*")) }, modifier = Modifier.yuberaPressScale(uploadInteraction), interactionSource = uploadInteraction) { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text("Загрузить") }
+                            OutlinedButton(onClick = { avatarPicker.launch("image/*") }, modifier = Modifier.yuberaPressScale(uploadInteraction), interactionSource = uploadInteraction) { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text("Загрузить") }
                         }
                     }
                     Text("Максимальный размер файла — 2 МБ.", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
