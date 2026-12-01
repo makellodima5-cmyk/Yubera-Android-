@@ -173,7 +173,7 @@ fun RandomAnimeScreen(
         Card(
             Modifier.fillMaxWidth().alpha(cardAlpha),
             shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, YuberaMuted.copy(alpha = 0.5f)),
+            
             colors = CardDefaults.cardColors(containerColor = YuberaSurface)
         ) {
             when {
@@ -259,7 +259,7 @@ private fun RandomAnimeDetails(anime: AnimeCatalogItem) {
                 .width(164.dp)
                 .height(250.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, YuberaPrimary, RoundedCornerShape(12.dp)),
+                .clip(RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Fit
         )
         Column(
