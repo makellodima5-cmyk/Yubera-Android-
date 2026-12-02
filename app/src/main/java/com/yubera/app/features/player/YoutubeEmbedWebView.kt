@@ -1,7 +1,6 @@
 package com.yubera.app.features.player
 
 import android.annotation.SuppressLint
-import android.graphics.Color
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -13,11 +12,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yubera.app.core.player.YoutubeEmbedPolicy
 import com.yubera.app.core.ui.theme.YuberaMuted
+import com.yubera.app.core.ui.theme.YuberaBackground
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -26,6 +27,7 @@ internal fun YoutubeEmbedWebView(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val backgroundColor = YuberaBackground.toArgb()
     val applicationId = context.packageName
     val baseUrl = remember(applicationId) { YoutubeEmbedPolicy.appReferrerBaseUrl(applicationId) }
     val document = remember(videoId, applicationId) {
@@ -72,7 +74,7 @@ internal fun YoutubeEmbedWebView(
                     override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
                         !YoutubeEmbedPolicy.isAllowedNavigationUrl(url.orEmpty())
                 }
-                setBackgroundColor(Color.BLACK)
+                setBackgroundColor(backgroundColor)
                 tag = playerKey
                 loadDataWithBaseURL(baseUrl, document, "text/html", "UTF-8", null)
             }
