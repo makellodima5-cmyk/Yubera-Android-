@@ -57,21 +57,45 @@ class PushRegistrationManager @Inject constructor(
     }
 
     suspend fun unregisterCurrentDevice() {
+        clearLocalRegistration()
         val app = firebaseApp() ?: return
-        val accessToken = tokenStore.getAccessToken() ?: return
-        val accountId = tokenStore.getAccountId()?.takeIf(String::isNotBlank) ?: return
-        if (activeAccountStore.currentAccountId() != accountId) return
-        val token = FirebaseMessaging.getInstance(app).token.awaitTask()
-        if (token.isNotBlank()) {
-            api.unregister("Bearer $accessToken", PushDeviceRequest(token))
+        try {
+            val accessToken = tokenStore.getAccessToken()
+            val accountId = tokenStore.getAccountId()?.takeIf(String::isNotBlank)
+            if (accessToken != null && accountId != null && activeAccountStore.currentAccountId() == accountId) {
+                val token = FirebaseMessaging.getInstance(app).token.awaitTask()
+                if (token.isNotBlank()) api.unregister("Bearer $accessToken", PushDeviceRequest(token))
+            }
+        } finally {
+            // If the API is temporarily unavailable, invalidate this token locally.
+            // Any late push is also suppressed by isRegisteredForCurrentAccount().
+            runCatching { FirebaseMessaging.getInstance(app).deleteToken().awaitTask() }
         }
+    }
+
+    fun isRegisteredForCurrentAccount(): Boolean {
+        val accountId = activeAccountStore.currentAccountId()?.takeIf(String::isNotBlank) ?: return false
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_REGISTERED_ACCOUNT_ID, null) == accountId
     }
 
     private suspend fun registerToken(token: String) {
         val accessToken = tokenStore.getAccessToken() ?: return
         val accountId = tokenStore.getAccountId()?.takeIf(String::isNotBlank) ?: return
         if (activeAccountStore.currentAccountId() != accountId) return
+        val preferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (preferences.getString(KEY_REGISTERED_ACCOUNT_ID, null) != accountId) {
+            preferences.edit().remove(KEY_REGISTERED_ACCOUNT_ID).apply()
+        }
         api.register("Bearer $accessToken", PushDeviceRequest(token))
+        preferences.edit().putString(KEY_REGISTERED_ACCOUNT_ID, accountId).apply()
+    }
+
+    private fun clearLocalRegistration() {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_REGISTERED_ACCOUNT_ID)
+            .apply()
     }
 
     private fun firebaseApp(): FirebaseApp? =
@@ -92,6 +116,8 @@ class PushRegistrationManager @Inject constructor(
 
     private companion object {
         const val TAG = "YuberaPush"
+        const val PREFS_NAME = "yubera_push_registration"
+        const val KEY_REGISTERED_ACCOUNT_ID = "registered_account_id"
         const val MAX_REGISTER_ATTEMPTS = 3
         const val RETRY_DELAY_MILLIS = 2_000L
     }
