@@ -42,13 +42,20 @@ class MainActivity : ComponentActivity() {
             val settings by settingsViewModel.settings.collectAsState()
             YuberaTheme(themeMode=settings.themeMode) {
                 val state by startupViewModel.uiState.collectAsState()
+                var accountWarmupCompleted by remember { mutableStateOf(false) }
                 LaunchedEffect(state) {
-                    if (state is StartupUiState.Ready && (state as StartupUiState.Ready).destination == StartupDestination.Home) {
-                        settingsViewModel.refreshAccountProfile()
+                    when (val current = state) {
+                        is StartupUiState.Ready -> {
+                            if (current.destination == StartupDestination.Home) {
+                                settingsViewModel.awaitAccountProfileWarmup()
+                            }
+                            accountWarmupCompleted = true
+                        }
+                        StartupUiState.Initializing, is StartupUiState.Failed -> accountWarmupCompleted = false
                     }
                 }
                 var splashFinished by remember { mutableStateOf(startupViewModel.isSplashCompleted()) }
-                Crossfade(targetState=splashFinished && state is StartupUiState.Ready,animationSpec=tween(240),label="startupToApp") { showApp ->
+                Crossfade(targetState=splashFinished && accountWarmupCompleted && state is StartupUiState.Ready,animationSpec=tween(240),label="startupToApp") { showApp ->
                     if(!showApp) StartupScreen(state,startupViewModel::retry,3_000L) { startupViewModel.markSplashCompleted(); splashFinished=true }
                     else when(val ready=state) {
                         StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry,3_000L) { splashFinished=false }
