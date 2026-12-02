@@ -14,6 +14,7 @@ class KodikPlaybackTelemetryTest {
         assertEquals(42_000L, snapshot?.positionMillis)
         assertEquals(120_000L, snapshot?.durationMillis)
         assertFalse(snapshot?.ended ?: true)
+        assertFalse(snapshot?.started ?: true)
     }
 
     @Test
@@ -23,6 +24,7 @@ class KodikPlaybackTelemetryTest {
         assertEquals(120_000L, snapshot?.positionMillis)
         assertEquals(120_000L, snapshot?.durationMillis)
         assertTrue(snapshot?.ended ?: false)
+        assertTrue(snapshot?.started ?: false)
     }
 
     @Test
@@ -45,6 +47,13 @@ class KodikPlaybackTelemetryTest {
         val snapshot = parseKodikPlaybackSnapshot("{\"time\":50,\"duration\":100,\"ended\":false,\"forceSave\":true}")
         assertEquals(50_000L, snapshot?.positionMillis)
         assertTrue(snapshot?.forceSave ?: false)
+        assertFalse(snapshot?.started ?: true)
+    }
+
+    @Test
+    fun preservesPlaybackStartedSignalFromKodik() {
+        val snapshot = parseKodikPlaybackSnapshot("{\"time\":2,\"duration\":100,\"ended\":false,\"started\":true}")
+        assertTrue(snapshot?.started ?: false)
     }
 
     @Test
