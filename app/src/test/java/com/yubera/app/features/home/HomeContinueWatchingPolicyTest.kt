@@ -20,6 +20,16 @@ class HomeContinueWatchingPolicyTest {
     }
 
     @Test
+    fun excludesTitlesThatWereOnlyOpenedWithoutPlayback() {
+        assertFalse(isContinueWatchingEligible(anime(12, "Вышел"), progress(1, 0)))
+    }
+
+    @Test
+    fun includesTitlesAfterMeaningfulPlaybackHasStarted() {
+        assertTrue(isContinueWatchingEligible(anime(12, "Вышел"), progress(1, 0, 30_000, 100_000)))
+    }
+
+    @Test
     fun excludesTitlesWithAlmostFinishedCurrentEpisode() {
         assertFalse(isContinueWatchingEligible(anime(12, "Вышел"), progress(5, 4, 91_000, 100_000)))
     }
