@@ -238,13 +238,16 @@ internal fun KodikEmbedWebView(
                     webChromeClient = chromeClient
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                            val target = request?.url?.toString() ?: return true
-                            return !KodikLinkPolicy.isTrustedHttpsUrl(target)
+                            val navigation = request ?: return true
+                            val target = navigation.url?.toString() ?: return true
+                            // Kodik is the only permitted top-level destination. Its nested player
+                            // frames may use separate HTTPS streaming/CDN hosts.
+                            return !KodikLinkPolicy.isAllowedNavigation(target, navigation.isForMainFrame)
                         }
 
                         @Deprecated("Deprecated in Java")
                         override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
-                            !KodikLinkPolicy.isTrustedHttpsUrl(url.orEmpty())
+                            !KodikLinkPolicy.isSafeEmbeddedFrameUrl(url.orEmpty())
 
                         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                             loading = true

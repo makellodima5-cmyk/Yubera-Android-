@@ -2,12 +2,6 @@ package com.yubera.app.features.news
 
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
-import android.webkit.CookieManager
-import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,7 +14,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.yubera.app.core.ui.theme.*
@@ -32,6 +25,8 @@ import com.yubera.app.data.news.newsYoutubeVideoId
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import com.yubera.app.data.news.isSafeNewsLink
+import com.yubera.app.core.player.YoutubeEmbedPolicy
+import com.yubera.app.features.player.YoutubeEmbedWebView
 import java.net.URI
 
 @Composable
@@ -133,41 +128,10 @@ fun NewsDetailScreen(
                             }
                         }
                     }
-                    val player = remember(videoId) {
-                        WebView(context).apply {
-                            settings.apply {
-                                javaScriptEnabled = true
-                                domStorageEnabled = true
-                                allowFileAccess = false
-                                allowContentAccess = false
-                                javaScriptCanOpenWindowsAutomatically = false
-                                setSupportMultipleWindows(false)
-                                mediaPlaybackRequiresUserGesture = true
-                                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
-                            }
-                            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                            webViewClient = object : WebViewClient() {
-                                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
-                                    !isAllowedYoutubeEmbed(request.url.toString())
-
-                                @Suppress("DEPRECATION")
-                                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                                    val target = url?.let { runCatching { Uri.parse(it) }.getOrNull() } ?: return true
-                                    return !isAllowedYoutubeEmbed(target.toString())
-                                }
-                            }
-                            loadDataWithBaseURL("https://www.youtube.com/", """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#000"><iframe width="100%" height="220" src="https://www.youtube.com/embed/$videoId?playsinline=1&rel=0&origin=https%3A%2F%2Fwww.youtube.com" title="YouTube video" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></body></html>""", "text/html", "UTF-8", null)
-                        }
-                    }
-                    DisposableEffect(player) {
-                        onDispose {
-                            player.stopLoading()
-                            player.loadUrl("about:blank")
-                            player.destroy()
-                        }
-                    }
-                    AndroidView(factory = { player }, modifier = Modifier.fillMaxWidth().height(220.dp))
+                    YoutubeEmbedWebView(
+                        videoId = videoId,
+                        modifier = Modifier.fillMaxWidth().height(220.dp)
+                    )
                 }
 
                 if (state.loading) CircularProgressIndicator()
@@ -211,16 +175,8 @@ private fun youtubeId(value: String): String? {
     return id?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
 }
 
-internal fun isAllowedYoutubeEmbed(value: String): Boolean {
-    val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return false
-    val id = uri.path?.split("/")?.getOrNull(2)
-    return uri.scheme.equals("https", ignoreCase = true) &&
-        uri.host?.lowercase() in setOf("youtube-nocookie.com", "www.youtube-nocookie.com") &&
-        uri.rawUserInfo == null &&
-        (uri.port == -1 || uri.port == 443) &&
-        uri.path?.matches(Regex("/embed/[A-Za-z0-9_-]{6,20}")) == true &&
-        id != null && id.matches(Regex("[A-Za-z0-9_-]{6,20}"))
-}
+internal fun isAllowedYoutubeEmbed(value: String): Boolean =
+    YoutubeEmbedPolicy.isAllowedEmbedUrl(value)
 
 private fun openExternalNewsLink(context: android.content.Context, value: String) {
     if (!isSafeNewsLink(value)) return

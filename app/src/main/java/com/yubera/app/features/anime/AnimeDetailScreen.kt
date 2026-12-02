@@ -1,12 +1,5 @@
 package com.yubera.app.features.anime
 
-import android.annotation.SuppressLint
-import android.os.Build
-import android.webkit.CookieManager
-import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -80,7 +73,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -92,6 +84,7 @@ import com.yubera.app.data.anime.AnimeCommentThreadDto
 import com.yubera.app.data.anime.AnimeRatingResponse
 import com.yubera.app.core.player.KodikLinkPolicy
 import com.yubera.app.features.player.KodikEmbedWebView
+import com.yubera.app.features.player.YoutubeEmbedWebView
 import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
@@ -335,7 +328,7 @@ fun AnimeDetailScreen(
                             }
                         }
                         if (trailerMode && hasTrailer) {
-                            YoutubeTrailer(safeTrailerId.orEmpty())
+                            YoutubeEmbedWebView(videoId = safeTrailerId.orEmpty(), modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)))
                         } else if (anime.kodikAvailable == true) {
                             val selectedSource = state.availableSources.firstOrNull { it.id == playerVoiceId }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -413,7 +406,7 @@ fun AnimeDetailScreen(
                                 }
                             }
                         } else if (hasTrailer) {
-                            YoutubeTrailer(anime.youtubeTrailerId.orEmpty())
+                            YoutubeEmbedWebView(videoId = anime.youtubeTrailerId.orEmpty(), modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)))
                         }
                     }
                 }
@@ -859,44 +852,4 @@ private fun FrameViewer(frames: List<AnimeScreenshot>, initialIndex: Int, onClos
         }
     }
 }
-
-@SuppressLint("SetJavaScriptEnabled")
-@Composable
-private fun YoutubeTrailer(videoId: String) {
-    val embedUrl = "https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0"
-    AndroidView(modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)),
-        factory = { context -> WebView(context).apply {
-            settings.apply {
-                javaScriptEnabled = true
-                domStorageEnabled = false
-                allowFileAccess = false
-                allowContentAccess = false
-                javaScriptCanOpenWindowsAutomatically = false
-                setSupportMultipleWindows(false)
-                mediaPlaybackRequiresUserGesture = true
-                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) safeBrowsingEnabled = true
-            }
-            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean =
-                    !isAllowedYoutubeTrailerUrl(request.url.toString())
-
-                @Suppress("DEPRECATION")
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
-                    !isAllowedYoutubeTrailerUrl(url.orEmpty())
-            }
-            loadUrl(embedUrl)
-        } },
-        update = { view -> if (view.url.isNullOrBlank()) view.loadUrl(embedUrl) },
-        onRelease = { view -> view.stopLoading(); view.loadUrl("about:blank"); view.destroy() })
-}
-
-private fun isAllowedYoutubeTrailerUrl(value: String): Boolean =
-    runCatching {
-        val uri = android.net.Uri.parse(value)
-        uri.scheme == "https" &&
-            uri.host?.lowercase()?.let { it in setOf("youtube-nocookie.com", "www.youtube-nocookie.com", "youtube.com", "www.youtube.com") } == true &&
-            uri.path?.startsWith("/embed/") == true
-    }.getOrDefault(false)
 
