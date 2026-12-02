@@ -45,7 +45,15 @@ class StartupCoordinatorTest {
     }
 
     private class FakeCatalogRepository : CatalogRepository {
-        override fun observeCatalog(): Flow<List<AnimeCatalogItem>> = flowOf(emptyList())
+        override fun observeCatalog(): Flow<List<AnimeCatalogItem>> = flowOf(listOf(
+            AnimeCatalogItem(
+                id = "test", title = "Test", englishTitle = null, originalTitle = "Test", year = 2026,
+                episodes = 1, rating = 8.0, genres = emptyList(), status = "ongoing", description = "",
+                posterUrl = null, bannerUrl = null, kind = "TV", ageRating = null, nextEpisodeAt = null,
+                episodesAired = null, airedOn = null, studios = emptyList(), youtubeTrailerId = null,
+                kodikAvailable = true
+            )
+        ))
         override fun observeAnime(animeId: String): Flow<AnimeCatalogItem?> = flowOf(null)
         override suspend fun refresh() = Unit
         override suspend fun refreshIfStale() = Unit
