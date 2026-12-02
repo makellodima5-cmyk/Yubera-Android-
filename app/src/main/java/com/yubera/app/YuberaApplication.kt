@@ -27,7 +27,7 @@ class YuberaApplication : Application() {
         if (BuildConfig.FIREBASE_APP_ID.isBlank() || BuildConfig.FIREBASE_API_KEY.isBlank() ||
             BuildConfig.FIREBASE_PROJECT_ID.isBlank() || BuildConfig.FIREBASE_SENDER_ID.isBlank()
         ) return
-        if (FirebaseApp.getApps(this).isNotEmpty()) return
+        if (runCatching { FirebaseApp.getInstance() }.isSuccess) return
         runCatching {
             FirebaseApp.initializeApp(
                 this,
