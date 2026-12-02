@@ -31,7 +31,7 @@ class PushRegistrationManager @Inject constructor(
 
     fun scheduleRegisterCurrentDevice() {
         val app = firebaseApp() ?: return
-        FirebaseMessaging.getInstance(app).token
+        FirebaseMessaging.getInstance().token
             .addOnSuccessListener(::scheduleRegisterToken)
             .addOnFailureListener { error ->
                 android.util.Log.w(TAG, "Unable to obtain Firebase registration token.", error)
@@ -63,13 +63,13 @@ class PushRegistrationManager @Inject constructor(
             val accessToken = tokenStore.getAccessToken()
             val accountId = tokenStore.getAccountId()?.takeIf(String::isNotBlank)
             if (accessToken != null && accountId != null && activeAccountStore.currentAccountId() == accountId) {
-                val token = FirebaseMessaging.getInstance(app).token.awaitTask()
+                val token = FirebaseMessaging.getInstance().token.awaitTask()
                 if (token.isNotBlank()) api.unregister("Bearer $accessToken", PushDeviceRequest(token))
             }
         } finally {
             // If the API is temporarily unavailable, invalidate this token locally.
             // Any late push is also suppressed by isRegisteredForCurrentAccount().
-            runCatching { FirebaseMessaging.getInstance(app).deleteToken().awaitTask() }
+            runCatching { FirebaseMessaging.getInstance().deleteToken().awaitTask() }
         }
     }
 
