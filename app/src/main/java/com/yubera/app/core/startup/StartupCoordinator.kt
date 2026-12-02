@@ -2,6 +2,7 @@ package com.yubera.app.core.startup
 
 import com.yubera.app.core.session.SessionStateProvider
 import com.yubera.app.core.catalog.CatalogRepository
+import com.yubera.app.core.news.NewsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -19,13 +20,25 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 class StartupCoordinator @Inject constructor(
     private val sessionStateProvider: SessionStateProvider,
-    private val catalogRepository: CatalogRepository
+    private val catalogRepository: CatalogRepository,
+    private val newsRepository: NewsRepository
 ) {
     suspend fun initialize(): StartupDestination = coroutineScope {
         val session = async {
             withTimeoutOrNull(SESSION_RESTORE_TIMEOUT_MS) {
                 sessionStateProvider.hasRestorableSession()
             } ?: false
+        }
+        val news = async {
+            try {
+                withTimeout(NEWS_WARMUP_TIMEOUT_MS) {
+                    newsRepository.refresh(force = false)
+                }
+            } catch (cancelled: CancellationException) {
+                if (cancelled !is TimeoutCancellationException) throw cancelled
+            } catch (_: Exception) {
+                // News is a secondary tab; cached content remains usable if refresh fails.
+            }
         }
         val catalog = async {
             try {
@@ -52,6 +65,8 @@ class StartupCoordinator @Inject constructor(
             }
         }
         catalog.await()
+        session.await()
+        news.await()
         if (session.await()) StartupDestination.Home else StartupDestination.SignIn
     }
 
@@ -59,5 +74,6 @@ class StartupCoordinator @Inject constructor(
         const val SESSION_RESTORE_TIMEOUT_MS = 8_000L
         const val CATALOG_WARMUP_TIMEOUT_MS = 20_000L
         const val CATALOG_CACHE_READ_TIMEOUT_MS = 2_000L
+        const val NEWS_WARMUP_TIMEOUT_MS = 5_000L
     }
 }
