@@ -15,6 +15,18 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("YUBERA_VERSION_CODE").orNull?.toIntOrNull() ?: 3
         versionName = providers.gradleProperty("YUBERA_VERSION_NAME").orNull ?: "0.3.0"
+        val firebaseAppId = providers.gradleProperty("YUBERA_FIREBASE_APP_ID").orElse("").get()
+        val firebaseApiKey = providers.gradleProperty("YUBERA_FIREBASE_API_KEY").orElse("").get()
+        val firebaseProjectId = providers.gradleProperty("YUBERA_FIREBASE_PROJECT_ID").orElse("").get()
+        val firebaseSenderId = providers.gradleProperty("YUBERA_FIREBASE_SENDER_ID").orElse("").get()
+        fun buildConfigString(value: String): String {
+            val escaped = value.replace("\\", "\\\\").replace("\"", "\\\"")
+            return "\"$escaped\""
+        }
+        buildConfigField("String", "FIREBASE_APP_ID", buildConfigString(firebaseAppId))
+        buildConfigField("String", "FIREBASE_API_KEY", buildConfigString(firebaseApiKey))
+        buildConfigField("String", "FIREBASE_PROJECT_ID", buildConfigString(firebaseProjectId))
+        buildConfigField("String", "FIREBASE_SENDER_ID", buildConfigString(firebaseSenderId))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -74,6 +86,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.work.runtime)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.hilt.android)
