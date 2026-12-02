@@ -43,7 +43,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -300,6 +299,9 @@ fun AnimeDetailScreen(
                 }
                 val safeTrailerId = anime.youtubeTrailerId?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) }
                 val hasTrailer = safeTrailerId != null
+                LaunchedEffect(anime.id, anime.kodikAvailable, hasTrailer) {
+                    trailerMode = anime.kodikAvailable != true && hasTrailer
+                }
                 LaunchedEffect(anime.id, state.availableSources, state.progress) {
                     val selected = chooseAnimeDetailSource(state.availableSources, playerVoiceId, state.progress?.preferredSourceId, state.progress?.episodeNumber)
                     if (selected != null) {
@@ -319,12 +321,40 @@ fun AnimeDetailScreen(
                 if (anime.kodikAvailable == true || hasTrailer) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SectionTitle("Видео")
-                        if (anime.kodikAvailable == true && hasTrailer) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                val watchModeInteraction = rememberYuberaPressInteractionSource()
-                                FilterChip(selected = !trailerMode, onClick = { trailerMode = false }, modifier = Modifier.yuberaPressScale(watchModeInteraction), interactionSource = watchModeInteraction, label = { Text("Смотреть аниме") })
-                                val trailerModeInteraction = rememberYuberaPressInteractionSource()
-                                FilterChip(selected = trailerMode, onClick = { trailerMode = true }, modifier = Modifier.yuberaPressScale(trailerModeInteraction), interactionSource = trailerModeInteraction, label = { Text("Трейлер") })
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (trailerMode) {
+                                OutlinedButton(
+                                    onClick = { trailerMode = false },
+                                    enabled = anime.kodikAvailable == true,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 11.dp)
+                                ) { Text("Смотреть аниме", maxLines = 1) }
+                                Button(
+                                    onClick = { trailerMode = true },
+                                    enabled = hasTrailer,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 11.dp)
+                                ) { Text("Трейлер", maxLines = 1) }
+                            } else {
+                                Button(
+                                    onClick = { trailerMode = false },
+                                    enabled = anime.kodikAvailable == true,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 11.dp)
+                                ) { Text("Смотреть аниме", maxLines = 1) }
+                                OutlinedButton(
+                                    onClick = { trailerMode = true },
+                                    enabled = hasTrailer,
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 11.dp)
+                                ) { Text("Трейлер", maxLines = 1) }
                             }
                         }
                         if (trailerMode && hasTrailer) {
