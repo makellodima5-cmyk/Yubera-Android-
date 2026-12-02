@@ -176,6 +176,7 @@ class AnimeDetailViewModel @Inject constructor(
         val source = uiState.value.availableSources.firstOrNull { it.id == sourceId } ?: return
         val episode = source.episodes.firstOrNull { it.number == episodeNumber } ?: return
         if (!KodikLinkPolicy.isTrustedHttpsUrl(episode.link)) return
+        if (!snapshot.started && !snapshot.ended) return
         viewModelScope.launch {
             progressMutex.withLock {
                 val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
