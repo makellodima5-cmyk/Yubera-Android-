@@ -67,7 +67,9 @@ import com.yubera.app.features.support.SupportScreen
 @Composable
 fun AppNavHost(
     pendingAnimeRoute: PendingAnimeRoute? = null,
-    onAnimeRouteHandled: () -> Unit = {}
+    onAnimeRouteHandled: () -> Unit = {},
+    openNotificationsOnLaunch: Boolean = false,
+    onNotificationsRouteHandled: () -> Unit = {}
 ) {
     val navController = rememberNavController()
     val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
@@ -79,6 +81,12 @@ fun AppNavHost(
             navController.navigate("anime/${Uri.encode(route.animeId)}") { launchSingleTop = true }
         }
         onAnimeRouteHandled()
+    }
+    LaunchedEffect(openNotificationsOnLaunch) {
+        if (openNotificationsOnLaunch) {
+            navController.navigate("notifications") { launchSingleTop = true }
+            onNotificationsRouteHandled()
+        }
     }
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route
