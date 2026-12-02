@@ -1,6 +1,6 @@
 package com.yubera.app.features.my
 
-import android.provider.Settings
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,9 +40,11 @@ import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.ui.components.YuberaLogo
 import com.yubera.app.core.ui.components.yuberaPressScale
 import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import com.yubera.app.core.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import kotlin.math.abs
 
 @Composable
@@ -62,12 +63,12 @@ fun MyScreen(
     val rows = when (section) { "watch-later" -> s.watchLater; "history" -> s.history; "subscriptions" -> s.subscriptions; else -> emptyList() }
     val sectionTitle = when (section) { "watch-later" -> "Смотреть позже"; "history" -> "История просмотра"; "subscriptions" -> "Подписки"; else -> "Моё" }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            YuberaLogo(Modifier.weight(1f), 124.dp)
-            Box {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp).height(42.dp)) {
+            YuberaLogo(Modifier.align(Alignment.Center), 124.dp)
+            Box(Modifier.align(Alignment.CenterEnd)) {
                 val myNotificationsInteraction = rememberYuberaPressInteractionSource()
-    IconButton(onNotificationsClick, modifier = Modifier.yuberaPressScale(myNotificationsInteraction), interactionSource = myNotificationsInteraction) { Icon(Icons.Default.Notifications, "Уведомления", tint = YuberaOnBackground) }
-                if (s.unreadNotificationCount > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp).size(8.dp).background(YuberaRed, CircleShape))
+                IconButton(onNotificationsClick, modifier = Modifier.size(42.dp).yuberaPressScale(myNotificationsInteraction), interactionSource = myNotificationsInteraction) { Icon(Icons.Default.Notifications, "Уведомления", tint = YuberaOnBackground) }
+                if (s.unreadNotificationCount > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 5.dp).size(8.dp).background(YuberaRed, CircleShape))
             }
         }
         if (section != null) {
@@ -96,9 +97,9 @@ fun MyScreen(
                         } else Carousel(s.favorites, centerIndex.coerceIn(0, s.favorites.lastIndex), { centerIndex = it }, onAnimeClick, viewModel::removeFavorite)
                     }
                 }
-                item { Tile(Icons.Default.Bookmark, "Смотреть позже", "Тайтлы, которые вы отложили", s.watchLater.size) { onOpenSection("watch-later") } }
-                item { Tile(Icons.Default.Notifications, "Подписки", "Тайтлы, за которыми вы следите", s.subscriptions.size) { onOpenSection("subscriptions") } }
-                item { Tile(Icons.Default.History, "История просмотра", "Ранее просмотренные тайтлы", s.history.size) { onOpenSection("history") } }
+                item { Tile(Icons.Default.Bookmark, "Смотреть позже", "Тайтлы, которые вы отложили") { onOpenSection("watch-later") } }
+                item { Tile(Icons.Default.Notifications, "Подписки", "Тайтлы, за которыми вы следите") { onOpenSection("subscriptions") } }
+                item { Tile(Icons.Default.History, "История просмотра", "Ранее просмотренные тайтлы") { onOpenSection("history") } }
             }
         }
     }
@@ -106,10 +107,9 @@ fun MyScreen(
 
 @Composable
 private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> Unit, onOpen: (String) -> Unit, onRemove: (String) -> Unit) {
-    val context = LocalContext.current
-    val motionAllowed = remember { runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f }.getOrDefault(true) }
-    val duration = if (motionAllowed) 260 else 0
+    val motionAllowed = rememberSystemAnimationsEnabled()
     val scope = rememberCoroutineScope()
+    var pendingNavigation by remember { mutableStateOf<Job?>(null) }
     var center by rememberSaveable { mutableIntStateOf(initial) }
     var drag by remember { mutableFloatStateOf(0f) }
     val n = fav.size
@@ -119,37 +119,66 @@ private fun Carousel(fav: List<MyLibraryItem>, initial: Int, onCenter: (Int) -> 
     Box(
         Modifier.fillMaxWidth().height(350.dp).pointerInput(n) {
             detectHorizontalDragGestures(
+                onDragStart = { pendingNavigation?.cancel(); pendingNavigation = null; drag = 0f },
                 onHorizontalDrag = { change, delta -> change.consume(); drag += delta },
-                onDragEnd = { if (abs(drag) > 48 && n > 1) { center = (center + (if (drag < 0) 1 else -1) + n) % n; onCenter(center) }; drag = 0f },
-                onDragCancel = { drag = 0f }
+                onDragEnd = { if (abs(drag) > 72 && n > 1) { center = (center + (if (drag < 0) 1 else -1) + n) % n; onCenter(center) }; drag = 0f },
+                onDragCancel = { pendingNavigation?.cancel(); pendingNavigation = null; drag = 0f }
             )
         },
         contentAlignment = Alignment.Center
     ) {
         cards.forEach { (index, offset, item) ->
             val visualOffset = offset + (drag / 120f).coerceIn(-0.9f, 0.9f)
-            val scale by animateFloatAsState((1f - abs(visualOffset) * .18f).coerceIn(.55f, 1f), tween(duration), label = "carousel-scale")
-            val rotation by animateFloatAsState(visualOffset * -18f, tween(duration), label = "carousel-rotation")
-            val blur by animateFloatAsState((abs(visualOffset) - 1f).coerceAtLeast(0f) * 1.6f, tween(duration), label = "carousel-blur")
-            val alpha by animateFloatAsState((1f - abs(visualOffset) * .15f).coerceIn(.4f, 1f), tween(duration), label = "carousel-alpha")
-            val animatedTranslationX by animateFloatAsState(visualOffset * 120f, tween(duration), label = "carousel-translation")
+            val visual = favoriteCarouselVisual(visualOffset, motionAllowed)
+            val springSpec = androidx.compose.animation.core.spring<Float>(
+                dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+                stiffness = androidx.compose.animation.core.Spring.StiffnessLow
+            )
+            val scale by animateFloatAsState(visual.scale, springSpec, label = "carousel-scale")
+            val rotation by animateFloatAsState(visual.rotation, springSpec, label = "carousel-rotation")
+            val blur by animateFloatAsState(visual.blur, springSpec, label = "carousel-blur")
+            val alpha by animateFloatAsState(visual.alpha, springSpec, label = "carousel-alpha")
+            val animatedTranslationX by animateFloatAsState(visual.translationXdp, springSpec, label = "carousel-translation")
+            val animatedTranslationY by animateFloatAsState(visual.translationYdp, springSpec, label = "carousel-vertical-translation")
+            val targetCardWidth = (174f - abs(visualOffset) * 39f).coerceAtLeast(96f).dp
+            val cardWidth by animateDpAsState(
+                targetCardWidth,
+                androidx.compose.animation.core.spring(
+                    dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+                    stiffness = androidx.compose.animation.core.Spring.StiffnessLow
+                ),
+                label = "carousel-card-width"
+            )
             Poster(
                 item.anime,
-                Modifier.width(214.dp).height(318.dp).graphicsLayer {
+                Modifier.width(cardWidth).height(cardWidth * 1.5f).graphicsLayer {
                     this.translationX = animatedTranslationX.dp.toPx()
-                    translationY = (1f - kotlin.math.cos(visualOffset * .58f)) * 16.dp.toPx()
-                    
-                    scaleX = scale; scaleY = scale; rotationY = rotation; cameraDistance = 18 * density; this.alpha = alpha
+                    translationY = animatedTranslationY.dp.toPx()
+                    scaleX = scale; scaleY = scale; rotationY = rotation; cameraDistance = 24 * density; this.alpha = alpha
                 }.blur(blur.dp).zIndex(-abs(visualOffset).toFloat()),
                 offset == 0,
                 click = {
-                    if (offset == 0) onOpen(item.anime.id)
-                    else { center = index; onCenter(index); scope.launch { delay(duration.toLong()); onOpen(item.anime.id) } }
+                    if (offset == 0) { pendingNavigation?.cancel(); pendingNavigation = null; onOpen(item.anime.id) }
+                    else {
+                        pendingNavigation?.cancel()
+                        val selectedAnimeId = item.anime.id
+                        center = index
+                        onCenter(index)
+                        pendingNavigation = scope.launch {
+                            delay(420L)
+                            if (center == index && fav.getOrNull(center)?.anime?.id == selectedAnimeId) {
+                                onOpen(selectedAnimeId)
+                            }
+                        }
+                    }
                 },
                 remove = {
-                    if (item.anime.id == fav.getOrNull(center)?.anime?.id) {
-                        val next = if (center >= fav.lastIndex) 0 else center
-                        center = next; onCenter(next)
+                    pendingNavigation?.cancel(); pendingNavigation = null
+                    val removedIndex = fav.indexOfFirst { it.anime.id == item.anime.id }
+                    if (removedIndex >= 0) {
+                        val next = centerIndexAfterFavoriteRemoval(center, removedIndex, fav.size)
+                        center = next
+                        onCenter(next)
                     }
                     onRemove(item.anime.id)
                 }
@@ -166,30 +195,60 @@ private fun Poster(a: AnimeCatalogItem, modifier: Modifier, central: Boolean, cl
             if (!a.posterUrl.isNullOrBlank()) AsyncImage(a.posterUrl, "Постер: ${a.title}", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Box(Modifier.fillMaxSize().background(YuberaSurfaceElevated), contentAlignment = Alignment.Center) { Text(a.title.take(1), color = YuberaPrimary, style = MaterialTheme.typography.displayLarge) }
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, YuberaScrim))))
-            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.let { Badge(it, Color.White) } }
+            Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween) { a.rating?.let { Badge("★ %.1f".format(it), YuberaGold) }; a.ageRating?.takeIf(String::isNotBlank)?.let { Badge(it, YuberaOnAccent) } }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 48.dp, bottom = 12.dp)) {
-                Text(a.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (central) Text(listOfNotNull(a.kind, a.year.takeIf { it > 0 }?.toString()).joinToString(" · "), color = Color.White.copy(.7f), style = MaterialTheme.typography.labelSmall)
+                Text(a.title, color = YuberaOnAccent, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             val removeInteraction = rememberYuberaPressInteractionSource()
-            IconButton(remove, Modifier.align(Alignment.BottomEnd).padding(8.dp).size(38.dp).background(Color.Black.copy(.5f), RoundedCornerShape(50)).yuberaPressScale(removeInteraction), interactionSource = removeInteraction) { Icon(Icons.Default.Favorite, "Удалить из избранного", tint = YuberaRed) }
+            IconButton(remove, Modifier.align(Alignment.BottomEnd).padding(8.dp).size(38.dp).background(YuberaOverlay, RoundedCornerShape(50)).yuberaPressScale(removeInteraction), interactionSource = removeInteraction) { Icon(Icons.Default.Favorite, "Удалить из избранного", tint = YuberaRed) }
         }
     }
 }
 
-@Composable private fun Badge(text: String, color: Color) { Box(Modifier.clip(RoundedCornerShape(7.dp)).background(Color.Black.copy(.65f)).padding(horizontal = 7.dp, vertical = 4.dp)) { Text(text, color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) } }
+@Composable private fun Badge(text: String, color: Color) { Box(Modifier.clip(RoundedCornerShape(7.dp)).background(YuberaOverlayStrong).padding(horizontal = 7.dp, vertical = 4.dp)) { Text(text, color = color, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold) } }
 
 @Composable
-private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, count: Int, onClick: () -> Unit) {
+private fun Tile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     val interaction = rememberYuberaPressInteractionSource()
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).yuberaPressScale(interaction), interactionSource = interaction, colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, YuberaBorder)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(icon, contentDescription = null, tint = YuberaPrimary, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f)) { Text(title, color = YuberaOnBackground, fontWeight = FontWeight.Bold); Text(subtitle, color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            Text(count.toString(), color = YuberaMuted)
             Icon(Icons.Default.ArrowForward, contentDescription = null, tint = YuberaMuted)
         }
     }
+}
+
+internal data class FavoriteCarouselVisual(
+    val scale: Float,
+    val rotation: Float,
+    val blur: Float,
+    val alpha: Float,
+    val translationXdp: Float,
+    val translationYdp: Float
+)
+
+internal fun favoriteCarouselVisual(visualOffset: Float, motionAllowed: Boolean): FavoriteCarouselVisual {
+    val depth = abs(visualOffset)
+    val boundedDepth = depth.coerceAtMost(3f)
+    return FavoriteCarouselVisual(
+        scale = (1f - boundedDepth * .14f).coerceIn(.58f, 1f),
+        rotation = visualOffset * if (motionAllowed) -16f else -2f,
+        blur = if (motionAllowed) (depth * 1.6f).coerceIn(0f, 4f) else 0f,
+        alpha = (1f - depth * .22f).coerceIn(.24f, 1f),
+        translationXdp = visualOffset * 108f,
+        translationYdp = (1f - kotlin.math.cos(visualOffset * .48f)) * 18f
+    )
+}
+
+internal fun centerIndexAfterFavoriteRemoval(centerIndex: Int, removedIndex: Int, itemCount: Int): Int {
+    if (itemCount <= 1 || removedIndex !in 0 until itemCount) return 0
+    val center = centerIndex.coerceIn(0, itemCount - 1)
+    return when {
+        removedIndex == center -> if (center >= itemCount - 1) 0 else center
+        removedIndex < center -> center - 1
+        else -> center
+    }.coerceIn(0, itemCount - 2)
 }
 
 internal fun favoriteCarouselOffsets(itemCount: Int): List<Int> = when {

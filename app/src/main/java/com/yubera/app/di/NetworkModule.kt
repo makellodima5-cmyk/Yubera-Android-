@@ -5,6 +5,7 @@ import com.yubera.app.core.network.RetrofitFactory
 import com.yubera.app.core.network.ShikimoriRateLimitInterceptor
 import com.yubera.app.core.network.YuberaEndpoints
 import com.yubera.app.data.auth.TelegramSessionApi
+import com.yubera.app.data.notifications.PushDeviceApi
 import com.yubera.app.data.auth.YuberaProfileApi
 import com.yubera.app.data.anime.AnimeSocialApi
 import com.yubera.app.data.anime.ShikimoriAnimeApi
@@ -12,6 +13,7 @@ import com.yubera.app.data.catalog.CatalogApi
 import com.yubera.app.data.library.TelegramLibrarySyncApi
 import com.yubera.app.data.news.ShikimoriEpisodeUpdatesApi
 import com.yubera.app.data.news.ShikimoriNewsApi
+import com.yubera.app.data.news.ShikimoriNewsPayloadLimitInterceptor
 import com.yubera.app.data.player.KodikApi
 import com.yubera.app.data.support.SupportApi
 import dagger.Module
@@ -48,6 +50,7 @@ object NetworkModule {
                     userAgent = "$SHIKIMORI_USER_AGENT/${BuildConfig.VERSION_NAME}"
                 )
             )
+            .addInterceptor(ShikimoriNewsPayloadLimitInterceptor())
             .build()
 
     @Provides
@@ -76,6 +79,9 @@ object NetworkModule {
 
     @Provides
     fun provideTelegramSessionApi(retrofit: Retrofit): TelegramSessionApi = retrofit.create(TelegramSessionApi::class.java)
+
+    @Provides
+    fun providePushDeviceApi(retrofit: Retrofit): PushDeviceApi = retrofit.create(PushDeviceApi::class.java)
 
     @Provides
     fun provideYuberaProfileApi(retrofit: Retrofit): YuberaProfileApi = retrofit.create(YuberaProfileApi::class.java)

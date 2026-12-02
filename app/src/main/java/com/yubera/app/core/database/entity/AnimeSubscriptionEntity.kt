@@ -10,5 +10,7 @@ data class AnimeSubscriptionEntity(
     val updatedAtEpochMillis: Long,
     val lastKnownEpisodesAired: Int? = null,
     @ColumnInfo(defaultValue = "1") val isSubscribed: Boolean = true,
-    @ColumnInfo(defaultValue = "'legacy-unassigned'") val accountId: String = "legacy-unassigned"
+    @ColumnInfo(defaultValue = "'legacy-unassigned'") val accountId: String = "legacy-unassigned",
+    /** Selected Kodik voice/source. Kept local until the website sync contract supports voice IDs. */
+    val voiceId: String? = null
 )

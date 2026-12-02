@@ -18,6 +18,8 @@ data class ShikimoriTopicDto(
     val id: Long,
     @SerialName("topic_title") val topicTitle: String,
     val body: String? = null,
+    @SerialName("html_body") val htmlBody: String? = null,
+    @SerialName("html_footer") val htmlFooter: String? = null,
     @SerialName("created_at") val createdAt: String = "",
     @SerialName("comments_count") val commentsCount: Int? = null,
     val user: ShikimoriUserDto? = null,
@@ -29,4 +31,17 @@ data class ShikimoriTopicDto(
 data class ShikimoriUserDto(val nickname: String? = null)
 
 @Serializable
-data class ShikimoriLinkedDto(val id: Long? = null, val name: String? = null, val russian: String? = null)
+data class ShikimoriLinkedDto(
+    val id: Long? = null,
+    val name: String? = null,
+    val russian: String? = null,
+    val image: ShikimoriImageDto? = null
+)
+
+@Serializable
+data class ShikimoriImageDto(
+    val original: String? = null,
+    val preview: String? = null,
+    val x96: String? = null,
+    val x48: String? = null
+)

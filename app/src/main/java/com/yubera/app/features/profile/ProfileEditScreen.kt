@@ -62,20 +62,18 @@ internal val adminFrames = (1..8).map { n ->
 } + FrameChoice("Ramka_Admin_01.webp", "Административная рамка 01", R.drawable.ramka_admin_01, "Администратор")
 
 @Composable
-fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hiltViewModel()) {
+fun ProfileEditScreen(onBack: () -> Unit, onSaved: () -> Unit = onBack, viewModel: ProfileEditViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
     val profile = state.profile
     val context = androidx.compose.ui.platform.LocalContext.current
     var confirmDiscard by remember { mutableStateOf(false) }
-    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            viewModel.setAvatarUri(uri.toString())
-        }
+    // Uses the system Photo Picker; no broad media permission is needed.
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) viewModel.setAvatarUri(uri.toString())
     }
     val original = state.profile?.let { it.bio == state.bio && it.visibility == state.visibility && it.avatarFrame == state.selectedFrame && state.selectedAvatarUri == null } ?: true
     fun leave() { if (original) onBack() else confirmDiscard = true }
-    BackHandler(enabled = !state.saving) { leave() }
+    BackHandler(enabled = !state.saving && !confirmDiscard) { leave() }
     LaunchedEffect(Unit) { viewModel.load() }
     if (confirmDiscard) AlertDialog(
         onDismissRequest = { confirmDiscard = false },
@@ -109,14 +107,14 @@ fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hilt
                             val avatar = state.selectedAvatarUri ?: profile.avatarDataUrl?.takeIf(String::isNotBlank) ?: profile.avatarUrl?.takeIf(String::isNotBlank) ?: profile.photoUrl
                             if (!avatar.isNullOrBlank()) AsyncImage(avatar, "Аватар пользователя", Modifier.size(76.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                             else Icon(Icons.Default.AccountCircle, null, tint = YuberaMuted, modifier = Modifier.size(76.dp))
-                            state.selectedFrame?.let { selected -> frameResource(selected)?.let { Image(painterResource(it), "Выбранная рамка", Modifier.fillMaxSize()) } }
+                            state.selectedFrame?.let { selected -> frameResource(selected)?.let { Image(painterResource(it), "Выбранная рамка", Modifier.size(76.dp)) } }
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(profile.displayName, color = YuberaOnBackground, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             profile.username?.let { Text("@$it", color = YuberaMuted, style = MaterialTheme.typography.bodySmall) }
                             Text("Аватар", color = YuberaMuted, style = MaterialTheme.typography.labelSmall)
                             val uploadInteraction = rememberYuberaPressInteractionSource()
-                            OutlinedButton(onClick = { avatarPicker.launch(arrayOf("image/*")) }, modifier = Modifier.yuberaPressScale(uploadInteraction), interactionSource = uploadInteraction) { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text("Загрузить") }
+                            OutlinedButton(onClick = { avatarPicker.launch("image/*") }, modifier = Modifier.yuberaPressScale(uploadInteraction), interactionSource = uploadInteraction) { Icon(Icons.Default.PhotoCamera, null, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(5.dp)); Text("Загрузить") }
                         }
                     }
                     Text("Максимальный размер файла — 2 МБ.", color = YuberaMuted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
@@ -148,7 +146,14 @@ fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hilt
                             )
                             Switch(
                                 checked = state.visibility == "public",
-                                onCheckedChange = { viewModel.setVisibility(if (it) "public" else "private") }
+                                onCheckedChange = { viewModel.setVisibility(if (it) "public" else "private") },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = YuberaOnBackground,
+                                    checkedTrackColor = YuberaPrimary,
+                                    uncheckedThumbColor = YuberaMuted,
+                                    uncheckedTrackColor = YuberaSurfaceSecondary,
+                                    uncheckedBorderColor = YuberaBorder
+                                )
                             )
                         }
                         Text(
@@ -194,13 +199,24 @@ fun ProfileEditScreen(onBack: () -> Unit, viewModel: ProfileEditViewModel = hilt
                 }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
-            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val cancelInteraction = rememberYuberaPressInteractionSource()
-                OutlinedButton(onClick = { leave() }, modifier = Modifier.weight(1f).yuberaPressScale(cancelInteraction), interactionSource = cancelInteraction, enabled = !state.saving) { Text("Отменить") }
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val saveInteraction = rememberYuberaPressInteractionSource()
-                Button(onClick = { viewModel.save(onBack) }, modifier = Modifier.weight(1f).yuberaPressScale(saveInteraction), interactionSource = saveInteraction, enabled = !state.saving, colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)) {
+                Button(
+                    onClick = { viewModel.save(onSaved) },
+                    modifier = Modifier.fillMaxWidth().yuberaPressScale(saveInteraction),
+                    interactionSource = saveInteraction,
+                    enabled = !state.saving,
+                    colors = ButtonDefaults.buttonColors(containerColor = YuberaPrimary)
+                ) {
                     if (state.saving) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text("Сохранить изменения")
                 }
+                val cancelInteraction = rememberYuberaPressInteractionSource()
+                OutlinedButton(
+                    onClick = { leave() },
+                    modifier = Modifier.fillMaxWidth().yuberaPressScale(cancelInteraction),
+                    interactionSource = cancelInteraction,
+                    enabled = !state.saving
+                ) { Text("Отменить") }
             }
         }
     }
@@ -218,7 +234,7 @@ private fun FrameOption(id: String?, title: String, resource: Int?, requirement:
     Column(Modifier.width(112.dp).yuberaPressScale(interaction).clip(RoundedCornerShape(14.dp)).background(YuberaSurfaceElevated).clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, enabled = available, onClick = onClick).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
             Icon(Icons.Default.AccountCircle, null, tint = YuberaMuted, modifier = Modifier.size(64.dp))
-            if (resource != null) Image(painterResource(resource), null, Modifier.fillMaxSize())
+            if (resource != null) Image(painterResource(resource), null, Modifier.size(76.dp))
             if (!available) Icon(Icons.Default.Lock, null, tint = YuberaGold, modifier = Modifier.align(Alignment.TopEnd).size(18.dp).background(YuberaSurface, CircleShape))
             if (selected) Icon(Icons.Default.Check, null, tint = YuberaPrimary, modifier = Modifier.align(Alignment.BottomEnd).size(22.dp).background(YuberaSurface, CircleShape))
         }

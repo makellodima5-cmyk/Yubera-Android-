@@ -75,6 +75,20 @@ import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
+import com.yubera.app.core.ui.theme.YuberaOnAccent
+import com.yubera.app.core.ui.theme.YuberaSupportGradientStart
+import com.yubera.app.core.ui.theme.YuberaSupportGradientMiddle
+import com.yubera.app.core.ui.theme.YuberaSupportGradientEnd
+import com.yubera.app.core.ui.theme.YuberaSupportLabel
+import com.yubera.app.core.ui.theme.YuberaSupportSelectionSurface
+import com.yubera.app.core.ui.theme.YuberaSupportSelectionBorder
+import com.yubera.app.core.ui.theme.YuberaSupportGold
+import com.yubera.app.core.ui.theme.YuberaSubscriptionActiveSurface
+import com.yubera.app.core.ui.theme.YuberaSubscriptionActiveText
+import com.yubera.app.core.ui.theme.YuberaSuccessSurface
+import com.yubera.app.core.ui.theme.YuberaSuccessText
+import com.yubera.app.core.ui.theme.YuberaErrorSurface
+import com.yubera.app.core.ui.theme.YuberaErrorText
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -136,12 +150,12 @@ fun SupportScreen(onBack: () -> Unit, viewModel: SupportViewModel = hiltViewMode
         ) {
             Card(colors = CardDefaults.cardColors(containerColor = Color.Transparent), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
                 Box(
-                    Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color(0xFF351E24), Color(0xFF281E2C), Color(0xFF43251F)))).padding(18.dp)
+                    Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(YuberaSupportGradientStart, YuberaSupportGradientMiddle, YuberaSupportGradientEnd))).padding(18.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("ПОДДЕРЖКА ПРОЕКТА", color = Color(0xFFFFB59D), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                        Text("Поддержка и YUBERA Plus", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("Поддержите развитие YUBERA и откройте дополнительные возможности.", color = Color.White.copy(alpha = 0.76f), style = MaterialTheme.typography.bodySmall)
+                        Text("ПОДДЕРЖКА ПРОЕКТА", color = YuberaSupportLabel, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        Text("Поддержка и YUBERA Plus", color = YuberaOnAccent, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("Поддержите развитие YUBERA и откройте дополнительные возможности.", color = YuberaOnAccent.copy(alpha = 0.76f), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -260,12 +274,12 @@ private fun SupportDonationContent(
                     val selected = customAmount.isBlank() && amount == value
                     Surface(
                         modifier = Modifier.weight(1f).height(58.dp).clickable { onChoose(value) },
-                        color = if (selected) Color(0xFF51271F) else YuberaSurface,
+                        color = if (selected) YuberaSupportSelectionSurface else YuberaSurface,
                         shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) YuberaPrimary else Color(0xFF3A3B44))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) YuberaPrimary else YuberaSupportSelectionBorder)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFFFC044), modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Star, contentDescription = null, tint = YuberaSupportGold, modifier = Modifier.size(18.dp))
                             Text(value.toString(), color = YuberaOnBackground, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
                         }
                     }
@@ -274,9 +288,9 @@ private fun SupportDonationContent(
                     val customAmountInteraction = rememberYuberaPressInteractionSource()
                     Surface(
                         modifier = Modifier.weight(1f).height(58.dp).yuberaPressScale(customAmountInteraction).clickable(interactionSource = customAmountInteraction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onCustom),
-                        color = if (customAmount.isNotBlank()) Color(0xFF51271F) else YuberaSurface,
+                        color = if (customAmount.isNotBlank()) YuberaSupportSelectionSurface else YuberaSurface,
                         shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (customAmount.isNotBlank()) YuberaPrimary else Color(0xFF3A3B44))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (customAmount.isNotBlank()) YuberaPrimary else YuberaSupportSelectionBorder)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(if (customAmount.isNotBlank()) customAmount else "Другая сумма", color = YuberaOnBackground, fontWeight = FontWeight.SemiBold)
@@ -340,7 +354,7 @@ private fun YuberaPlusContent(
     val plus = state.plus
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFFFC044), modifier = Modifier.size(34.dp))
+            Icon(Icons.Default.Star, contentDescription = null, tint = YuberaSupportGold, modifier = Modifier.size(34.dp))
             Column(Modifier.weight(1f)) {
                 SupportSectionTitle("YUBERA Plus")
                 Text("Подписка для ещё большего комфорта.", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
@@ -368,9 +382,9 @@ private fun YuberaPlusContent(
             Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = YuberaPrimary) }
         } else if (plus?.isPlus == true && plus.subscription != null) {
             val sub = plus.subscription
-            Surface(color = Color(0xFF273328), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = YuberaSubscriptionActiveSurface, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("Подписка активна", color = Color(0xFF9FE0A6), fontWeight = FontWeight.Bold)
+                    Text("Подписка активна", color = YuberaSubscriptionActiveText, fontWeight = FontWeight.Bold)
                     Text("Действует до " + formatSupportDate(sub.expiresAt), color = YuberaOnBackground)
                     Text(if (sub.autoRenew) "Автопродление включено" else "Автопродление выключено", color = YuberaMuted, style = MaterialTheme.typography.bodySmall)
                 }
@@ -436,13 +450,13 @@ private fun SupportSectionTitle(title: String) {
 @Composable
 private fun SupportNotice(message: String, success: Boolean = false, isError: Boolean = false) {
     Surface(
-        color = when { isError -> Color(0xFF3A2024); success -> Color(0xFF223529); else -> YuberaSurface },
+        color = when { isError -> YuberaErrorSurface; success -> YuberaSuccessSurface; else -> YuberaSurface },
         shape = RoundedCornerShape(13.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
             message,
-            color = when { isError -> Color(0xFFFFB8B8); success -> Color(0xFFB2E6B8); else -> YuberaMuted },
+            color = when { isError -> YuberaErrorText; success -> YuberaSuccessText; else -> YuberaMuted },
             modifier = Modifier.padding(12.dp),
             style = MaterialTheme.typography.bodySmall
         )

@@ -5,6 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -30,11 +32,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.navArgument
 import com.yubera.app.core.ui.theme.YuberaBackground
+import com.yubera.app.core.ui.components.rememberSystemAnimationsEnabled
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaPrimary
 import com.yubera.app.core.ui.theme.YuberaSurface
 import com.yubera.app.features.anime.AnimeDetailScreen
 import com.yubera.app.features.catalog.CatalogScreen
+import com.yubera.app.features.home.RandomAnimeScreen
+import com.yubera.app.features.home.EditorialCollectionsScreen
+import com.yubera.app.features.home.EditorialCollectionDetailScreen
 import com.yubera.app.features.home.HomeScreen
 import com.yubera.app.features.home.HomeCategoryScreen
 import com.yubera.app.features.home.HomeViewModel
@@ -44,10 +50,16 @@ import com.yubera.app.features.news.NewsScreen
 import com.yubera.app.features.news.NewsViewModel
 import com.yubera.app.features.news.NewsDetailScreen
 import com.yubera.app.features.news.NewsBookmarksScreen
+import com.yubera.app.features.notifications.NotificationsScreen
 import com.yubera.app.features.player.PlayerScreen
+import com.yubera.app.features.profile.AboutScreen
+import com.yubera.app.features.profile.FriendsScreen
+import com.yubera.app.features.profile.PublicProfileScreen
+import com.yubera.app.features.profile.PublicCollectionDetailScreen
 import com.yubera.app.features.profile.ProfileScreen
 import com.yubera.app.features.profile.ProfileEditScreen
 import com.yubera.app.features.profile.ProfileCollectionsScreen
+import com.yubera.app.features.profile.CollectionFormScreen
 import com.yubera.app.features.profile.ProfileCollectionDetailScreen
 import com.yubera.app.features.profile.SettingsViewModel
 import com.yubera.app.features.support.SupportScreen
@@ -55,9 +67,12 @@ import com.yubera.app.features.support.SupportScreen
 @Composable
 fun AppNavHost(
     pendingAnimeRoute: PendingAnimeRoute? = null,
-    onAnimeRouteHandled: () -> Unit = {}
+    onAnimeRouteHandled: () -> Unit = {},
+    openNotificationsOnLaunch: Boolean = false,
+    onNotificationsRouteHandled: () -> Unit = {}
 ) {
     val navController = rememberNavController()
+    val systemAnimationsEnabled = rememberSystemAnimationsEnabled()
     LaunchedEffect(pendingAnimeRoute) {
         val route = pendingAnimeRoute ?: return@LaunchedEffect
         if (route.episodeNumber != null) {
@@ -67,12 +82,18 @@ fun AppNavHost(
         }
         onAnimeRouteHandled()
     }
+    LaunchedEffect(openNotificationsOnLaunch) {
+        if (openNotificationsOnLaunch) {
+            navController.navigate("notifications") { launchSingleTop = true }
+            onNotificationsRouteHandled()
+        }
+    }
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route
     var catalogResetNonce by remember { mutableIntStateOf(0) }
     var myResetNonce by remember { mutableIntStateOf(0) }
     var profileResetNonce by remember { mutableIntStateOf(0) }
-    val isDetailRoute = currentRoute?.startsWith("anime/") == true ||
+    val isDetailRoute = currentRoute == "notifications" || currentRoute == "random-anime" || currentRoute?.startsWith("anime/") == true ||
         currentRoute?.startsWith("player/") == true || currentRoute?.startsWith("news/") == true || currentRoute?.startsWith("my-list/") == true || currentRoute == "news-bookmarks"
 
     Scaffold(
@@ -83,7 +104,9 @@ fun AppNavHost(
                     AppDestination.all.forEach { destination ->
                         NavigationBarItem(
                             modifier = Modifier.testTag("bottom-nav-${destination.route}"),
-                            selected = currentRoute == destination.route || (currentRoute == "support" && destination.route == AppDestination.Home.route),
+                            selected = currentRoute == destination.route ||
+                                (currentRoute?.startsWith("profile-") == true && destination.route == AppDestination.Profile.route) ||
+                                (currentRoute == "support" && destination.route == AppDestination.Home.route),
                             onClick = {
                                 if (currentRoute == destination.route) {
                                     when (destination.route) {
@@ -125,10 +148,10 @@ fun AppNavHost(
             navController = navController,
             startDestination = AppDestination.Home.route,
             modifier = Modifier.padding(padding),
-            enterTransition = { fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { it / 12 }) },
-            exitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { -it / 24 }) },
-            popEnterTransition = { fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { -it / 12 }) },
-            popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { it / 24 }) }
+            enterTransition = { if (systemAnimationsEnabled) fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { it / 12 }) else EnterTransition.None },
+            exitTransition = { if (systemAnimationsEnabled) fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { -it / 24 }) else ExitTransition.None },
+            popEnterTransition = { if (systemAnimationsEnabled) fadeIn(tween(190)) + slideInHorizontally(tween(190), initialOffsetX = { -it / 12 }) else EnterTransition.None },
+            popExitTransition = { if (systemAnimationsEnabled) fadeOut(tween(160)) + slideOutHorizontally(tween(160), targetOffsetX = { it / 24 }) else ExitTransition.None }
         ) {
             composable(AppDestination.Home.route) {
                 HomeScreen(
@@ -137,6 +160,7 @@ fun AppNavHost(
                         val route = "player/${Uri.encode(id)}" + (episode?.let { "?episode=$it" } ?: "")
                         navController.navigate(route)
                     },
+                    onRandomAnimeClick = { navController.navigate("random-anime") },
                     onCollectionsClick = { navController.navigate("collections") },
                     onNotificationsClick = { navController.navigate("notifications") },
                     onViewAll = { category -> navController.navigate("home-list/${Uri.encode(category)}") },
@@ -161,14 +185,30 @@ fun AppNavHost(
                     viewModel = sharedHomeViewModel
                 )
             }
-            composable("collections") {
-                HomeSimpleDestination("Подборки", "Тематические коллекции будут оформлены отдельным техническим заданием.", { navController.popBackStack() })
+            composable("random-anime") {
+                RandomAnimeScreen(
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
             }
-            composable("notifications") { backStackEntry ->
-                val homeEntry = remember(backStackEntry) { navController.getBackStackEntry(AppDestination.Home.route) }
-                val homeViewModel: HomeViewModel = hiltViewModel(homeEntry)
-                LaunchedEffect(homeViewModel) { homeViewModel.markNotificationsRead() }
-                HomeSimpleDestination("Уведомления", "Экран уведомлений будет оформлен отдельным техническим заданием. Сейчас доступны системные уведомления о выходе серий.", { navController.popBackStack() })
+            composable("collections") {
+                EditorialCollectionsScreen(
+                    onBack = { navController.popBackStack() },
+                    onCollectionClick = { id -> navController.navigate("editorial-collection/${Uri.encode(id)}") }
+                )
+            }
+            composable("editorial-collection/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                EditorialCollectionDetailScreen(
+                    collectionId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
+            }
+            composable("notifications") {
+                NotificationsScreen(
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
             }
             composable(AppDestination.Catalog.route) {
                 CatalogScreen(onAnimeClick = { anime -> navController.navigate("anime/${Uri.encode(anime.id)}") }, onNotificationsClick = { navController.navigate("notifications") }, resetKey = catalogResetNonce)
@@ -200,11 +240,51 @@ fun AppNavHost(
                     onCollection = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") }
                 )
             }
-            composable("profile-edit") { ProfileEditScreen(onBack = { navController.popBackStack() }) }
-            composable("profile-friends") { HomeSimpleDestination("Друзья", "Раздел подписок, подписчиков и поиска пользователей описан отдельным ТЗ.", { navController.popBackStack() }) }
+            composable("profile-edit") { editEntry ->
+                val profileEntry = remember(editEntry) { navController.getBackStackEntry(AppDestination.Profile.route) }
+                val profileViewModel: SettingsViewModel = hiltViewModel(profileEntry)
+                ProfileEditScreen(
+                    onBack = { navController.popBackStack() },
+                    onSaved = {
+                        profileViewModel.refreshAccountProfile()
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable("profile-friends") {
+                FriendsScreen(
+                    onBack = { navController.popBackStack() },
+                    onProfileClick = { userId -> navController.navigate("profile-public/${Uri.encode(userId)}") }
+                )
+            }
+            composable("profile-public/{userId}", arguments = listOf(navArgument("userId") { type = NavType.StringType })) { entry ->
+                PublicProfileScreen(
+                    userId = entry.arguments?.getString("userId").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onCollectionClick = { id -> navController.navigate("profile-public-collection/${Uri.encode(id)}") }
+                )
+            }
+            composable("profile-public-collection/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                PublicCollectionDetailScreen(
+                    collectionId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }
+                )
+            }
             composable("profile-legal") { HomeSimpleDestination("Правовая информация", "Пользовательское соглашение и политика конфиденциальности проекта.", { navController.popBackStack() }) }
-            composable("profile-about") { HomeSimpleDestination("О проекте", "YUBERA · Информация о проекте и его целях.", { navController.popBackStack() }) }
-            composable("profile-collections") { ProfileCollectionsScreen(onBack = { navController.popBackStack() }, onCollectionClick = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") }) }
+            composable("profile-about") { AboutScreen(onBack = { navController.popBackStack() }) }
+            composable("profile-collections") {
+                ProfileCollectionsScreen(
+                    onBack = { navController.popBackStack() },
+                    onCollectionClick = { id -> navController.navigate("profile-collection/${Uri.encode(id)}") },
+                    onCreateCollection = { navController.navigate("profile-collection-create") },
+                    onEditCollection = { id -> navController.navigate("profile-collection-edit/${Uri.encode(id)}") }
+                )
+            }
+            composable("profile-collection-create") { CollectionFormScreen(collectionId = null, onBack = { navController.popBackStack() }) }
+            composable("profile-collection-edit/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                CollectionFormScreen(collectionId = entry.arguments?.getString("id"), onBack = { navController.popBackStack() })
+            }
             composable("profile-collection/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry -> ProfileCollectionDetailScreen(collectionId = entry.arguments?.getString("id").orEmpty(), onBack = { navController.popBackStack() }, onAnimeClick = { id -> navController.navigate("anime/${Uri.encode(id)}") }) }
             composable("support") { SupportScreen(onBack = { navController.popBackStack() }) }
             composable(

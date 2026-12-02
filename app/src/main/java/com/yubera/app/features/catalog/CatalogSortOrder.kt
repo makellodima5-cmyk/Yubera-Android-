@@ -16,6 +16,9 @@ data class CatalogFilters(
     val minRating: Double = 0.0
 )
 
+val CatalogFilters.hasActiveFilters: Boolean
+    get() = status != null || kind != null || genres.isNotEmpty() || ageRating != null || yearFrom != null || yearTo != null || minRating > 0.0
+
 fun List<AnimeCatalogItem>.filterForCatalog(query: String, genre: String?, year: Int?, status: String?): List<AnimeCatalogItem> =
     filterForCatalog(query, CatalogFilters(status=status, genres=genre?.let(::setOf) ?: emptySet(), yearFrom=year, yearTo=year))
 
@@ -42,6 +45,12 @@ fun List<AnimeCatalogItem>.sortedForCatalog(order: CatalogSortOrder): List<Anime
     CatalogSortOrder.YEAR -> sortedWith(compareByDescending<AnimeCatalogItem>{it.year.takeIf{y->y>0} ?: Int.MIN_VALUE}.thenBy{it.title.lowercase()})
     CatalogSortOrder.TITLE -> sortedBy{it.title.lowercase()}
 }
+
+internal fun catalogCardMetadata(anime: AnimeCatalogItem): String = listOfNotNull(
+    anime.kind?.takeIf(String::isNotBlank),
+    anime.year.takeIf { it > 0 }?.toString(),
+    anime.episodes.takeIf { it > 0 }?.let { "$it сер." }
+).joinToString(" · ")
 
 fun CatalogFilters.validate(maxYear: Int): String? {
     if (yearFrom != null && yearFrom !in 1900..maxYear) return "Укажите корректный год «От»."
@@ -82,4 +91,13 @@ private fun fuzzyPrefixMatch(title:String, query:String):Boolean {
     var qi=0
     for(ch in prefix) if(qi<query.length && ch==query[qi]) qi++
     return qi>=query.length-1
+}
+
+/** Search keeps relevance tiers intact while honoring the selected sort inside each tier. */
+fun List<AnimeCatalogItem>.sortedForCatalogSearch(query: String, order: CatalogSortOrder): List<AnimeCatalogItem> {
+    if (query.isBlank()) return sortedForCatalog(order)
+    return groupBy { searchPriority(it, query) }
+        .toSortedMap()
+        .values
+        .flatMap { tier -> tier.sortedForCatalog(order) }
 }

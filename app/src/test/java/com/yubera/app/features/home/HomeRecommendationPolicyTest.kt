@@ -56,13 +56,13 @@ class HomeRecommendationPolicyTest {
     }
 
     @Test
-    fun continueWatchingKeepsIncompleteAndOngoingTitles() {
+    fun continueWatchingKeepsIncompleteAndExcludesCompletedOngoingEpisode() {
         val incomplete = anime("incomplete", episodes = 12)
         val ongoing = anime("ongoing", episodes = 12, status = "Онгоинг")
         assertTrue(isContinueWatchingEligible(incomplete, progress("incomplete", currentEpisode = 5, completedEpisode = 4)))
-        assertTrue(isContinueWatchingEligible(ongoing, progress("ongoing", currentEpisode = 12, completedEpisode = 12)))
+        assertFalse(isContinueWatchingEligible(ongoing, progress("ongoing", currentEpisode = 12, completedEpisode = 12)))
+        assertTrue(isContinueWatchingEligible(ongoing, progress("ongoing", currentEpisode = 12, completedEpisode = 11)))
     }
-
     private fun progress(animeId: String, currentEpisode: Int, completedEpisode: Int) = AnimeProgressEntity(
         animeId = animeId,
         seasonNumber = null,

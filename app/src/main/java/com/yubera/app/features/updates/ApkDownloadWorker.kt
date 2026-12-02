@@ -13,7 +13,7 @@ class ApkDownloadWorker(context: Context, params: WorkerParameters) : CoroutineW
     override suspend fun doWork(): Result {
         val url = inputData.getString(KEY_URL) ?: return Result.failure()
         val checksum = inputData.getString(KEY_SHA256)?.lowercase() ?: return Result.failure()
-        if (!url.startsWith("https://") || !checksum.matches(Regex("[0-9a-f]{64}"))) return Result.failure()
+        if (!ApkDownloadUrlPolicy.isAllowed(url) || !checksum.matches(Regex("[0-9a-f]{64}"))) return Result.failure()
         val expectedSize = inputData.getLong(KEY_EXPECTED_SIZE, -1L)
         val expectedVersionCode = inputData.getInt(KEY_EXPECTED_VERSION_CODE, -1)
         if (expectedVersionCode <= 0) return Result.failure()
@@ -30,13 +30,12 @@ class ApkDownloadWorker(context: Context, params: WorkerParameters) : CoroutineW
                 if (connection.responseCode in REDIRECT_CODES) {
                     val location = connection.getHeaderField("Location") ?: return Result.failure()
                     if (redirectCount == MAX_REDIRECTS) return Result.failure()
-                    val next = URL(currentUrl, location)
-                    if (!next.protocol.equals("https", true) || next.host.lowercase() !in DOWNLOAD_HOSTS) return Result.failure()
-                    currentUrl = next
+                    val next = ApkDownloadUrlPolicy.resolveRedirect(currentUrl.toString(), location) ?: return Result.failure()
+                    currentUrl = URL(next)
                     continue
                 }
                 if (connection.responseCode !in 200..299) return Result.retry()
-                if (currentUrl.host.lowercase() !in DOWNLOAD_HOSTS) return Result.failure()
+                if (!ApkDownloadUrlPolicy.isAllowed(currentUrl.toString())) return Result.failure()
                 val contentLength = connection.contentLengthLong
                 if (expectedSize > 0 && contentLength > 0 && contentLength != expectedSize) return Result.failure()
 
@@ -102,11 +101,6 @@ class ApkDownloadWorker(context: Context, params: WorkerParameters) : CoroutineW
         const val MAX_APK_BYTES = 250L * 1024L * 1024L
         const val MAX_REDIRECTS = 3
         val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
-        val DOWNLOAD_HOSTS = setOf(
-            "yume-website.yumesupport833.workers.dev",
-            "objects.githubusercontent.com",
-            "release-assets.githubusercontent.com",
-            "github.com"
-        )
+
     }
 }

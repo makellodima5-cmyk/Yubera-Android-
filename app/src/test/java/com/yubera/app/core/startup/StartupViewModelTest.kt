@@ -1,6 +1,12 @@
 package com.yubera.app.core.startup
 
 import com.yubera.app.core.session.SessionStateProvider
+import com.yubera.app.core.catalog.AnimeCatalogItem
+import com.yubera.app.core.catalog.CatalogRepository
+import com.yubera.app.core.database.entity.NewsArticleEntity
+import com.yubera.app.core.news.NewsRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +35,7 @@ class StartupViewModelTest {
     @Test
     fun keepsStartupVisibleUntilInitializationCompletes() = runBlocking {
         val sessionProvider = DeferredSessionStateProvider()
-        val viewModel = StartupViewModel(StartupCoordinator(sessionProvider))
+        val viewModel = StartupViewModel(startupCoordinator(sessionProvider))
 
         assertEquals(StartupUiState.Initializing, viewModel.uiState.value)
         assertEquals(1, sessionProvider.readCount)
@@ -44,7 +50,7 @@ class StartupViewModelTest {
 
     @Test
     fun splashCompletionIsRetainedByTheActivityViewModel() = runBlocking {
-        val viewModel = StartupViewModel(StartupCoordinator(FailingSessionStateProvider()))
+        val viewModel = StartupViewModel(startupCoordinator(FailingSessionStateProvider()))
         assertEquals(false, viewModel.isSplashCompleted())
         viewModel.markSplashCompleted()
         assertEquals(true, viewModel.isSplashCompleted())
@@ -53,10 +59,41 @@ class StartupViewModelTest {
     @Test
     fun exposesRetryableFailureWhenInitializationThrows() = runBlocking {
         val viewModel = StartupViewModel(
-            StartupCoordinator(FailingSessionStateProvider())
+            startupCoordinator(FailingSessionStateProvider())
         )
 
         assertEquals(StartupUiState.Failed(retryable = true), viewModel.uiState.value)
+    }
+
+
+    private fun startupCoordinator(sessionProvider: SessionStateProvider) =
+        StartupCoordinator(sessionProvider, FakeCatalogRepository(), FakeNewsRepository())
+
+    private class FakeNewsRepository : NewsRepository {
+        override fun observeNews(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
+        override fun observeBookmarkedNews(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
+        override fun observeBookmarkedIds(): Flow<List<Long>> = flowOf(emptyList())
+        override fun observeNewsArticle(articleId: Long): Flow<NewsArticleEntity?> = flowOf(null)
+        override suspend fun setBookmarked(articleId: Long, bookmarked: Boolean) = Unit
+        override suspend fun refresh(force: Boolean) = Unit
+        override suspend fun refreshArticle(articleId: Long) = Unit
+    }
+
+    private class FakeCatalogRepository : CatalogRepository {
+        override fun observeCatalog(): Flow<List<AnimeCatalogItem>> = flowOf(
+            listOf(
+                AnimeCatalogItem(
+                    id = "test", title = "Test", englishTitle = null, originalTitle = "Test", year = 2026,
+                    episodes = 1, rating = 8.0, genres = emptyList(), status = "ongoing", description = "",
+                    posterUrl = null, bannerUrl = null, kind = "TV", ageRating = null, nextEpisodeAt = null,
+                    episodesAired = null, airedOn = null, studios = emptyList(), youtubeTrailerId = null,
+                    kodikAvailable = true
+                )
+            )
+        )
+        override fun observeAnime(animeId: String): Flow<AnimeCatalogItem?> = flowOf(null)
+        override suspend fun refresh() = Unit
+        override suspend fun refreshIfStale() = Unit
     }
 
     private class DeferredSessionStateProvider : SessionStateProvider {

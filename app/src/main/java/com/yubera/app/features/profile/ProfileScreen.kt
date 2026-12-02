@@ -1,6 +1,5 @@
 package com.yubera.app.features.profile
 
-import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,16 +63,22 @@ fun ProfileScreen(
     val response by viewModel.communityData.collectAsState()
     val catalog by viewModel.catalog.collectAsState()
     val profile = response?.profile
-    val context = androidx.compose.ui.platform.LocalContext.current
     var fullBio by remember { mutableStateOf(false) }
     var bioNeedsExpand by remember { mutableStateOf(false) }
-    var coverTick by remember { mutableIntStateOf(0) }
+    var coverDay by remember { mutableLongStateOf(collectionCoverUtcDay(System.currentTimeMillis())) }
     val scroll = rememberScrollState()
 
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
     LaunchedEffect(viewModel) { viewModel.refreshAccountProfile() }
     LaunchedEffect(resetKey) { scroll.scrollTo(0); viewModel.refreshAccountProfile() }
-    LaunchedEffect(Unit) { while (true) { delay(60 * 60 * 1_000L); coverTick++ } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            val nextUtcDay = (collectionCoverUtcDay(now) + 1L) * 86_400_000L
+            delay((nextUtcDay - now).coerceAtLeast(1L))
+            coverDay = collectionCoverUtcDay(System.currentTimeMillis())
+        }
+    }
     DisposableEffect(viewModel, lifecycleOwner) {
         val owner = lifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -179,9 +184,10 @@ fun ProfileScreen(
 
             ProfileLevelSupportCard(profile?.xp, profile?.support?.title, loading = profile == null && account.isLoading)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ProfileCounter(Icons.Default.BookmarkBorder, profile?.personalCollections, "Подборки", Modifier.weight(1f))
-                ProfileCounter(Icons.Default.Movie, profile?.personalTitles, "Тайтлы", Modifier.weight(1f))
-                ProfileCounter(Icons.Default.FavoriteBorder, profile?.personalCollectionLikes, "Лайки", Modifier.weight(1f))
+                val counters = response?.let { profileCounterSummary(it.collections) }
+                ProfileCounter(Icons.Default.BookmarkBorder, counters?.collectionCount, "Подборки", Modifier.weight(1f))
+                ProfileCounter(Icons.Default.Movie, counters?.titleCount, "Тайтлы", Modifier.weight(1f))
+                ProfileCounter(Icons.Default.FavoriteBorder, counters?.publicLikes, "Лайки", Modifier.weight(1f))
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -194,6 +200,7 @@ fun ProfileScreen(
                 }
             }
             val collections = response?.collections.orEmpty()
+            val coverIds = rememberCollectionCoverIds(collections, catalog, coverDay)
             if (collections.isEmpty() && response == null && account.isLoading) {
                 Card(colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = YuberaPrimary); Text("Загружаем подборки…", color = YuberaMuted) }
@@ -205,7 +212,7 @@ fun ProfileScreen(
             } else {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     collections.forEach { collection ->
-                        val chosenId = remember(collection.id, collection.animeIds, coverTick) { chooseCollectionCover(context, collection.id, collection.animeIds, catalog) }
+                        val chosenId = coverIds[collection.id]
                         val poster = catalog.firstOrNull { it.id == chosenId }?.posterUrl
                         val interaction = rememberYuberaPressInteractionSource()
                         Card(
@@ -215,18 +222,17 @@ fun ProfileScreen(
                             colors = CardDefaults.cardColors(containerColor = YuberaSurface), shape = RoundedCornerShape(16.dp)
                         ) {
                             Box(Modifier.fillMaxSize()) {
-                                if (!poster.isNullOrBlank()) AsyncImage(poster, collection.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                                else Box(Modifier.fillMaxSize().background(YuberaSurfaceElevated), contentAlignment = Alignment.Center) { Icon(Icons.Default.BookmarkBorder, null, tint = YuberaMuted, modifier = Modifier.size(52.dp)) }
-                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .9f)), startY = 0f, endY = 900f)))
+                                ProfileCollectionPoster(poster, collection.title, Modifier.fillMaxSize())
+                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, YuberaOverlayDisabled, YuberaOverlayStrong), startY = 0f, endY = 900f)))
                                 Column(Modifier.align(Alignment.BottomStart).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(collection.title, color = Color.White, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                    Text(collection.title, color = YuberaOnAccent, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Icon(if (collection.is_public == 1) Icons.Default.Public else Icons.Default.Lock, null, tint = Color.White.copy(alpha = .8f), modifier = Modifier.size(14.dp))
-                                        Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
+                                        Icon(if (collection.is_public == 1) Icons.Default.Public else Icons.Default.Lock, null, tint = YuberaOnAccent.copy(alpha = .8f), modifier = Modifier.size(14.dp))
+                                        Text(if (collection.is_public == 1) "Публичная" else "Приватная", color = YuberaOnAccent.copy(alpha = .8f), style = MaterialTheme.typography.labelSmall)
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Icon(Icons.Default.FavoriteBorder, null, tint = YuberaPrimary, modifier = Modifier.size(15.dp))
-                                        Text(collection.like_count.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall)
+                                        Text(collection.like_count.toString(), color = YuberaOnAccent, style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }
@@ -327,38 +333,8 @@ private fun ProfileDestinationCard(icon: androidx.compose.ui.graphics.vector.Ima
     }
 }
 
-private fun chooseCollectionCover(context: Context, collectionId: String, animeIds: List<String>, catalog: List<com.yubera.app.core.catalog.AnimeCatalogItem>): String? {
-    val availableIds = catalog.asSequence()
-        .filter { !it.posterUrl.isNullOrBlank() && it.id in animeIds }
-        .map { it.id }
-        .toList()
-    val prefs = context.getSharedPreferences("yubera_profile_collection_covers", Context.MODE_PRIVATE)
-    val cachedId = prefs.getString("id_$collectionId", null)
-    if (availableIds.isEmpty()) return cachedId?.takeIf { it in animeIds }
-    return chooseCollectionCoverId(availableIds, prefs, collectionId, System.currentTimeMillis())
-}
 
-internal data class CollectionCoverSelection(val id: String, val shouldPersist: Boolean)
-
-internal fun selectCollectionCoverId(availableIds: List<String>, oldId: String?, oldTime: Long, now: Long): CollectionCoverSelection? {
-    if (availableIds.isEmpty()) return null
-    if (oldId in availableIds && now >= oldTime && now - oldTime < 3_600_000L) return CollectionCoverSelection(oldId!!, false)
-    val candidates = if (availableIds.size > 1) availableIds.filter { it != oldId } else availableIds
-    val selected = candidates.randomOrNull() ?: oldId?.takeIf { it in availableIds } ?: availableIds.first()
-    return CollectionCoverSelection(selected, true)
-}
-
-internal fun chooseCollectionCoverId(availableIds: List<String>, prefs: android.content.SharedPreferences, collectionId: String, now: Long): String? {
-    val idKey = "id_$collectionId"
-    val timeKey = "time_$collectionId"
-    val oldId = prefs.getString(idKey, null)
-    val oldTime = prefs.getLong(timeKey, 0L)
-    val selection = selectCollectionCoverId(availableIds, oldId, oldTime, now) ?: return null
-    if (selection.shouldPersist) prefs.edit().putString(idKey, selection.id).putLong(timeKey, now).apply()
-    return selection.id
-}
-
-private fun profileFrameResource(frame: String): Int? = when(frame) {
+internal fun profileFrameResource(frame: String): Int? = when(frame) {
     "Admin_Frame_01.webp" -> R.drawable.admin_frame_01
     "Admin_Frame_02.webp" -> R.drawable.admin_frame_02
     "Admin_Frame_03.webp" -> R.drawable.admin_frame_03

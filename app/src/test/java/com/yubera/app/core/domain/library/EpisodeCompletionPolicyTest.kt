@@ -3,6 +3,7 @@ package com.yubera.app.core.domain.library
 import com.yubera.app.core.database.entity.AnimeProgressEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EpisodeCompletionPolicyTest {
@@ -48,63 +49,31 @@ class EpisodeCompletionPolicyTest {
     }
 
     @Test
-    fun marksPreviousEpisodeWhenOpeningTheNextSequentialEpisode() {
-        val previous = AnimeProgressEntity(
-            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
-            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L
-        )
-        val next = AnimeProgressEntity(
+    fun openingNextEpisodeDoesNotInferPreviousCompletion() {
+        val opened = AnimeProgressEntity(
             animeId = "anime-1", seasonNumber = null, episodeNumber = 4,
             positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 200L
         )
 
-        val result = EpisodeCompletionPolicy.markSequentialAdvance(next, previous, 4, 200L)
-
-        assertEquals(3, result.completedEpisodeNumber)
-        assertEquals(200L, result.completedAtEpochMillis)
-    }
-
-    @Test
-    fun sequentialAdvanceMovesCompletionMarkerForward() {
-        val previous = AnimeProgressEntity(
-            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
-            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L,
-            completedEpisodeNumber = 2, completedAtEpochMillis = 100L
-        )
-        val next = previous.copy(episodeNumber = 4, updatedAtEpochMillis = 200L, completedEpisodeNumber = null, completedAtEpochMillis = null)
-        val result = EpisodeCompletionPolicy.markSequentialAdvance(next, previous, 4, 200L)
-        assertEquals(3, result.completedEpisodeNumber)
-        assertEquals(200L, result.completedAtEpochMillis)
-    }
-
-    @Test
-    fun doesNotInferCompletionWhenSkippingAnEpisode() {
-        val previous = AnimeProgressEntity(
-            animeId = "anime-1", seasonNumber = null, episodeNumber = 3,
-            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 100L
-        )
-        val next = AnimeProgressEntity(
-            animeId = "anime-1", seasonNumber = null, episodeNumber = 5,
-            positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 200L
-        )
-
-        val result = EpisodeCompletionPolicy.markSequentialAdvance(next, previous, 5, 200L)
+        val result = EpisodeCompletionPolicy.merge(opened, null)
 
         assertNull(result.completedEpisodeNumber)
         assertNull(result.completedAtEpochMillis)
     }
 
-
     @Test
-    fun mergeKeepsExplicitSequentialCompletionMarker() {
-        val marked = AnimeProgressEntity(
+    fun explicitEndedSignalMarksEpisodeEvenWhenDurationIsUnavailable() {
+        val ended = AnimeProgressEntity(
             animeId = "anime-1", seasonNumber = null, episodeNumber = 4,
             positionMillis = 0L, durationMillis = 0L, updatedAtEpochMillis = 200L,
-            completedEpisodeNumber = 3, completedAtEpochMillis = 200L
+            completedEpisodeNumber = 4, completedAtEpochMillis = 200L
         )
-        val result = EpisodeCompletionPolicy.merge(marked, null)
-        assertEquals(3, result.completedEpisodeNumber)
+
+        val result = EpisodeCompletionPolicy.merge(ended, null)
+
+        assertEquals(4, result.completedEpisodeNumber)
         assertEquals(200L, result.completedAtEpochMillis)
+        assertTrue(EpisodeCompletionPolicy.isEpisodeCompleted(result))
     }
 
     @Test

@@ -84,6 +84,9 @@ class RoomPersonalLibraryRepository @Inject constructor(
         }
 
     override suspend fun saveProgress(progress: AnimeProgressEntity) =
+        savePlaybackProgress(progress, syncRemote = true)
+
+    override suspend fun savePlaybackProgress(progress: AnimeProgressEntity, syncRemote: Boolean) =
         mutationMutex.withLock {
             val accountId = requireAccountId()
             val current = animeProgressDao.getByAnimeId(accountId, progress.animeId)
@@ -92,21 +95,24 @@ class RoomPersonalLibraryRepository @Inject constructor(
                 accountId = accountId,
                 updatedAtEpochMillis = maxOf(progress.updatedAtEpochMillis, (current?.updatedAtEpochMillis ?: 0L) + 1L)
             ))
-            syncTrigger.enqueue()
+            if (syncRemote) syncTrigger.enqueue()
         }
 
-    override suspend fun subscribeToAnime(animeId: String, notificationsEnabled: Boolean, updatedAtEpochMillis: Long) =
+    override suspend fun subscribeToAnime(animeId: String, notificationsEnabled: Boolean, updatedAtEpochMillis: Long, voiceId: String) =
         mutationMutex.withLock {
             val accountId = requireAccountId()
+            require(voiceId.isNotBlank()) { "Выберите озвучку для подписки." }
             val current = animeSubscriptionDao.getByAnimeId(accountId, animeId)
             val timestamp = maxOf(updatedAtEpochMillis, (current?.updatedAtEpochMillis ?: 0L) + 1L)
+            val sameVoice = current?.voiceId == voiceId
             animeSubscriptionDao.upsert(AnimeSubscriptionEntity(
                 animeId = animeId,
                 notificationsEnabled = notificationsEnabled,
                 updatedAtEpochMillis = timestamp,
-                lastKnownEpisodesAired = current?.lastKnownEpisodesAired,
+                lastKnownEpisodesAired = current?.lastKnownEpisodesAired.takeIf { sameVoice },
                 isSubscribed = true,
-                accountId = accountId
+                accountId = accountId,
+                voiceId = voiceId
             ))
             syncTrigger.enqueue()
         }

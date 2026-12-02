@@ -7,6 +7,7 @@ import com.yubera.app.data.auth.YuberaProfileApi
 import com.yubera.app.data.auth.YuberaCommunityProfile
 import com.yubera.app.data.auth.YuberaCommunityResponse
 import com.yubera.app.data.auth.YuberaProfileUpdateRequest
+import com.yubera.app.data.auth.safeYuberaHttpError
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -23,6 +24,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.InputStream
+import java.io.ByteArrayOutputStream
 
 data class ProfileEditState(
     val profile: YuberaCommunityProfile? = null,
@@ -37,6 +40,22 @@ data class ProfileEditState(
     val saved: Boolean = false
 )
 
+internal const val MAX_AVATAR_INPUT_BYTES = 2 * 1024 * 1024
+
+internal fun readAvatarInputBounded(input: InputStream): ByteArray? {
+    val output = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    var total = 0
+    while (true) {
+        val count = input.read(buffer)
+        if (count < 0) break
+        total += count
+        if (total > MAX_AVATAR_INPUT_BYTES) return null
+        output.write(buffer, 0, count)
+    }
+    return output.toByteArray().takeIf { it.isNotEmpty() }
+}
+
 @HiltViewModel
 class ProfileEditViewModel @Inject constructor(
     private val api: YuberaProfileApi,
@@ -48,29 +67,42 @@ class ProfileEditViewModel @Inject constructor(
     private val profileCache = context.getSharedPreferences("yubera_profile_cache", Context.MODE_PRIVATE)
     private val profileJson = Json { ignoreUnknownKeys = true }
 
+    private var profileAccountId: String? = null
+    private var loadJob: kotlinx.coroutines.Job? = null
+
     fun load() {
-        if (mutable.value.loading && mutable.value.profile != null) return
+        loadJob?.cancel()
         mutable.value = mutable.value.copy(loading = true, error = null)
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val accountId = auth.getStoredAccountId()
+            if (profileAccountId != accountId) {
+                profileAccountId = accountId
+                mutable.value = ProfileEditState(loading = true)
+            }
             if (accountId != null) {
                 profileCache.getString("community_${accountId}", null)?.let { cached ->
                     runCatching { profileJson.decodeFromString<YuberaCommunityResponse>(cached) }
                         .getOrNull()?.profile?.let { p ->
-                            if (mutable.value.profile == null) mutable.value = mutable.value.copy(
-                                profile = p, bio = p.bio, visibility = p.visibility, selectedFrame = p.avatarFrame,
-                                category = initialFrameCategory(p)
-                            )
+                            if (profileAccountId == accountId && mutable.value.profile == null) {
+                                mutable.value = mutable.value.copy(
+                                    profile = p, bio = p.bio, visibility = p.visibility, selectedFrame = p.avatarFrame,
+                                    category = initialFrameCategory(p)
+                                )
+                            }
                         }
                 }
             }
             val authorization = auth.getSessionAuthorization()
-            if (authorization == null) {
+            if (authorization == null || accountId == null) {
                 mutable.value = mutable.value.copy(loading = false, error = "Войдите в аккаунт YUBERA.")
                 return@launch
             }
             try {
                 val result = api.getMyProfile(authorization)
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = ProfileEditState(loading = false, error = "Аккаунт изменился. Загрузите профиль заново.")
+                    return@launch
+                }
                 val p = result.profile
                 if (!result.authenticated || p == null) {
                     mutable.value = mutable.value.copy(loading = false, error = "Профиль не найден. Войдите в аккаунт заново.")
@@ -80,8 +112,13 @@ class ProfileEditViewModel @Inject constructor(
                     profile = p, bio = p.bio, visibility = p.visibility, selectedFrame = p.avatarFrame,
                     category = profileFrameCategory(p.avatarFrame, p.isAdmin), loading = false
                 )
-                if (accountId != null) profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(result)).apply()
-            } catch (_: Exception) {
+                profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(result)).apply()
+            } catch (cause: Exception) {
+                if (cause is kotlinx.coroutines.CancellationException) throw cause
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = ProfileEditState(loading = false, error = "Аккаунт изменился. Загрузите профиль заново.")
+                    return@launch
+                }
                 mutable.value = mutable.value.copy(loading = false, error = "Не удалось загрузить профиль. Сохранённые данные доступны офлайн.")
             }
         }
@@ -101,8 +138,7 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         var cropped: Bitmap? = null
         var resized: Bitmap? = null
         try {
-            val raw = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@withContext null
-            if (raw.size > 2 * 1024 * 1024) return@withContext null
+            val raw = context.contentResolver.openInputStream(uri)?.use(::readAvatarInputBounded) ?: return@withContext null
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(raw, 0, raw.size, bounds)
             var sampleSize = 1
@@ -128,10 +164,12 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
             } while (bytes.size > 140_000 && quality >= 45)
             if (bytes.size > 150_000) return@withContext null
             "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (_: Exception) { null }
         finally {
-            if (resized != null && resized !== cropped && resized !== source) resized.recycle()
-            if (cropped != null && cropped !== source && cropped !== resized) cropped.recycle()
+            if (resized != null) resized.recycle()
+            if (cropped != null && cropped !== resized) cropped.recycle()
             if (source != null && source !== cropped && source !== resized) source.recycle()
         }
     }
@@ -140,6 +178,11 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         val s = mutable.value
         if (s.saving || s.profile == null) return
         val p = s.profile
+        val accountId = profileAccountId
+        if (accountId == null || auth.getStoredAccountId() != accountId) {
+            mutable.value = s.copy(error = "Аккаунт изменился. Загрузите профиль заново перед сохранением.")
+            return
+        }
         val frame = s.selectedFrame
         if (frame != null) {
             val available = isProfileFrameAvailable(frame, p)
@@ -151,27 +194,66 @@ private suspend fun compressAvatar(uri: Uri): String? = withContext(Dispatchers.
         viewModelScope.launch {
             mutable.value = s.copy(saving = true, error = null)
             val authorization = auth.getSessionAuthorization()
-            if (authorization == null) {
-                mutable.value = mutable.value.copy(saving = false, error = "Сессия истекла. Войдите снова.")
+            if (authorization == null || auth.getStoredAccountId() != accountId) {
+                mutable.value = mutable.value.copy(saving = false, error = "Сессия или аккаунт изменились. Загрузите профиль заново.")
                 return@launch
             }
             try {
                 val compressedAvatar = if (s.selectedAvatarUri != null) compressAvatar(Uri.parse(s.selectedAvatarUri)) else null
                 if (s.selectedAvatarUri != null && compressedAvatar == null) throw IllegalStateException("Не удалось обработать изображение. Выберите другой файл.")
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился. Загрузите профиль заново.")
+                    return@launch
+                }
                 val result = api.updateProfile(authorization, YuberaProfileUpdateRequest(
                     bio = s.bio, visibility = s.visibility, avatarFrame = s.selectedFrame,
                     avatarDataUrl = compressedAvatar
                 ))
                 if (!result.ok) throw IllegalStateException(result.error ?: "Не удалось сохранить профиль.")
-                val refreshed = runCatching { api.getMyProfile(authorization) }.getOrNull()
-                val cachedAccountId = auth.getStoredAccountId()
-                if (cachedAccountId != null && refreshed?.profile != null && refreshed.authenticated) {
-                    profileCache.edit().putString("community_${cachedAccountId}", profileJson.encodeToString(refreshed)).apply()
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился во время сохранения. Повторно загрузите профиль.")
+                    return@launch
                 }
-                mutable.value = mutable.value.copy(saving = false, saved = true)
+                val refreshed = try {
+                    api.getMyProfile(authorization)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                if (auth.getStoredAccountId() != accountId) {
+                    mutable.value = mutable.value.copy(saving = false, error = "Аккаунт изменился после сохранения. Повторно загрузите профиль.")
+                    return@launch
+                }
+                if (refreshed?.profile != null && refreshed.authenticated) {
+                    val updatedProfile = refreshed.profile
+                    profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(refreshed)).apply()
+                    mutable.value = mutable.value.copy(
+                        profile = updatedProfile,
+                        bio = updatedProfile.bio,
+                        visibility = updatedProfile.visibility,
+                        selectedFrame = updatedProfile.avatarFrame,
+                        category = profileFrameCategory(updatedProfile.avatarFrame, updatedProfile.isAdmin),
+                        selectedAvatarUri = null,
+                        saving = false,
+                        saved = true
+                    )
+                } else {
+                    // The POST returned ok=true; the server has confirmed the write.
+                    mutable.value = mutable.value.copy(
+                        bio = s.bio,
+                        visibility = s.visibility,
+                        profile = p.copy(bio = s.bio, visibility = s.visibility, avatarFrame = s.selectedFrame),
+                        saving = false,
+                        saved = true
+                    )
+                }
                 onSaved()
             } catch (e: Exception) {
-                mutable.value = mutable.value.copy(saving = false, error = e.message ?: "Ошибка сохранения. Изменения не потеряны.")
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                val message = if (e is retrofit2.HttpException) safeYuberaHttpError(e)
+                else e.message ?: "Ошибка сохранения. Изменения не потеряны."
+                mutable.value = mutable.value.copy(saving = false, error = message)
             }
         }
     }

@@ -5,8 +5,10 @@ import android.app.Dialog
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import android.net.Uri
 import android.view.View
 import android.view.WindowManager
+import android.webkit.CookieManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -40,6 +42,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -47,8 +51,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.delay
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.yubera.app.core.player.KodikLinkPolicy
+import com.yubera.app.core.player.KodikPlaybackSnapshot
+import com.yubera.app.core.player.parseKodikPlaybackSnapshot
+import com.yubera.app.core.player.buildKodikResumeUrl
 import com.yubera.app.core.network.YuberaEndpoints
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
@@ -141,8 +149,14 @@ fun PlayerScreen(
                     KodikEmbedWebView(
                         url = playerUrl,
                         retryNonce = retryNonce,
+                        resumeAtMillis = state.progress?.takeIf {
+                            it.episodeNumber == state.selectedEpisodeNumber &&
+                                it.preferredSourceId == state.selectedSourceId &&
+                                (it.completedEpisodeNumber ?: 0) < (it.episodeNumber ?: 0)
+                        }?.positionMillis ?: 0L,
                         modifier = Modifier.fillMaxWidth().weight(1f),
-                        onFullscreenChanged = { isFullscreen = it }
+                        onFullscreenChanged = { isFullscreen = it },
+                        onPlaybackSnapshot = viewModel::recordPlaybackSnapshot
                     )
                 }
                 if (!isFullscreen) {
@@ -171,15 +185,47 @@ internal fun KodikEmbedWebView(
     url: String,
     retryNonce: Int,
     modifier: Modifier = Modifier,
-    onFullscreenChanged: (Boolean) -> Unit
+    resumeAtMillis: Long = 0L,
+    onFullscreenChanged: (Boolean) -> Unit,
+    onPlaybackSnapshot: (KodikPlaybackSnapshot) -> Unit = {}
 ) {
     var loading by remember(url, retryNonce) { mutableStateOf(true) }
     var loadError by remember(url, retryNonce) { mutableStateOf<String?>(null) }
+    var activeWebView by remember(url, retryNonce) { mutableStateOf<WebView?>(null) }
+    val initialResumeAtMillis = remember(url, retryNonce) { resumeAtMillis }
+    val latestPlaybackCallback by rememberUpdatedState(onPlaybackSnapshot)
     val context = LocalContext.current
     val chromeClient = remember(context) { FullscreenKodikWebChromeClient(context, onFullscreenChanged) }
 
     DisposableEffect(chromeClient) {
         onDispose { chromeClient.hideCustomView() }
+    }
+
+    LaunchedEffect(activeWebView, url, retryNonce) {
+        val webView = activeWebView ?: return@LaunchedEffect
+        var lastSnapshot: KodikPlaybackSnapshot? = null
+        while (activeWebView === webView) {
+            webView.evaluateJavascript("(window.__yuberaKodikFrameStatus || 'loading')") { raw ->
+                when (raw?.trim('"')) {
+                    "loaded" -> {
+                        loading = false
+                        loadError = null
+                    }
+                    "error", "timeout" -> {
+                        loading = false
+                        loadError = "Kodik не смог загрузить видеоплеер. Проверьте соединение и попробуйте перезагрузить."
+                    }
+                }
+            }
+            webView.evaluateJavascript("JSON.stringify(window.__yuberaKodikPlayback || null)") { raw ->
+                val snapshot = parseKodikPlaybackSnapshot(raw)
+                if (snapshot != null && snapshot != lastSnapshot) {
+                    lastSnapshot = snapshot
+                    latestPlaybackCallback(snapshot)
+                }
+            }
+            delay(1_500L)
+        }
     }
 
     Box(modifier = modifier) {
@@ -200,16 +246,25 @@ internal fun KodikEmbedWebView(
                     settings.loadsImagesAutomatically = true
                     settings.cacheMode = WebSettings.LOAD_DEFAULT
                     settings.userAgentString = WebSettings.getDefaultUserAgent(viewContext)
+                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                    CookieManager.getInstance().setAcceptCookie(true)
                     webChromeClient = chromeClient
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                            val target = request?.url?.toString() ?: return true
-                            return !KodikLinkPolicy.isTrustedHttpsUrl(target)
+                            val navigation = request ?: return true
+                            val target = navigation.url?.toString() ?: return true
+                            // The top-level page is our same-origin Android-only wrapper.
+                            // Kodik and streaming/CDN hosts are allowed only inside its iframe.
+                            return if (navigation.isForMainFrame) {
+                                !YuberaEndpoints.isTrustedAndroidPlayerUrl(target)
+                            } else {
+                                !KodikLinkPolicy.isSafeEmbeddedFrameUrl(target)
+                            }
                         }
 
                         @Deprecated("Deprecated in Java")
                         override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
-                            !KodikLinkPolicy.isTrustedHttpsUrl(url.orEmpty())
+                            !KodikLinkPolicy.isSafeEmbeddedFrameUrl(url.orEmpty())
 
                         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                             loading = true
@@ -217,7 +272,7 @@ internal fun KodikEmbedWebView(
                         }
 
                         override fun onPageFinished(view: WebView?, url: String?) {
-                            loading = false
+                            // Wait for the cross-origin Kodik iframe itself, not just our wrapper document.
                         }
 
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
@@ -234,20 +289,26 @@ internal fun KodikEmbedWebView(
                             }
                         }
                     }
-                    tag = url
-                    if (KodikLinkPolicy.isTrustedHttpsUrl(url)) loadEmbedWrapper(url)
+                    val embedUrl = buildKodikResumeUrl(url, initialResumeAtMillis)
+                    tag = embedUrl
+                    if (KodikLinkPolicy.isTrustedHttpsUrl(url)) {
+                        activeWebView = this
+                        loadEmbedWrapper(url, initialResumeAtMillis)
+                    }
                 }
             },
             update = { webView ->
-                if (webView.tag != url && KodikLinkPolicy.isTrustedHttpsUrl(url)) {
-                    webView.tag = url
+                val embedUrl = buildKodikResumeUrl(url, initialResumeAtMillis)
+                if (webView.tag != embedUrl && KodikLinkPolicy.isTrustedHttpsUrl(url)) {
+                    webView.tag = embedUrl
                     loading = true
                     loadError = null
                     webView.stopLoading()
-                    webView.loadEmbedWrapper(url)
+                    webView.loadEmbedWrapper(url, initialResumeAtMillis)
                 }
             },
             onRelease = { webView ->
+                if (activeWebView === webView) activeWebView = null
                 webView.stopLoading()
                 chromeClient.hideCustomView()
                 webView.webChromeClient = null
@@ -271,22 +332,18 @@ internal fun KodikEmbedWebView(
         }
     }
 }
-
-private fun WebView.loadEmbedWrapper(playerUrl: String) {
+private fun WebView.loadEmbedWrapper(playerUrl: String, resumeAtMillis: Long) {
     if (!KodikLinkPolicy.isTrustedHttpsUrl(playerUrl)) return
-    val safeUrl = playerUrl
-        .replace("&", "&amp;")
-        .replace("\"", "&quot;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-    val wrapper = """<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}#fallback{display:none;color:#fff;font:16px sans-serif;text-align:center;padding:24px;position:absolute;inset:0;box-sizing:border-box;background:#000}</style></head>
-<body><iframe id="kodik" src="$safeUrl" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div id="fallback">Не удалось загрузить встроенный плеер. Попробуйте перезагрузить.</div>
-<script>const f=document.getElementById('kodik'),e=document.getElementById('fallback');let done=false;f.addEventListener('load',()=>{done=true;e.style.display='none'});f.addEventListener('error',()=>{e.style.display='block'});setTimeout(()=>{if(!done)e.style.display='block'},20000);</script></body></html>"""
-    loadDataWithBaseURL(YuberaEndpoints.SITE_ORIGIN + "/android-player/", wrapper, "text/html", "UTF-8", null)
+    val embedUrl = buildKodikResumeUrl(playerUrl, resumeAtMillis)
+    val wrapperUrl = Uri.parse(YuberaEndpoints.SITE_ORIGIN)
+        .buildUpon()
+        .appendPath("api")
+        .appendPath("android-player")
+        .appendQueryParameter("url", embedUrl)
+        .build()
+        .toString()
+    loadUrl(wrapperUrl, mapOf("Referer" to (YuberaEndpoints.SITE_ORIGIN + "/")))
 }
-
 private class FullscreenKodikWebChromeClient(
     private val context: Context,
     private val onFullscreenChanged: (Boolean) -> Unit

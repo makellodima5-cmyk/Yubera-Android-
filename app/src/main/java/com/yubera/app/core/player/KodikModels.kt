@@ -22,7 +22,7 @@ interface KodikRepository {
  * kodikplayer.com.attacker.example.
  */
 object KodikLinkPolicy {
-    private val trustedHosts = setOf(
+    internal val trustedHostsForEmbed = setOf(
         "kodik.info",
         "kodik.biz",
         "kodik.cc",
@@ -31,6 +31,18 @@ object KodikLinkPolicy {
         "kodikres.com"
     )
 
+    private val trustedHosts = trustedHostsForEmbed
+
+    fun isTrustedOrigin(rawOrigin: String): Boolean {
+        val uri = runCatching { java.net.URI(rawOrigin) }.getOrNull() ?: return false
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        if (uri.rawUserInfo != null || (uri.port != -1 && uri.port != 443)) return false
+        if (uri.path.isNullOrEmpty().not() && uri.path != "/") return false
+        if (uri.rawQuery != null || uri.rawFragment != null) return false
+        val host = uri.host?.lowercase(java.util.Locale.ROOT)?.removeSuffix(".") ?: return false
+        return trustedHosts.any { host == it || host.endsWith(".$it") }
+    }
+
     fun isTrustedHttpsUrl(raw: String): Boolean {
         val uri = runCatching { java.net.URI(raw) }.getOrNull() ?: return false
         if (!uri.scheme.equals("https", ignoreCase = true)) return false
@@ -38,6 +50,22 @@ object KodikLinkPolicy {
         val host = uri.host?.lowercase(java.util.Locale.ROOT)?.removeSuffix(".") ?: return false
         return trustedHosts.any { host == it || host.endsWith(".$it") }
     }
+
+    /**
+     * Nested player frames may be hosted by a separate HTTPS streaming/CDN provider.
+     * Keep the wrapper's top-level navigation restricted to Kodik, but do not
+     * mistakenly block a legitimate secure iframe just because its host is not Kodik.
+     */
+    fun isSafeEmbeddedFrameUrl(raw: String): Boolean {
+        val uri = runCatching { java.net.URI(raw) }.getOrNull() ?: return false
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        if (uri.rawUserInfo != null || (uri.port != -1 && uri.port != 443)) return false
+        val host = uri.host?.lowercase(java.util.Locale.ROOT)?.removeSuffix(".") ?: return false
+        return host.isNotBlank()
+    }
+
+    fun isAllowedNavigation(raw: String, isMainFrame: Boolean): Boolean =
+        if (isMainFrame) isTrustedHttpsUrl(raw) else isSafeEmbeddedFrameUrl(raw)
 
     fun isSameTrustedHost(first: String?, second: String?): Boolean {
         val firstUri = first?.let { runCatching { java.net.URI(it) }.getOrNull() } ?: return false

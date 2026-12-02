@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import com.yubera.app.core.database.entity.AnimeProgressEntity
+import com.yubera.app.core.ui.theme.YuberaOnAccent
+import com.yubera.app.core.ui.theme.YuberaOverlayStrong
 import com.yubera.app.core.ui.theme.YuberaMuted
 import com.yubera.app.core.ui.theme.YuberaOnBackground
 import com.yubera.app.core.ui.theme.YuberaPrimary
@@ -55,29 +57,38 @@ import com.yubera.app.core.ui.components.rememberYuberaPressInteractionSource
 
 @Composable
 fun HomeAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? = null) {
+    // The home feed uses the same title-card component and layout as the catalog.
+    CatalogAnimeTile(anime, onClick, badge)
+}
+
+@Composable
+fun CatalogAnimeTile(anime: AnimeCatalogItem, onClick: () -> Unit, badge: String? = null) {
     val interaction = rememberYuberaPressInteractionSource()
     val screenWidth = LocalConfiguration.current.screenWidthDp
     val cardWidth = homeAnimeTileWidthDp(screenWidth).dp
-    Column(Modifier.width(cardWidth).yuberaPressScale(interaction).clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)) {
+    Column(
+        Modifier.width(cardWidth).yuberaPressScale(interaction)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
         Box(
-            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp)).background(YuberaSurface).border(1.dp, YuberaPrimary.copy(alpha = .12f), RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().aspectRatio(.68f).clip(RoundedCornerShape(12.dp))
+                .background(YuberaSurface).border(1.dp, YuberaPrimary.copy(alpha = .12f), RoundedCornerShape(12.dp))
         ) {
             AnimeImage(anime, Modifier.fillMaxSize())
-            Row(
-                Modifier.fillMaxWidth().padding(6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                anime.rating?.let { Pill("★ ${"%.1f".format(it)}") }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
-                    badge?.let { Pill(it) }
-                }
-            }
-            Box(Modifier.fillMaxWidth().height(86.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(listOf(Color.Transparent, YuberaScrim.copy(alpha = .92f))))) {
-                Text(anime.title, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 10.dp, vertical = 9.dp))
+            Row(Modifier.fillMaxWidth().padding(6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                if (badge == null) anime.rating?.let { Pill("★ " + "%.1f".format(it)) }
+                anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
+                badge?.let { Pill(it) }
             }
         }
+        Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        val meta = listOfNotNull(
+            anime.kind?.takeIf(String::isNotBlank),
+            anime.year.takeIf { it > 0 }?.toString(),
+            anime.episodes.takeIf { it > 0 }?.let { "$it серий" }
+        ).joinToString(" · ")
+        if (meta.isNotBlank()) Text(meta, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -97,9 +108,15 @@ fun HomeAnnouncementTile(anime: AnimeCatalogItem, onClick: () -> Unit) {
             }
             Column(Modifier.weight(1f).fillMaxHeight().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill("Анонс")
-                Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                if (anime.genres.isNotEmpty()) Text(anime.genres.take(2).joinToString(" · "), color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(anime.year.takeIf { it > 0 }?.toString(), anime.kind).joinToString(" · ")
+                Text(anime.title, color = YuberaOnBackground, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (anime.rating != null || !anime.ageRating.isNullOrBlank()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        anime.rating?.let { Pill("★ " + "%.1f".format(it)) }
+                        anime.ageRating?.takeIf(String::isNotBlank)?.let { Pill(it) }
+                    }
+                }
+                if (anime.genres.isNotEmpty()) Text(anime.genres.take(2).joinToString(" · "), color = YuberaMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val meta = listOfNotNull(anime.year.takeIf { it > 0 }?.toString(), anime.kind?.takeIf(String::isNotBlank)).joinToString(" · ")
                 if (meta.isNotBlank()) Text(meta, color = YuberaMuted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
         }
@@ -114,7 +131,7 @@ fun HomeProgressCard(anime: AnimeCatalogItem, progress: AnimeProgressEntity, onC
         Row(Modifier.fillMaxWidth().padding(10.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(width=104.dp,height=76.dp).clip(RoundedCornerShape(10.dp)).background(YuberaSurface)) {
                 AnimeImage(anime,Modifier.fillMaxSize())
-                Box(Modifier.align(Alignment.Center).size(34.dp).background(Color.Black.copy(.68f),CircleShape),contentAlignment=Alignment.Center){Text("▶",color=Color.White)}
+                Box(Modifier.align(Alignment.Center).size(34.dp).background(YuberaOverlayStrong,CircleShape),contentAlignment=Alignment.Center){Text("▶",color=YuberaOnAccent)}
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text(anime.title,color=YuberaOnBackground,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
@@ -132,13 +149,15 @@ fun HomeProgressCard(anime: AnimeCatalogItem, progress: AnimeProgressEntity, onC
 @Composable
 fun RecommendedCard(anime: AnimeCatalogItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val cardInteraction = rememberYuberaPressInteractionSource()
-    Box(modifier.width(270.dp).height(218.dp).yuberaPressScale(cardInteraction).clip(RoundedCornerShape(20.dp)).background(YuberaSurface).clickable(interactionSource=cardInteraction,indication=LocalIndication.current,onClick=onClick)) {
+    Box(modifier.width(318.dp).height(142.dp).yuberaPressScale(cardInteraction).clip(RoundedCornerShape(20.dp)).background(YuberaSurface).clickable(interactionSource=cardInteraction,indication=LocalIndication.current,onClick=onClick)) {
         AnimeImage(anime,Modifier.fillMaxSize(),preferBanner=true)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,YuberaScrim))))
-        Column(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(.84f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        Box(Modifier.align(Alignment.TopStart).padding(14.dp)) {
             Pill("Рекомендуем")
-            Text(anime.title,color=Color.White,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text(anime.genres.take(3).joinToString(" · "),color=YuberaMuted,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(start=14.dp,end=58.dp,bottom=14.dp).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Text(anime.title,color=YuberaOnAccent,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(anime.genres.take(3).joinToString(" · "),color=YuberaOnAccent.copy(alpha = 0.82f),style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
         val playInteraction = rememberYuberaPressInteractionSource()
         androidx.compose.material3.IconButton(
@@ -147,7 +166,7 @@ fun RecommendedCard(anime: AnimeCatalogItem, onClick: () -> Unit, modifier: Modi
                 .background(YuberaPrimary, CircleShape).yuberaPressScale(playInteraction),
             interactionSource = playInteraction
         ) {
-            Text("▶", color = Color.White)
+            Text("▶", color = YuberaOnAccent)
         }
     }
 }
@@ -172,7 +191,7 @@ fun HomeSectionHeader(title: String, actionLabel: String = "Смотреть в�
 
 @Composable
 private fun AnimeImage(anime: AnimeCatalogItem, modifier: Modifier, preferBanner: Boolean = false) {
-    val image=if(preferBanner) anime.screenshots.firstOrNull()?.originalUrl?.takeIf(String::isNotBlank) ?: anime.bannerUrl?.takeIf(String::isNotBlank) ?: anime.posterUrl else anime.posterUrl
+    val image=if(preferBanner) anime.posterUrl?.takeIf(String::isNotBlank) ?: anime.bannerUrl?.takeIf(String::isNotBlank) ?: anime.screenshots.firstOrNull()?.originalUrl?.takeIf(String::isNotBlank) else anime.posterUrl
     Box(modifier.background(YuberaSurface),contentAlignment=Alignment.Center) {
         Text(anime.title.take(1),color=YuberaPrimary,style=MaterialTheme.typography.displayMedium)
         if(!image.isNullOrBlank()) AsyncImage(model=image,contentDescription="Изображение: ${anime.title}",modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
@@ -182,7 +201,7 @@ private fun AnimeImage(anime: AnimeCatalogItem, modifier: Modifier, preferBanner
 @Composable
 private fun Pill(text: String) {
     Box(Modifier.clip(RoundedCornerShape(50)).background(YuberaScrim.copy(alpha = 0.7f)).padding(horizontal=8.dp,vertical=4.dp)) {
-        Text(text,color=Color.White,style=MaterialTheme.typography.labelSmall,fontWeight=FontWeight.SemiBold)
+        Text(text,color=YuberaOnAccent,style=MaterialTheme.typography.labelSmall,fontWeight=FontWeight.SemiBold)
     }
 }
 

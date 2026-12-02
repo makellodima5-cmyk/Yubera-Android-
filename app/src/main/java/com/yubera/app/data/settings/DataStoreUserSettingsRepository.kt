@@ -18,7 +18,7 @@ class DataStoreUserSettingsRepository @Inject constructor(
         UserSettings(
             themeMode = preferences[Keys.themeMode]
                 ?.let { value -> ThemeMode.entries.firstOrNull { it.name == value } }
-                ?: ThemeMode.SYSTEM,
+                ?: ThemeMode.DARK,
             notificationsEnabled = preferences[Keys.notificationsEnabled] ?: false,
             newEpisodeNotificationsEnabled = preferences[Keys.newEpisodeNotificationsEnabled] ?: false,
             animeInfoNotificationsEnabled = preferences[Keys.animeInfoNotificationsEnabled] ?: false,

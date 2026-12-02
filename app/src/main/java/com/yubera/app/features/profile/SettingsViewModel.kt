@@ -10,6 +10,10 @@ import com.yubera.app.core.database.dao.AnimeEpisodeNotificationDao
 import com.yubera.app.core.catalog.CatalogRepository
 import com.yubera.app.data.auth.YuberaProfileApi
 import com.yubera.app.data.auth.YuberaCommunityResponse
+import com.yubera.app.data.auth.YuberaPublicProfileResponse
+import com.yubera.app.data.auth.YuberaCollectionDetailResponse
+import com.yubera.app.data.auth.YuberaPeopleResponse
+import com.yubera.app.data.auth.YuberaCommunityActionRequest
 import com.yubera.app.data.auth.TelegramSessionUser
 import com.yubera.app.data.settings.ThemeMode
 import com.yubera.app.data.settings.UserSettings
@@ -32,6 +36,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 
 data class AccountProfileUiState(val user: TelegramSessionUser? = null, val isLoading: Boolean = false, val errorMessage: String? = null)
 data class AppUpdateUiState(val isChecking: Boolean = false, val checkResult: AppUpdateCheckResult? = null, val availableUpdate: AppUpdateInfo? = null, val isMandatory: Boolean = false, val downloadWorkInfo: WorkInfo? = null)
@@ -52,6 +59,9 @@ class SettingsViewModel @Inject constructor(
     private val mutableAccountProfile = MutableStateFlow(AccountProfileUiState())
     val accountProfile = mutableAccountProfile.asStateFlow()
     private val mutableCommunityData = MutableStateFlow<YuberaCommunityResponse?>(null)
+    private var communityProfileAccountId: String? = null
+    private var accountProfileRefreshJob: Job? = null
+    private var accountProfileRefreshGeneration = 0
     val communityData = mutableCommunityData.asStateFlow()
     val catalog = catalogRepository.observeCatalog().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val unreadNotificationCount = activeAccountStore.activeAccountId.flatMapLatest { accountId -> if (accountId.isNullOrBlank()) flowOf(0) else notificationDao.observeUnreadDeliveredCount(accountId) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
@@ -61,7 +71,6 @@ class SettingsViewModel @Inject constructor(
     val appUpdate = mutableAppUpdate.asStateFlow()
 
     init {
-        viewModelScope.launch { runCatching { catalogRepository.refreshIfStale() } }
         viewModelScope.launch { appUpdateCoordinator.observeDownload().collect { work -> mutableAppUpdate.update { it.copy(downloadWorkInfo = work) } } }
     }
 
@@ -86,11 +95,17 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun refreshAccountProfile() {
-        if (mutableAccountProfile.value.isLoading) return
-        viewModelScope.launch {
+        accountProfileRefreshJob?.cancel()
+        val generation = ++accountProfileRefreshGeneration
+        accountProfileRefreshJob = viewModelScope.launch {
             mutableAccountProfile.value = AccountProfileUiState(isLoading = true)
-            val authorization = authRepository.getSessionAuthorization()
             val storedAccountId = authRepository.getStoredAccountId()
+            val authorization = authRepository.getSessionAuthorization()
+            if (generation != accountProfileRefreshGeneration) return@launch
+            if (profileCacheAccountChanged(communityProfileAccountId, storedAccountId)) {
+                mutableCommunityData.value = null
+            }
+            communityProfileAccountId = storedAccountId
             if (storedAccountId != null) {
                 profileCache.getString("community_${storedAccountId}", null)?.let { cached ->
                     runCatching { profileJson.decodeFromString<YuberaCommunityResponse>(cached) }
@@ -98,26 +113,85 @@ class SettingsViewModel @Inject constructor(
                 }
             }
             if (authorization == null || storedAccountId == null) {
-                mutableAccountProfile.value = AccountProfileUiState(errorMessage = "Профиль аккаунта временно недоступен.")
+                if (generation == accountProfileRefreshGeneration) {
+                    mutableAccountProfile.value = AccountProfileUiState(errorMessage = "Профиль аккаунта временно недоступен.")
+                }
                 return@launch
             }
-            val user = runCatching { authRepository.getCurrentProfile() }.getOrNull()
+            val user = try {
+                authRepository.getCurrentProfile()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (generation != accountProfileRefreshGeneration || authRepository.getStoredAccountId() != storedAccountId) return@launch
             if (user == null || user.id != storedAccountId) {
                 mutableAccountProfile.value = AccountProfileUiState(errorMessage = "Не удалось обновить аккаунт. Показаны сохранённые данные, если они доступны.")
                 return@launch
             }
             try {
                 val result = yuberaProfileApi.getMyProfile(authorization)
+                if (generation != accountProfileRefreshGeneration || authRepository.getStoredAccountId() != storedAccountId) return@launch
                 if (!result.authenticated || result.profile == null) {
                     mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Профиль YUBERA недоступен. Показаны сохранённые данные.")
                     return@launch
                 }
                 mutableAccountProfile.value = AccountProfileUiState(user = user)
                 mutableCommunityData.value = result
-                profileCache.edit().putString("community_${user.id}", profileJson.encodeToString(result)).apply()
+                profileCache.edit().putString("community_${storedAccountId}", profileJson.encodeToString(result)).apply()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
-                mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Не удалось обновить профиль. Показаны сохранённые данные.")
+                if (generation == accountProfileRefreshGeneration && authRepository.getStoredAccountId() == storedAccountId) {
+                    mutableAccountProfile.value = AccountProfileUiState(user = user, errorMessage = "Не удалось обновить профиль. Показаны сохранённые данные.")
+                }
             }
+        }
+    }
+
+    /** Wait for the authenticated profile/cache warm-up before leaving the splash screen. */
+    suspend fun awaitAccountProfileWarmup() {
+        refreshAccountProfile()
+        kotlinx.coroutines.withTimeoutOrNull(7_000L) { accountProfileRefreshJob?.join() }
+    }
+
+    suspend fun loadPeoplePage(page: Int, direction: String? = null, query: String? = null): YuberaPeopleResponse {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
+        return yuberaProfileApi.getPeople(authorization, page = page, direction = direction, query = query?.trim()?.take(60)?.takeIf(String::isNotBlank))
+    }
+
+    suspend fun followPerson(userId: String, following: Boolean) {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Сессия истекла. Войдите снова.")
+        val response = yuberaProfileApi.communityAction(authorization, YuberaCommunityActionRequest(action = "follow", userId = userId, following = following))
+        if (!response.ok) throw IllegalStateException(response.error ?: "Не удалось обновить подписку.")
+    }
+
+    suspend fun loadPublicProfile(userId: String): YuberaPublicProfileResponse {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
+        return yuberaProfileApi.getPublicProfile(authorization, userId = userId)
+    }
+
+    suspend fun loadCollection(collectionId: String): YuberaCollectionDetailResponse {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
+        return yuberaProfileApi.getCollection(authorization, collectionId = collectionId)
+    }
+
+    suspend fun performCommunityAction(request: YuberaCommunityActionRequest): String? {
+        val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Сессия истекла. Войдите снова.")
+        val response = yuberaProfileApi.communityAction(authorization, request)
+        if (!response.ok) throw IllegalStateException(response.error ?: "Не удалось выполнить действие.")
+        return response.id
+    }
+
+    suspend fun refreshCommunityProfile() {
+        val accountId = authRepository.getStoredAccountId() ?: return
+        val authorization = authRepository.getSessionAuthorization() ?: return
+        val result = yuberaProfileApi.getMyProfile(authorization)
+        if (result.authenticated && result.profile != null && authRepository.getStoredAccountId() == accountId) {
+            mutableCommunityData.value = result
+            communityProfileAccountId = accountId
+            profileCache.edit().putString("community_${accountId}", profileJson.encodeToString(result)).apply()
         }
     }
 
@@ -129,10 +203,11 @@ class SettingsViewModel @Inject constructor(
 
     fun logout(onComplete: () -> Unit) {
         viewModelScope.launch {
-            try { authRepository.logout() } catch (_: Exception) { }
+            try { authRepository.logout() } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
             finally {
                 mutableAccountProfile.value = AccountProfileUiState()
                 mutableCommunityData.value = null
+                communityProfileAccountId = null
                 onComplete()
             }
         }

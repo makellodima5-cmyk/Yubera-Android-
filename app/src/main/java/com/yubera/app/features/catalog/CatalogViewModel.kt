@@ -49,7 +49,7 @@ class CatalogViewModel @Inject constructor(private val repository: RemoteCatalog
         val refreshing=values[5] as Boolean
         val error=values[6] as String?
         CatalogUiState(
-            items=if(q.isBlank()) catalog.filterForCatalog(q,filters).sortedForCatalog(order) else catalog.filterForCatalog(q,filters).sortedWith(compareBy<AnimeCatalogItem>{searchPriority(it,q)}.thenByDescending{it.rating ?: 0.0}),
+            items=catalog.filterForCatalog(q,filters).sortedForCatalogSearch(q,order),
             genres=catalog.flatMap{it.genres}.distinct().sorted(),
             years=catalog.map{it.year}.filter{it>0}.distinct().sortedDescending(),
             statuses=catalog.map{it.status}.filter{it.isNotBlank()}.distinct().sorted(),
@@ -70,7 +70,7 @@ class CatalogViewModel @Inject constructor(private val repository: RemoteCatalog
     fun onStatusSelected(value:String?) { draftFilters.value=draftFilters.value.copy(status=value); applyFilters() }
     fun onSortOrderSelected(value:CatalogSortOrder) { sortOrder.value=value }
     fun updateDraft(value:CatalogFilters) { draftFilters.value=value }
-    fun resetDraft() { appliedFilters.value=CatalogFilters(); draftFilters.value=CatalogFilters() }
+    fun resetDraft() { resetFilters() }
     fun resetFilters() { appliedFilters.value=CatalogFilters(); draftFilters.value=CatalogFilters() }
     fun applyFilters() { appliedFilters.value=draftFilters.value }
     fun refresh()=refreshWith(true)

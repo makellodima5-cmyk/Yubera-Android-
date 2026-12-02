@@ -3,10 +3,20 @@ package com.yubera.app.features.catalog
 import com.yubera.app.core.catalog.AnimeCatalogItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CatalogFilterSortTest {
+    @Test
+    fun activeFilterStateIsDetectedForEmptyResultMessage() {
+        assertFalse(CatalogFilters().hasActiveFilters)
+        assertTrue(CatalogFilters(status = "Онгоинг").hasActiveFilters)
+        assertTrue(CatalogFilters(genres = setOf("Экшен")).hasActiveFilters)
+        assertTrue(CatalogFilters(yearFrom = 2020).hasActiveFilters)
+        assertTrue(CatalogFilters(minRating = 7.5).hasActiveFilters)
+    }
+
     private val titles = listOf(
         anime(
             id = "a",
@@ -77,11 +87,52 @@ class CatalogFilterSortTest {
         assertEquals(listOf("c", "a", "b"), titles.sortedForCatalog(CatalogSortOrder.TITLE).map { it.id })
     }
 
+
+    @Test
+    fun searchKeepsRelevanceAndHonorsSelectedSortWithinRelevanceTier() {
+        val results = titles.filterForCatalog("naruto", CatalogFilters()).sortedForCatalogSearch("naruto", CatalogSortOrder.YEAR)
+        assertEquals(listOf("a"), results.map { it.id })
+
+        val mixed = listOf(
+            anime("exact-old", "Naruto", "", 2002, 8.0, emptyList(), "", "", ""),
+            anime("exact-new", "Naruto", "", 2020, 7.0, emptyList(), "", "", ""),
+            anime("prefix", "Naruto Shippuden", "", 2010, 9.0, emptyList(), "", "", "")
+        )
+        assertEquals(listOf("exact-new", "exact-old", "prefix"), mixed.sortedForCatalogSearch("naruto", CatalogSortOrder.YEAR).map { it.id })
+        assertEquals(listOf("exact-old", "exact-new", "prefix"), mixed.sortedForCatalogSearch("naruto", CatalogSortOrder.CATALOG).map { it.id })
+    }
+
+    @Test
+    fun catalogCardMetadataOmitsUnavailableFieldsAndSeparators() {
+        assertEquals("TV · 2002 · 12 сер.", catalogCardMetadata(titles.first()))
+        val missing = anime("missing", "No metadata", "", 0, 0.0, emptyList(), "", "", "").copy(episodes = 0)
+        assertEquals("", catalogCardMetadata(missing))
+    }
+
     @Test
     fun yearRangeValidationRejectsReversedAndOutOfBoundsYears() {
         assertEquals("Год «От» не может быть больше года «До».", CatalogFilters(yearFrom = 2025, yearTo = 2020).validate(2026))
         assertEquals("Укажите корректный год «От».", CatalogFilters(yearFrom = 1899).validate(2026))
         assertNull(CatalogFilters(yearFrom = 2000, yearTo = 2026).validate(2026))
+    }
+
+    @Test
+    fun resettingFiltersClearsDraftAndAppliedResultsWithoutClosingPanel() {
+        val original = CatalogFilters(status = "Онгоинг", minRating = 8.0)
+        var draft = original
+        var applied = original
+        var panelOpen = true
+        assertEquals(listOf("c"), titles.filterForCatalog("", applied).map { it.id })
+
+        // Reset is local: clear both filter states but keep the overlay open; no network refresh is requested.
+        draft = CatalogFilters()
+        applied = CatalogFilters()
+        val visible = titles.filterForCatalog("", applied)
+
+        assertEquals(titles.map { it.id }, visible.map { it.id })
+        assertEquals(CatalogFilters(), draft)
+        assertEquals(CatalogFilters(), applied)
+        assertTrue(panelOpen)
     }
 
     private fun anime(

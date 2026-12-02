@@ -1,6 +1,7 @@
 package com.yubera.app.core.database.entity
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "news_articles")
@@ -19,5 +20,7 @@ data class NewsArticleEntity(
     val bodyText: String? = null,
     val linkedAnimeId: Long? = null,
     val lastFetchedAtEpochMillis: Long? = null,
-    val feedFetchedAtEpochMillis: Long? = null
+    val feedFetchedAtEpochMillis: Long? = null,
+    @ColumnInfo(defaultValue = "0") val isInFeed: Boolean = false,
+    val videoUrlsJson: String? = null
 )
