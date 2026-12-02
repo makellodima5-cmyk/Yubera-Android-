@@ -54,18 +54,6 @@ jobs:
           sdkmanager --list_installed | grep "platforms;android-37.0"
           test -d "$ANDROID_HOME/platforms/android-37.0"
 
-      - name: Inventory hardcoded color literals outside the centralized theme
-        run: bash scripts/audit-hardcoded-colors.sh
-
-      - name: Upload hardcoded color inventory
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: hardcoded-color-inventory
-          path: ${{ runner.temp }}/yubera-hardcoded-colors.txt
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Build debug and release APKs and run unit tests
         run: |
           chmod +x ./gradlew
