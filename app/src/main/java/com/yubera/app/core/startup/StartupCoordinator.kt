@@ -41,7 +41,22 @@ class StartupCoordinator @Inject constructor(
             }
         }
         val catalog = async {
-            try {
+            val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
+                catalogRepository.observeCatalog().first()
+            }
+            if (!cachedCatalog.isNullOrEmpty()) {
+                // A populated Room cache is already safe to show. Refresh it during
+                // the splash, but don't hold an offline returning user for 20 seconds.
+                try {
+                    withTimeout(CACHED_CATALOG_REFRESH_TIMEOUT_MS) {
+                        catalogRepository.refreshIfStale()
+                    }
+                } catch (cancelled: CancellationException) {
+                    if (cancelled !is TimeoutCancellationException) throw cancelled
+                } catch (_: Exception) {
+                    // Keep the cached catalogue available offline.
+                }
+            } else {
                 withTimeout(CATALOG_WARMUP_TIMEOUT_MS) {
                     catalogRepository.refreshIfStale()
                 }
@@ -49,19 +64,6 @@ class StartupCoordinator @Inject constructor(
                     catalogRepository.observeCatalog().first { it.isNotEmpty() }
                 }
                 if (loadedCatalog.isNullOrEmpty()) throw IllegalStateException("Каталог не загружен.")
-            } catch (cancelled: CancellationException) {
-                if (cancelled !is TimeoutCancellationException) throw cancelled
-                val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
-                    catalogRepository.observeCatalog().first()
-                }
-                if (cachedCatalog.isNullOrEmpty()) throw cancelled
-            } catch (error: Exception) {
-                // A previously cached catalogue is enough for an offline launch.
-                // With no local data, do not send the user into a blank home screen.
-                val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
-                    catalogRepository.observeCatalog().first()
-                }
-                if (cachedCatalog.isNullOrEmpty()) throw error
             }
         }
         catalog.await()
@@ -74,6 +76,7 @@ class StartupCoordinator @Inject constructor(
         const val SESSION_RESTORE_TIMEOUT_MS = 8_000L
         const val CATALOG_WARMUP_TIMEOUT_MS = 20_000L
         const val CATALOG_CACHE_READ_TIMEOUT_MS = 2_000L
+        const val CACHED_CATALOG_REFRESH_TIMEOUT_MS = 5_000L
         const val NEWS_WARMUP_TIMEOUT_MS = 5_000L
     }
 }
