@@ -8,4 +8,14 @@ package com.yubera.app.core.network
 object YuberaEndpoints {
     const val SITE_ORIGIN = "https://yume-website.yumesupport833.workers.dev"
     const val API_BASE_URL = "$SITE_ORIGIN/"
+
+    fun isTrustedAndroidPlayerUrl(raw: String): Boolean {
+        val uri = runCatching { java.net.URI(raw) }.getOrNull() ?: return false
+        val expectedHost = runCatching { java.net.URI(SITE_ORIGIN).host }.getOrNull() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host.equals(expectedHost, ignoreCase = true) &&
+            uri.rawUserInfo == null &&
+            (uri.port == -1 || uri.port == 443) &&
+            uri.path == "/api/android-player"
+    }
 }
