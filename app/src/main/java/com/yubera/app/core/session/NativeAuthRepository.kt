@@ -4,6 +4,7 @@ import com.yubera.app.data.auth.MobileAuthExchangeRequest
 import com.yubera.app.data.auth.TelegramSessionApi
 import com.yubera.app.data.auth.TelegramSessionUser
 import com.yubera.app.di.NetworkModule
+import com.yubera.app.core.notifications.PushRegistrationManager
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
@@ -17,7 +18,8 @@ import retrofit2.HttpException
 class NativeAuthRepository @Inject constructor(
     private val api: TelegramSessionApi,
     private val tokenStore: SecureTokenStore,
-    private val activeAccountStore: ActiveAccountStore
+    private val activeAccountStore: ActiveAccountStore,
+    private val pushRegistrationManager: PushRegistrationManager? = null
 ) {
     fun createAuthorizationUrl(
         flow: String,
@@ -53,6 +55,7 @@ class NativeAuthRepository @Inject constructor(
         require(accountId.isNotEmpty()) { "Сервер не вернул идентификатор аккаунта." }
 
         activeAccountStore.activateAccount(accountId, response.accessToken, claimLegacyRows = false)
+        pushRegistrationManager?.scheduleRegisterCurrentDevice()
         // A failed cleanup must not report a failed login after a session has been saved.
         runCatching { tokenStore.clearPendingAuth() }
     }
@@ -96,6 +99,7 @@ class NativeAuthRepository @Inject constructor(
                     token,
                     claimLegacyRows = legacyAccountPending
                 )
+                pushRegistrationManager?.scheduleRegisterCurrentDevice()
                 true
             }
         } catch (error: HttpException) {
@@ -132,6 +136,7 @@ class NativeAuthRepository @Inject constructor(
     }
 
     suspend fun logout() {
+        runCatching { pushRegistrationManager?.unregisterCurrentDevice() }
         val token = tokenStore.getAccessToken()
         try {
             if (token != null) api.logout("Bearer $token")
