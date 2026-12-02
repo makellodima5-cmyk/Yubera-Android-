@@ -26,7 +26,7 @@ class HomeContinueWatchingPolicyTest {
 
     @Test
     fun includesTitlesAfterMeaningfulPlaybackHasStarted() {
-        assertTrue(isContinueWatchingEligible(anime(12, "Вышел"), progress(1, 0, 30_000, 100_000)))
+        assertTrue(isContinueWatchingEligible(anime(12, "Вышел"), progress(1, 0, 1_000, 100_000)))
     }
 
     @Test
