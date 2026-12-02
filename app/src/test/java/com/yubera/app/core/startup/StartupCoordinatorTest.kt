@@ -3,6 +3,8 @@ package com.yubera.app.core.startup
 import com.yubera.app.core.session.SessionStateProvider
 import com.yubera.app.core.catalog.CatalogRepository
 import com.yubera.app.core.catalog.AnimeCatalogItem
+import com.yubera.app.core.news.NewsRepository
+import com.yubera.app.core.database.entity.NewsArticleEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.delay
@@ -15,7 +17,7 @@ class StartupCoordinatorTest {
     @Test
     fun initializeRoutesToHomeWhenSessionCanBeRestored() = runTest {
         val sessionProvider = FakeSessionStateProvider(hasSession = true)
-        val coordinator = StartupCoordinator(sessionProvider, FakeCatalogRepository())
+        val coordinator = StartupCoordinator(sessionProvider, FakeCatalogRepository(), FakeNewsRepository())
 
         val destination = coordinator.initialize()
 
@@ -42,6 +44,16 @@ class StartupCoordinatorTest {
         val destination = coordinator.initialize()
 
         assertEquals(StartupDestination.SignIn, destination)
+    }
+
+    private class FakeNewsRepository : NewsRepository {
+        override fun observeNews(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
+        override fun observeBookmarkedNews(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
+        override fun observeBookmarkedIds(): Flow<List<Long>> = flowOf(emptyList())
+        override fun observeNewsArticle(articleId: Long): Flow<NewsArticleEntity?> = flowOf(null)
+        override suspend fun setBookmarked(articleId: Long, bookmarked: Boolean) = Unit
+        override suspend fun refresh(force: Boolean) = Unit
+        override suspend fun refreshArticle(articleId: Long) = Unit
     }
 
     private class FakeCatalogRepository : CatalogRepository {
