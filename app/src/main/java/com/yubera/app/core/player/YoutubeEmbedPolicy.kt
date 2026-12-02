@@ -9,9 +9,8 @@ import com.yubera.app.core.network.YuberaEndpoints
 /**
  * YouTube embed identity and navigation policy for Android WebViews.
  *
- * The HTML document is loaded with an HTTPS base URL whose host is the
- * application's package identifier. Android WebView then provides that
- * identity as the iframe's HTTP Referer.
+ * The HTML document uses YUBERA's real HTTPS website origin as its base URL.
+ * The iframe sends that origin as its HTTP Referer, avoiding YouTube error 153.
  */
 object YoutubeEmbedPolicy {
     private const val VIDEO_ID_PATTERN = "[A-Za-z0-9_-]{6,20}"
