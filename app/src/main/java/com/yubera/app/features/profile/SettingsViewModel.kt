@@ -150,6 +150,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Wait for the authenticated profile/cache warm-up before leaving the splash screen. */
+    suspend fun awaitAccountProfileWarmup() {
+        refreshAccountProfile()
+        kotlinx.coroutines.withTimeoutOrNull(7_000L) { accountProfileRefreshJob?.join() }
+    }
+
     suspend fun loadPeoplePage(page: Int, direction: String? = null, query: String? = null): YuberaPeopleResponse {
         val authorization = authRepository.getSessionAuthorization() ?: throw IllegalStateException("Войдите в аккаунт YUBERA.")
         return yuberaProfileApi.getPeople(authorization, page = page, direction = direction, query = query?.trim()?.take(60)?.takeIf(String::isNotBlank))
