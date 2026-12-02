@@ -165,6 +165,7 @@ class PlayerViewModel @Inject constructor(
         val selected = current.sources.firstOrNull { it.id == sourceId }
             ?.episodes?.firstOrNull { it.number == episodeNumber } ?: return
         if (!KodikLinkPolicy.isTrustedHttpsUrl(selected.link)) return
+        if (!snapshot.started && !snapshot.ended) return
         viewModelScope.launch {
             progressMutex.withLock {
                 val previous = libraryRepository.progress.first().firstOrNull { it.animeId == animeId }
