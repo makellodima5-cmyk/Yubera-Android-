@@ -28,7 +28,7 @@ class StartupCoordinatorTest {
     @Test
     fun initializeRoutesToSignInWhenNoSessionCanBeRestored() = runTest {
         val sessionProvider = FakeSessionStateProvider(hasSession = false)
-        val coordinator = StartupCoordinator(sessionProvider)
+        val coordinator = StartupCoordinator(sessionProvider, FakeCatalogRepository(), FakeNewsRepository())
 
         val destination = coordinator.initialize()
 
@@ -39,7 +39,7 @@ class StartupCoordinatorTest {
     @Test
     fun initializeFallsBackToSignInWhenSessionRestoreTimesOut() = runTest {
         val sessionProvider = SlowSessionStateProvider()
-        val coordinator = StartupCoordinator(sessionProvider)
+        val coordinator = StartupCoordinator(sessionProvider, FakeCatalogRepository(), FakeNewsRepository())
 
         val destination = coordinator.initialize()
 
