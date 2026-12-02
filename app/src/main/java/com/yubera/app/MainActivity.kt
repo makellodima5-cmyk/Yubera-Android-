@@ -32,10 +32,12 @@ class MainActivity : ComponentActivity() {
     private val startupViewModel: StartupViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
     private var pendingAnimeRoute by mutableStateOf<PendingAnimeRoute?>(null)
+    private var pendingOpenNotifications by mutableStateOf(false)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         pendingAnimeRoute=intent.toPendingAnimeRoute()
+        pendingOpenNotifications = intent.action == ACTION_OPEN_NOTIFICATIONS
         setContent {
             val settings by settingsViewModel.settings.collectAsState()
             YuberaTheme(themeMode=settings.themeMode) {
@@ -47,7 +49,12 @@ class MainActivity : ComponentActivity() {
                         StartupUiState.Initializing, is StartupUiState.Failed -> StartupScreen(ready,startupViewModel::retry,3_000L) { splashFinished=false }
                         is StartupUiState.Ready -> when(ready.destination) {
                             StartupDestination.SignIn -> AuthNavHost()
-                            StartupDestination.Home -> AppNavHost(pendingAnimeRoute=pendingAnimeRoute,onAnimeRouteHandled={pendingAnimeRoute=null})
+                            StartupDestination.Home -> AppNavHost(
+                                pendingAnimeRoute = pendingAnimeRoute,
+                                onAnimeRouteHandled = { pendingAnimeRoute = null },
+                                openNotificationsOnLaunch = pendingOpenNotifications,
+                                onNotificationsRouteHandled = { pendingOpenNotifications = false }
+                            )
                         }
                     }
                 }
@@ -61,9 +68,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); pendingAnimeRoute=intent.toPendingAnimeRoute() }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); pendingAnimeRoute=intent.toPendingAnimeRoute(); pendingOpenNotifications = intent.action == ACTION_OPEN_NOTIFICATIONS }
     companion object {
         const val ACTION_OPEN_EPISODE="com.yubera.app.action.OPEN_EPISODE"
+        const val ACTION_OPEN_NOTIFICATIONS="com.yubera.app.action.OPEN_NOTIFICATIONS"
         const val EXTRA_ANIME_ID="com.yubera.app.extra.ANIME_ID"
         const val EXTRA_EPISODE_NUMBER="com.yubera.app.extra.EPISODE_NUMBER"
     }
