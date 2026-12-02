@@ -65,9 +65,9 @@ class StartupCoordinator @Inject constructor(
             }
         }
         catalog.await()
-        session.await()
+        val hasSession = session.await()
         news.await()
-        if (session.await()) StartupDestination.Home else StartupDestination.SignIn
+        if (hasSession) StartupDestination.Home else StartupDestination.SignIn
     }
 
     companion object {
