@@ -1,6 +1,10 @@
 package com.yubera.app.core.startup
 
 import com.yubera.app.core.session.SessionStateProvider
+import com.yubera.app.core.catalog.CatalogRepository
+import com.yubera.app.core.catalog.AnimeCatalogItem
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -11,7 +15,7 @@ class StartupCoordinatorTest {
     @Test
     fun initializeRoutesToHomeWhenSessionCanBeRestored() = runTest {
         val sessionProvider = FakeSessionStateProvider(hasSession = true)
-        val coordinator = StartupCoordinator(sessionProvider)
+        val coordinator = StartupCoordinator(sessionProvider, FakeCatalogRepository())
 
         val destination = coordinator.initialize()
 
@@ -38,6 +42,13 @@ class StartupCoordinatorTest {
         val destination = coordinator.initialize()
 
         assertEquals(StartupDestination.SignIn, destination)
+    }
+
+    private class FakeCatalogRepository : CatalogRepository {
+        override fun observeCatalog(): Flow<List<AnimeCatalogItem>> = flowOf(emptyList())
+        override fun observeAnime(animeId: String): Flow<AnimeCatalogItem?> = flowOf(null)
+        override suspend fun refresh() = Unit
+        override suspend fun refreshIfStale() = Unit
     }
 
     private class SlowSessionStateProvider : SessionStateProvider {
