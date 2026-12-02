@@ -37,6 +37,19 @@ class StartupCoordinatorTest {
     }
 
     @Test
+    fun unauthenticatedStartupDoesNotWaitForContentWarmup() = runTest {
+        val catalog = FakeCatalogRepository()
+        val news = FakeNewsRepository()
+        val coordinator = StartupCoordinator(FakeSessionStateProvider(hasSession = false), catalog, news)
+
+        val destination = coordinator.initialize()
+
+        assertEquals(StartupDestination.SignIn, destination)
+        assertEquals(0, catalog.refreshCount)
+        assertEquals(0, news.refreshCount)
+    }
+
+    @Test
     fun initializeFallsBackToSignInWhenSessionRestoreTimesOut() = runTest {
         val sessionProvider = SlowSessionStateProvider()
         val coordinator = StartupCoordinator(sessionProvider, FakeCatalogRepository(), FakeNewsRepository())
@@ -47,16 +60,20 @@ class StartupCoordinatorTest {
     }
 
     private class FakeNewsRepository : NewsRepository {
+        var refreshCount = 0
+            private set
         override fun observeNews(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
         override fun observeBookmarkedNews(): Flow<List<NewsArticleEntity>> = flowOf(emptyList())
         override fun observeBookmarkedIds(): Flow<List<Long>> = flowOf(emptyList())
         override fun observeNewsArticle(articleId: Long): Flow<NewsArticleEntity?> = flowOf(null)
         override suspend fun setBookmarked(articleId: Long, bookmarked: Boolean) = Unit
-        override suspend fun refresh(force: Boolean) = Unit
+        override suspend fun refresh(force: Boolean) { refreshCount += 1 }
         override suspend fun refreshArticle(articleId: Long) = Unit
     }
 
     private class FakeCatalogRepository : CatalogRepository {
+        var refreshCount = 0
+            private set
         override fun observeCatalog(): Flow<List<AnimeCatalogItem>> = flowOf(listOf(
             AnimeCatalogItem(
                 id = "test", title = "Test", englishTitle = null, originalTitle = "Test", year = 2026,
@@ -68,7 +85,7 @@ class StartupCoordinatorTest {
         ))
         override fun observeAnime(animeId: String): Flow<AnimeCatalogItem?> = flowOf(null)
         override suspend fun refresh() = Unit
-        override suspend fun refreshIfStale() = Unit
+        override suspend fun refreshIfStale() { refreshCount += 1 }
     }
 
     private class SlowSessionStateProvider : SessionStateProvider {
