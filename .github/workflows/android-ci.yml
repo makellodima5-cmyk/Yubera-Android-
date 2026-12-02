@@ -156,7 +156,11 @@ jobs:
           disable-animations: true
           script: |
             chmod +x ./gradlew
-            ./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest || (adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250; exit 1)
+            # Install the app first, then pre-grant Android 13+ notification permission.
+            # This prevents the system permission dialog from stealing focus during Compose UI tests.
+            ./gradlew --no-daemon --console=plain :app:installDebug
+            adb shell pm grant com.yubera.app android.permission.POST_NOTIFICATIONS || true
+            ./gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest -x :app:installDebug || (adb logcat -d -v time | grep -E "AndroidRuntime|com\\.yubera\\.app|YUBERA_STARTUP_FAILURE|Hilt|FATAL|Exception" | tail -n 250; exit 1)
             # Prevent the emulator runner from hanging while waiting for its Crashpad child process on shutdown.
             killall -INT crashpad_handler || true
 
