@@ -152,6 +152,7 @@ internal fun YoutubeEmbedWebView(
                     webView.tag = playerKey
                     loading = true
                     loadError = false
+                    activeWebView = webView
                     webView.stopLoading()
                     webView.loadUrl(wrapperUrl, mapOf("Referer" to (YuberaEndpoints.SITE_ORIGIN + "/")))
                 }
