@@ -176,7 +176,7 @@ internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: Anime
     val episodeNumber = progress.episodeNumber ?: return false
     if (EpisodeCompletionPolicy.isEpisodeCompleted(progress)) return false
     val hasActuallyWatched = (progress.completedEpisodeNumber ?: 0) > 0 ||
-        progress.positionMillis >= CONTINUE_WATCHING_MIN_POSITION_MILLIS
+        progress.positionMillis > 0L
     if (!hasActuallyWatched) return false
     val status = anime.status.lowercase(Locale.ROOT)
     val ongoing = listOf("ongoing", "airing", "онгоинг", "выходит", "анонс", "upcoming", "planned", "not yet aired")
@@ -184,8 +184,6 @@ internal fun isContinueWatchingEligible(anime: AnimeCatalogItem, progress: Anime
     if (!ongoing && anime.episodes > 0 && (progress.completedEpisodeNumber ?: 0) >= anime.episodes) return false
     return (progress.completedEpisodeNumber ?: 0) < episodeNumber
 }
-
-private const val CONTINUE_WATCHING_MIN_POSITION_MILLIS = 30_000L
 
 private fun String.toReleaseDate(): LocalDate? {
     val value = trim()
