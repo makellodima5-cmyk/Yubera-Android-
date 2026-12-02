@@ -9,20 +9,20 @@ import org.junit.Test
 
 class YoutubeEmbedPolicyTest {
     @Test
-    fun usesTheInstalledApplicationIdAsTheWebViewReferrer() {
+    fun usesTheRealWebsiteOriginAsTheWebViewReferrer() {
         assertEquals(
-            "https://com.yubera.app/",
+            "https://yume-website.yumesupport833.workers.dev/android-player/",
             YoutubeEmbedPolicy.appReferrerBaseUrl("com.yubera.app")
         )
     }
 
     @Test
-    fun buildsAnEmbedDocumentWithAppIdentityAndReferrerPolicy() {
+    fun buildsAnEmbedDocumentWithAValidWebsiteOriginAndReferrerPolicy() {
         val html = YoutubeEmbedPolicy.buildEmbedDocument("abc123DEF_9", "com.yubera.app")
         assertNotNull(html)
         assertTrue(html!!.contains("https://www.youtube-nocookie.com/embed/abc123DEF_9"))
-        assertTrue(html.contains("origin=https%3A%2F%2Fcom.yubera.app"))
-        assertTrue(html.contains("referrerpolicy=\"strict-origin-when-cross-origin\""))
+        assertTrue(html.contains("origin=https%3A%2F%2Fyume-website.yumesupport833.workers.dev"))
+        assertTrue(html.contains("referrerpolicy=\"origin\""))
         assertTrue(html.contains("<meta name=\"referrer\""))
     }
 
