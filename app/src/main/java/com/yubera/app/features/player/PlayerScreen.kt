@@ -5,6 +5,7 @@ import android.app.Dialog
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
+import android.net.Uri
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
@@ -204,6 +205,18 @@ internal fun KodikEmbedWebView(
         val webView = activeWebView ?: return@LaunchedEffect
         var lastSnapshot: KodikPlaybackSnapshot? = null
         while (activeWebView === webView) {
+            webView.evaluateJavascript("(window.__yuberaKodikFrameStatus || 'loading')") { raw ->
+                when (raw?.trim('"')) {
+                    "loaded" -> {
+                        loading = false
+                        loadError = null
+                    }
+                    "error", "timeout" -> {
+                        loading = false
+                        loadError = "Kodik не смог загрузить видеоплеер. Проверьте соединение и попробуйте перезагрузить."
+                    }
+                }
+            }
             webView.evaluateJavascript("JSON.stringify(window.__yuberaKodikPlayback || null)") { raw ->
                 val snapshot = parseKodikPlaybackSnapshot(raw)
                 if (snapshot != null && snapshot != lastSnapshot) {
@@ -240,9 +253,13 @@ internal fun KodikEmbedWebView(
                         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                             val navigation = request ?: return true
                             val target = navigation.url?.toString() ?: return true
-                            // Kodik is the only permitted top-level destination. Its nested player
-                            // frames may use separate HTTPS streaming/CDN hosts.
-                            return !KodikLinkPolicy.isAllowedNavigation(target, navigation.isForMainFrame)
+                            // The top-level page is our same-origin Android-only wrapper.
+                            // Kodik and streaming/CDN hosts are allowed only inside its iframe.
+                            return if (navigation.isForMainFrame) {
+                                !YuberaEndpoints.isTrustedAndroidPlayerUrl(target)
+                            } else {
+                                !KodikLinkPolicy.isSafeEmbeddedFrameUrl(target)
+                            }
                         }
 
                         @Deprecated("Deprecated in Java")
@@ -255,7 +272,7 @@ internal fun KodikEmbedWebView(
                         }
 
                         override fun onPageFinished(view: WebView?, url: String?) {
-                            loading = false
+                            // Wait for the cross-origin Kodik iframe itself, not just our wrapper document.
                         }
 
                         override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
@@ -318,37 +335,14 @@ internal fun KodikEmbedWebView(
 private fun WebView.loadEmbedWrapper(playerUrl: String, resumeAtMillis: Long) {
     if (!KodikLinkPolicy.isTrustedHttpsUrl(playerUrl)) return
     val embedUrl = buildKodikResumeUrl(playerUrl, resumeAtMillis)
-    val safeUrl = embedUrl
-        .replace("&", "&amp;")
-        .replace("\"", "&quot;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-    val trustedHostsJson = KodikLinkPolicy.trustedHostsForEmbed.joinToString(prefix = "[", postfix = "]") { "\"$it\"" }
-    val wrapper = """<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}#fallback{display:none;color:#fff;font:16px sans-serif;text-align:center;padding:24px;position:absolute;inset:0;box-sizing:border-box;background:#000}</style></head>
-<body><iframe id="kodik" src="$safeUrl" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div id="fallback">Не удалось загрузить встроенный плеер. Попробуйте перезагрузить.</div>
-<script>
-const f=document.getElementById('kodik'),e=document.getElementById('fallback');
-window.__yuberaKodikPlayback={time:0,duration:0,ended:false,forceSave:false};
-const trustedHosts=$trustedHostsJson;
-function trustedOrigin(origin){try{const u=new URL(origin);return u.protocol==='https:'&&(u.port===''||u.port==='443')&&trustedHosts.some(h=>u.hostname===h||u.hostname.endsWith('.'+h));}catch(_){return false;}}
-window.addEventListener('message',event=>{
- if(event.source!==f.contentWindow||!trustedOrigin(event.origin))return;
- const data=event.data;if(!data||typeof data!=='object'||typeof data.key!=='string')return;
- const value=data.value;
- switch(data.key){
-  case 'kodik_player_time_update':if(typeof value==='number'&&Number.isFinite(value)&&value>=0){window.__yuberaKodikPlayback.time=value;window.__yuberaKodikPlayback.forceSave=false;}break;
-  case 'kodik_player_duration_update':if(typeof value==='number'&&Number.isFinite(value)&&value>=0)window.__yuberaKodikPlayback.duration=value;break;
-  case 'kodik_player_seek':if(typeof value==='number'&&Number.isFinite(value)&&value>=0){window.__yuberaKodikPlayback.time=value;window.__yuberaKodikPlayback.forceSave=true;}break;
-  case 'kodik_player_pause':window.__yuberaKodikPlayback.forceSave=true;break;
-  case 'kodik_player_video_started':window.__yuberaKodikPlayback.ended=false;window.__yuberaKodikPlayback.forceSave=false;break;
-  case 'kodik_player_video_ended':window.__yuberaKodikPlayback.ended=true;window.__yuberaKodikPlayback.forceSave=true;if(window.__yuberaKodikPlayback.duration>0)window.__yuberaKodikPlayback.time=window.__yuberaKodikPlayback.duration;break;
- }
-});
-let done=false;f.addEventListener('load',()=>{done=true;e.style.display='none'});f.addEventListener('error',()=>{e.style.display='block'});setTimeout(()=>{if(!done)e.style.display='block'},20000);
-</script></body></html>"""
-    loadDataWithBaseURL(YuberaEndpoints.SITE_ORIGIN + "/android-player/", wrapper, "text/html", "UTF-8", null)
+    val wrapperUrl = Uri.parse(YuberaEndpoints.SITE_ORIGIN)
+        .buildUpon()
+        .appendPath("api")
+        .appendPath("android-player")
+        .appendQueryParameter("url", embedUrl)
+        .build()
+        .toString()
+    loadUrl(wrapperUrl, mapOf("Referer" to (YuberaEndpoints.SITE_ORIGIN + "/")))
 }
 private class FullscreenKodikWebChromeClient(
     private val context: Context,
