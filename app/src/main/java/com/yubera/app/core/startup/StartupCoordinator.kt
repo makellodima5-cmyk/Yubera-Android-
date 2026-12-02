@@ -32,6 +32,10 @@ class StartupCoordinator @Inject constructor(
                 withTimeout(CATALOG_WARMUP_TIMEOUT_MS) {
                     catalogRepository.refreshIfStale()
                 }
+                val loadedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
+                    catalogRepository.observeCatalog().first { it.isNotEmpty() }
+                }
+                if (loadedCatalog.isNullOrEmpty()) throw IllegalStateException("Каталог не загружен.")
             } catch (cancelled: CancellationException) {
                 if (cancelled !is TimeoutCancellationException) throw cancelled
                 val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
