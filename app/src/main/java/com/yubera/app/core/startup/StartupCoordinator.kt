@@ -7,7 +7,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -15,61 +15,64 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Resolves the first app destination from the currently available session state.
  *
- * Authentication-specific behavior belongs in SessionStateProvider, not here.
- * Startup must remain responsive if session restoration is slow or the network is unavailable.
+ * Authenticated users wait for the catalogue and news caches to be ready before
+ * entering the app. Unauthenticated users go straight to sign-in and do not wait
+ * for content that is unavailable to them until they authenticate.
  */
 class StartupCoordinator @Inject constructor(
     private val sessionStateProvider: SessionStateProvider,
     private val catalogRepository: CatalogRepository,
     private val newsRepository: NewsRepository
 ) {
-    suspend fun initialize(): StartupDestination = coroutineScope {
-        val session = async {
-            withTimeoutOrNull(SESSION_RESTORE_TIMEOUT_MS) {
-                sessionStateProvider.hasRestorableSession()
-            } ?: false
-        }
-        val news = async {
-            try {
-                withTimeout(NEWS_WARMUP_TIMEOUT_MS) {
-                    newsRepository.refresh(force = false)
-                }
-            } catch (cancelled: CancellationException) {
-                if (cancelled !is TimeoutCancellationException) throw cancelled
-            } catch (_: Exception) {
-                // News is a secondary tab; cached content remains usable if refresh fails.
-            }
-        }
-        val catalog = async {
-            val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
-                catalogRepository.observeCatalog().first()
-            }
-            if (!cachedCatalog.isNullOrEmpty()) {
-                // A populated Room cache is already safe to show. Refresh it during
-                // the splash, but don't hold an offline returning user for 20 seconds.
+    suspend fun initialize(): StartupDestination {
+        val hasSession = withTimeoutOrNull(SESSION_RESTORE_TIMEOUT_MS) {
+            sessionStateProvider.hasRestorableSession()
+        } ?: false
+
+        if (!hasSession) return StartupDestination.SignIn
+
+        supervisorScope {
+            val news = async {
                 try {
-                    withTimeout(CACHED_CATALOG_REFRESH_TIMEOUT_MS) {
-                        catalogRepository.refreshIfStale()
+                    withTimeout(NEWS_WARMUP_TIMEOUT_MS) {
+                        newsRepository.refresh(force = false)
                     }
                 } catch (cancelled: CancellationException) {
                     if (cancelled !is TimeoutCancellationException) throw cancelled
                 } catch (_: Exception) {
-                    // Keep the cached catalogue available offline.
+                    // News is a secondary tab; cached content remains usable if refresh fails.
                 }
-            } else {
-                withTimeout(CATALOG_WARMUP_TIMEOUT_MS) {
-                    catalogRepository.refreshIfStale()
-                }
-                val loadedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
-                    catalogRepository.observeCatalog().first { it.isNotEmpty() }
-                }
-                if (loadedCatalog.isNullOrEmpty()) throw IllegalStateException("Каталог не загружен.")
             }
+            val catalog = async {
+                val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
+                    catalogRepository.observeCatalog().first()
+                }
+                if (!cachedCatalog.isNullOrEmpty()) {
+                    // A populated Room cache is already safe to show. Refresh it during
+                    // the splash, but don't hold an offline returning user for 20 seconds.
+                    try {
+                        withTimeout(CACHED_CATALOG_REFRESH_TIMEOUT_MS) {
+                            catalogRepository.refreshIfStale()
+                        }
+                    } catch (cancelled: CancellationException) {
+                        if (cancelled !is TimeoutCancellationException) throw cancelled
+                    } catch (_: Exception) {
+                        // Keep the cached catalogue available offline.
+                    }
+                } else {
+                    withTimeout(CATALOG_WARMUP_TIMEOUT_MS) {
+                        catalogRepository.refreshIfStale()
+                    }
+                    val loadedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
+                        catalogRepository.observeCatalog().first { it.isNotEmpty() }
+                    }
+                    if (loadedCatalog.isNullOrEmpty()) throw IllegalStateException("Каталог не загружен.")
+                }
+            }
+            catalog.await()
+            news.await()
         }
-        catalog.await()
-        val hasSession = session.await()
-        news.await()
-        if (hasSession) StartupDestination.Home else StartupDestination.SignIn
+        return StartupDestination.Home
     }
 
     companion object {
