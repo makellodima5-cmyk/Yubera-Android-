@@ -1,7 +1,14 @@
 package com.yubera.app.core.startup
 
 import com.yubera.app.core.session.SessionStateProvider
+import com.yubera.app.core.catalog.CatalogRepository
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -11,18 +18,42 @@ import kotlinx.coroutines.withTimeoutOrNull
  * Startup must remain responsive if session restoration is slow or the network is unavailable.
  */
 class StartupCoordinator @Inject constructor(
-    private val sessionStateProvider: SessionStateProvider
+    private val sessionStateProvider: SessionStateProvider,
+    private val catalogRepository: CatalogRepository
 ) {
-    suspend fun initialize(): StartupDestination =
-        withTimeoutOrNull(SESSION_RESTORE_TIMEOUT_MS) {
-            if (sessionStateProvider.hasRestorableSession()) {
-                StartupDestination.Home
-            } else {
-                StartupDestination.SignIn
+    suspend fun initialize(): StartupDestination = coroutineScope {
+        val session = async {
+            withTimeoutOrNull(SESSION_RESTORE_TIMEOUT_MS) {
+                sessionStateProvider.hasRestorableSession()
+            } ?: false
+        }
+        val catalog = async {
+            try {
+                withTimeout(CATALOG_WARMUP_TIMEOUT_MS) {
+                    catalogRepository.refreshIfStale()
+                }
+            } catch (cancelled: CancellationException) {
+                if (cancelled !is TimeoutCancellationException) throw cancelled
+                val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
+                    catalogRepository.observeCatalog().first()
+                }
+                if (cachedCatalog.isNullOrEmpty()) throw cancelled
+            } catch (error: Exception) {
+                // A previously cached catalogue is enough for an offline launch.
+                // With no local data, do not send the user into a blank home screen.
+                val cachedCatalog = withTimeoutOrNull(CATALOG_CACHE_READ_TIMEOUT_MS) {
+                    catalogRepository.observeCatalog().first()
+                }
+                if (cachedCatalog.isNullOrEmpty()) throw error
             }
-        } ?: StartupDestination.SignIn
+        }
+        catalog.await()
+        if (session.await()) StartupDestination.Home else StartupDestination.SignIn
+    }
 
     companion object {
         const val SESSION_RESTORE_TIMEOUT_MS = 8_000L
+        const val CATALOG_WARMUP_TIMEOUT_MS = 20_000L
+        const val CATALOG_CACHE_READ_TIMEOUT_MS = 2_000L
     }
 }
