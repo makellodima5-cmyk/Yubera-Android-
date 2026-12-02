@@ -71,7 +71,6 @@ class SettingsViewModel @Inject constructor(
     val appUpdate = mutableAppUpdate.asStateFlow()
 
     init {
-        viewModelScope.launch { runCatching { catalogRepository.refreshIfStale() } }
         viewModelScope.launch { appUpdateCoordinator.observeDownload().collect { work -> mutableAppUpdate.update { it.copy(downloadWorkInfo = work) } } }
     }
 
