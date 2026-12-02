@@ -12,8 +12,9 @@ object YuberaEndpoints {
     fun isTrustedAndroidPlayerUrl(raw: String): Boolean {
         val uri = runCatching { java.net.URI(raw) }.getOrNull() ?: return false
         val expectedHost = runCatching { java.net.URI(SITE_ORIGIN).host }.getOrNull() ?: return false
+        val host = uri.host ?: return false
         return uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host.equals(expectedHost, ignoreCase = true) &&
+            host.equals(expectedHost, ignoreCase = true) &&
             uri.rawUserInfo == null &&
             (uri.port == -1 || uri.port == 443) &&
             uri.path == "/api/android-player"
