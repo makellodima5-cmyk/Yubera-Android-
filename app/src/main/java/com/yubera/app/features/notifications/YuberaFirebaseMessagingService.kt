@@ -27,6 +27,7 @@ class YuberaFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        if (!pushRegistrationManager.isRegisteredForCurrentAccount()) return
         val data = message.data
         val title = data["title"]?.take(120)?.ifBlank { null } ?: "YUBERA"
         val body = data["body"]?.take(1400)?.ifBlank { null } ?: "Новое уведомление"
